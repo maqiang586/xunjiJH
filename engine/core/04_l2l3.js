@@ -59,6 +59,8 @@
       const cur = queue.shift();
       for (const p of cur.device.ports) {
         if (p.shutdown || !p.cableId) continue;
+        // 聚合成员口：两端 LACP / PAgP 模式配不上时不成组、不转发（cisco_plus.js 的 NEX_AGG）
+        if (p.trunkId != null && global.NEX_AGG && !global.NEX_AGG.memberUp(cur.device, p)) continue;
 
         // 起点只允许从指定端口出发（该端口的域已由 egressDomain 判定，无需再校验）
         const isFirst = cur.device.id === device.id;

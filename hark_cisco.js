@@ -858,9 +858,11 @@
     var out = ['Flags:  D - down        P - bundled in port-channel', '        I - stand-alone s - suspended', '        R - Layer3      S - Layer2', '        U - in use      f - failed to allocate aggregator', '',
       'Number of channel-groups in use: ' + t.length, 'Number of aggregators:           ' + t.length, '', 'Group  Port-channel  Protocol    Ports', '------+-------------+-----------+-----------------------------------------------'];
     t.forEach(function (g) {
-      var up = g.members.some(function (p) { return linkUp(dev, p); });
-      var proto = (dev.cisco.ifx[g.members[0].name] || {}).chmode === 'on' ? '-' : 'LACP';
-      out.push(pad(g.id, 7) + pad('Po' + g.id + '(S' + (up ? 'U' : 'D') + ')', 14) + pad(proto, 12) + g.members.map(function (p) { return cShort(dev, p.name) + '(' + (linkUp(dev, p) ? 'P' : 'D') + ')'; }).join(' '));
+      var AG = root.NEX_AGG, bund = function (p) { return linkUp(dev, p) && (!AG || AG.memberUp(dev, p)); };
+      var up = g.members.some(bund);
+      var r0 = g.members[0].lacpRole || ((dev.cisco.ifx[g.members[0].name] || {}).chmode) || 'active';
+      var proto = r0 === 'on' || r0 === 'manual' ? '-' : /desirable|auto/.test(r0) ? 'PAgP' : 'LACP';
+      out.push(pad(g.id, 7) + pad('Po' + g.id + '(S' + (up ? 'U' : 'D') + ')', 14) + pad(proto, 12) + g.members.map(function (p) { return cShort(dev, p.name) + '(' + (!linkUp(dev, p) ? 'D' : bund(p) ? 'P' : proto === 'LACP' ? 'I' : 's') + ')'; }).join(' '));
     });
     return ok(out);
   };

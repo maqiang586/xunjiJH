@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-23（北京时间）· 更新人：H（Hark）
+最后更新：2026-12-23 16:45（北京时间）· 更新人：H（Hark）
 
 ## 0. 规矩（主人定的，不要改）
 - 源码以本仓库为准；GitHub 上别人的项目只作参考，功能自己写；**没开源许可的只看不抄**。engine/ 源自 NE_HWSIM（MIT），生成文件开头保留其许可。
@@ -32,22 +32,25 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 | 2 | 网页版左侧栏代替顶部按钮（功能+设备库），手机收成抽屉；排错/体检/动画三入口 | ✅ `side_ui.js`；顶栏只剩 ☰ 和品牌；三入口已留，显示「待集成」，等小哈模块按第 5 节接口注册 |
 | 5 | 三家完整命令、交换/路由/防火墙、中文备注默认开、33 实验、拓扑命名保存导入导出 | ✅ 命令见第 3 节；备注默认开、33 实验、拓扑命名保存导入导出（scenes.js 验过） |
 
-## 3. 743 条命令重测结果（2026-12-23）
+## 3. 743 条命令重测结果（2026-12-23 第二批后）
 | 厂商 | 总数 | 支持 | 部分 | 不支持 | 视图进不去 |
 |---|---|---|---|---|---|
-| 华为 | 314 | 312 | 2 | 0 | 0 |
+| 华为 | 314 | 314 | 0 | 0 | 0 |
 | H3C | 166 | 166 | 0 | 0 | 0 |
-| 思科 | 263 | 255 | 7 | 1 | 0 |
-| 合计 | 743 | 733 | 9 | 1 | 0 |
+| 思科 | 263 | 262 | 0 | 1 | 0 |
+| 合计 | 743 | 742 | 0 | 1 | 0 |
 
-（上一轮基线：华为 305+9、H3C 74/166、思科 149/263。）
-- 「支持」= 在对应设备、对应视图里真敲不报错；其中「需先配前置」的是真机也要求先有配置（如没开 OSPF 就 display ospf peer）。
+（第一批后：733 支持 / 9 部分；最初基线：华为 305+9、H3C 74/166、思科 149/263。）
+- 「支持」= 在对应设备、对应视图里真敲不报错；其中「需先配前置」7 条是真机也要求先有配置（如没开 OSPF 就 display ospf peer）。
 - 不支持 1 条：`nat (inside,outside) dynamic interface` 在 ASA **全局模式**真机也报错（只能在 object network 里敲），全局等价写法 `nat (inside,outside) source dynamic any interface` 已支持。
-- 部分 9 条：debug/terminal monitor（只有 ping 有调试输出）、思科 LACP/PAgP 协商没模拟（按静态聚合）、logging synchronous（只记配置）。
-- 以前标「部分」的 ACL 端口号、SNMP、NTP、syslog 已用 `test/func_partial.js` 实测三家都生效，改判为支持。
-- 注意：这张表测的是「命令认不认、视图进不进得去」，不等于每条都有完整转发效果；转发效果靠 run.js/scenes.js/func_partial.js 覆盖。
+- 原「部分」9 条已补实：LACP/PAgP 协商（两端模式配不上就不成组、不转发，show etherchannel 标 P/I/s）、OSPF 邻居事件与调试输出（思科 %OSPF-5-ADJCHG + debug ip ospf adj；华为 NBR_CHANGE + debugging ospf；H3C OSPF_NBR_CHG）、logging synchronous（模拟器日志本来就不打断输入）。
+- ACL 端口号、SNMP、NTP、syslog、LACP 用 `test/func_partial.js` 实测；OSPF 事件用 `test/dbg_t.js` 实测。
+- 注意：这张表测的是「命令认不认、视图进不进得去」，转发效果靠 run.js / scenes.js / func_partial.js 覆盖。
 
-## 4. 本批改了哪些文件
+## 4. 改了哪些文件
+第二批（16:45）：`dbg_events.js`（新，OSPF 邻居事件与调试输出）、`engine/core/04_l2l3.js`（聚合成员口按 LACP/PAgP 协商结果转发）、`hark_cisco.js`（show etherchannel summary 标志）、`engine/shell.html`、`test/cmd_gap.js`、`test/func_partial.js`、`test/dbg_t.js`（新）。
+
+第一批：
 - `comware.js`（新）：H3C Comware 命令层。Comware 特有命令自己处理（local-user 视图、line class、stp global enable、port-isolate group、broadcast-suppression、loopback-detection…），写法不同的翻成 VRP 交给华为补全+引擎落地（dev.__vrp 方式，和思科同一套），回显换回 Comware 写法，报错用 `% Unrecognized …`。
 - `vrp_plus.js`：允许 H3C 经 __vrp 走华为补全；额外配置回显也对 H3C 生效；导出 `NEX_VRPX.sendSyslog`；H3C 的 SNMP sysDescr 改成 Comware。
 - `hark_cisco.js`：接口名参数允许带连字符（Port-channel1）；同分写法由扩展模块覆盖命令库（解决 Ambiguous）；ASA 配置模式下可直接 show/write/copy/clear/ping；addCmd 标记 plus。
@@ -64,7 +67,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
    ctx = `{ NE, UI, devices, cables, selected, exec(dev, line), runningConfig(dev), onChange(fn) }`；
    再在 `engine/shell.html` 末尾加一行 `<!--@mod 模块文件.js | 标题-->`，重新 build。
    验收：左栏入口「待集成」标记消失，点击能打开模块；run.js 33/33、scenes.js 10/10、test/ui_check.js 全部 true 不变。
-2. 剩余 9 条「部分」：思科 LACP/PAgP 协商（目前按静态聚合）、协议调试输出（debug ip ospf adj 等无事件）、logging synchronous。真要做的话先做 LACP（两端模式不匹配时聚合不起来）。
+2. 743 条之外的扩展命令清单（test/cmd_ext.js，第三批起）：IPv6/OSPFv3、QoS、SSH、VRRP 细项、更多 display/show，逐条补到支持。
 3. H3C 报错里还有个别 VRP 原文（如 `Error: OSPF is not enabled.`），可在 `comware.js` 的 cwErr 里继续换成 Comware 原话。
 4. 每次交付前：重跑第 1 节全部测试 + `node ui_check.js`，更新本页第 2、3 节，提交推送，单文件 html 交给主人。
 ## 6. 给下一个接手人的留言

@@ -1,18 +1,9 @@
 ﻿厂商,设备,视图,命令,状态,原因/说明,前置
-华为,AR6121,用户视图,debugging ip packet,部分,能敲，调试只对 ping 有输出，协议调试无事件,
-华为,AR6121,用户视图,terminal monitor,部分,能敲，调试只对 ping 有输出，协议调试无事件,
 H3C,S5130,用户视图,display ospf peer,支持（需先配前置）,需先有相应配置（真机同样提示）：Error: OSPF is not enabled.,
 H3C,S5130,用户视图,display rip,支持（需先配前置）,需先有相应配置（真机同样提示）：Error: RIP is not enabled.,
 H3C,S5130,用户视图,display acl all,支持（需先配前置）,需先有相应配置（真机同样提示）：Error: The ACL does not exist.,
 H3C,S5130,用户视图,telnet 127.0.0.1,支持（需先配前置）,需先有相应配置（真机同样提示）：Error: Can not connect to the remote host.,
 H3C,S5130,用户视图,ssh2 127.0.0.1,支持（需先配前置）,需先有相应配置（真机同样提示）：Error: Can not connect to the remote host.,
-思科,C9300,特权模式,debug ip ospf adj,部分,能敲，调试只对 ping 有输出，协议调试无事件,
-思科,C9300,特权模式,undebug all,部分,能敲，调试只对 ping 有输出，协议调试无事件,
-思科,C9300,特权模式,terminal monitor,部分,能敲，调试只对 ping 有输出，协议调试无事件,
-思科,C9300,接口配置(交换),channel-group 1 mode active,部分,能敲，LACP/PAgP 协商没模拟，按静态聚合处理,
-思科,C9300,接口配置(交换),channel-group 1 mode desirable,部分,能敲，LACP/PAgP 协商没模拟，按静态聚合处理,
-思科,ISR4331,Line配置,logging synchronous,部分,能敲，只记配置（模拟器终端不会被日志打断）,
-思科,ISR4331,Console配置,logging synchronous,部分,能敲，只记配置（模拟器终端不会被日志打断）,
 思科,ASA5506,ASA全局配置,access-group OUTSIDE_IN in interface outside,支持（需先配前置）,需先有相应配置（真机同样提示）：ERROR: access-list <OUTSIDE_IN> does not exist,
 思科,ASA5506,ASA全局配置,"nat (inside,outside) dynamic interface",不支持,"写法本身在 ASA 全局模式不成立（真机同样报错）：这条只能在 object network 里敲；全局写法用 nat (inside,outside) source dynamic any interface（已支持）",enable；configure terminal；interface GigabitEthernet1/1；nameif outside；security-level 0；ip address 200.1.1.2 255.255.255.0；no shutdown；exit；interface GigabitEthernet1/2；nameif inside；security-level 100；ip address 192.168.1.1 255.255.255.0；no shutdown；end
 思科,ASA5506,ASA对象配置,"nat (dmz,outside) static 200.1.1.10",支持（需先配前置）,需先有相应配置（真机同样提示）：ERROR: Nameif does not exist,

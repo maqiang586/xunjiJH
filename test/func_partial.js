@@ -33,5 +33,18 @@ setTimeout(()=>{const NE=w.NE, N=NE.Net; const out={};
   const sl=X(sv,'display syslog'), sn=X(sv,'snmpwalk -v 2c -c public 10.0.0.1'), nt=X(r,ntpc);
   out[v+' 网管']={syslog收到:!/还没收到/.test(sl), syslog首行:sl.split('\n')[0].slice(0,80), snmp通:/sysDescr|STRING/.test(sn), snmp首行:sn.split('\n')[0].slice(0,80), ntp:nt.split('\n').slice(0,2).join(' | ').slice(0,100)};
  }
+ // LACP / PAgP 协商：两台思科交换机两根线，按模式组合看能不能 ping 通、show etherchannel 标志
+ const combos=[['active','active',true],['active','passive',true],['passive','passive',false],['desirable','auto',true],['auto','auto',false],['on','on',true],['on','active',false]];
+ const lacp={};
+ for(const [ma,mb,exp] of combos){
+  NE.UI.clearAll(); const A=N.addDevice('C9300',0,0), B=N.addDevice('C9300',0,0); w.NEX_CISCO.init(A); w.NEX_CISCO.init(B);
+  N.addCable(A,A.ports[0],B,B.ports[0]); N.addCable(A,A.ports[1],B,B.ports[1]);
+  const X=(d,c)=>{const o=NE.execute(d,c);for(let k=0;k<3&&d.cisco&&d.cisco.pending;k++)NE.execute(d,'');return (o.lines||[]).join('\n');};
+  [[A,ma,'10.9.9.1'],[B,mb,'10.9.9.2']].forEach(([d,m,ip])=>{['enable','configure terminal','vlan 10','exit','interface range GigabitEthernet1/0/1 - 2','switchport mode access','switchport access vlan 10','channel-group 1 mode '+m,'exit','interface Vlan10','ip address '+ip+' 255.255.255.0','no shutdown','end'].forEach(c=>X(d,c));});
+  const pg=X(A,'ping 10.9.9.2'), ec=X(A,'show etherchannel summary').split('\n').filter(l=>/Po1/.test(l))[0]||'';
+  const okp=/!!!|Success rate is [1-9]/.test(pg);
+  lacp[ma+'/'+mb]={预期通:exp,实际通:okp,一致:exp===okp,ec:ec.trim()};
+ }
+ out['LACP/PAgP 协商']=lacp;
  console.log(JSON.stringify(out,null,1)); process.exit(0);
 },1200);

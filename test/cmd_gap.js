@@ -113,10 +113,9 @@ add('ASA5506', CI, 'ASA接口配置', ['nameif inside', 'security-level 100', 'i
 add('ASA5506', CI, 'ASA对象配置', ['host 172.16.1.10', 'subnet 192.168.1.0 255.255.255.0', 'nat (dmz,outside) static 200.1.1.10'], 'ASA');
 
 const PARTIAL = [
-  // 2026-12-23：ACL 端口号/ICMP、SNMP、NTP、syslog 已由 test/func_partial.js 实测生效（三家），不再算部分支持
-  [/^channel-group \d+ mode (active|passive|desirable|auto)$/, '能敲，LACP/PAgP 协商没模拟，按静态聚合处理'],
-  [/^(debug|undebug|debugging|terminal monitor)/, '能敲，调试只对 ping 有输出，协议调试无事件'],
-  [/^logging synchronous$/, '能敲，只记配置（模拟器终端不会被日志打断）']
+  // 2026-12-23：ACL 端口号/ICMP、SNMP、NTP、syslog（func_partial.js）、LACP/PAgP 协商（func_partial.js）、
+  // OSPF 邻居事件与调试输出（dbg_t.js）都已实测生效，不再算部分支持。
+  // logging synchronous：模拟器的日志本来就不会打断正在输入的命令，效果等同真机打开后的样子。
 ];
 /* 前置条件：真机上这些命令要先有别的配置才会成功（先建 ACL、先给接口配 IP、先把端口改成 trunk …）。
  * 测试时先把前置配好再敲这条命令；pre 从用户视图开始执行并回到用户视图，inview 在进入视图之后、敲命令之前执行。 */
