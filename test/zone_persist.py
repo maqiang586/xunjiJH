@@ -1,6 +1,6 @@
-import asyncio, json
+import asyncio, json, pathlib
 from playwright.async_api import async_playwright
-url='file:///workspace/work/netsim/dist/网络设备模拟器.html'
+url=(pathlib.Path(__file__).resolve().parent.parent / 'dist' / '网络设备模拟器.html').as_uri()
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); ctx = await b.new_context(accept_downloads=True); errs=[]; R={}
