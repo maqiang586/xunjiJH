@@ -126,7 +126,7 @@
           moveDrag(d, el, ctx);
         },
         onUp: (ev, ctx) => endDrag(d, ctx),
-        onTap: () => (UI.view === 'icon' ? toggleOpen(d) : selectDevice(d)),
+        onTap: (ev) => (UI.view === 'icon' ? (UI.linkMode && isIconCard(d) && global.NEX_SIDE ? global.NEX_SIDE.pickPort(d, ev, el) : toggleOpen(d)) : selectDevice(d)),
         onDoubleTap: () => (d.type === 'pc' && window.NEX_PC ? window.NEX_PC.open(d) : openConsole(d)),
         onLongPress: () => removeDevice(d),
         onContextMenu: () => removeDevice(d) // 桌面右键仍是删除
@@ -264,11 +264,26 @@
             <path d="M2.7 -2.7 L-2.7 2.7" vector-effect="non-scaling-stroke"/>
           </g>
           <title>删除这条连线</title>
-        </g>
+        </g>${UI.view === 'icon' && UI.portLabels !== false ? wireLabels(a, a.ports[ia], pa, b, b.ports[ib], pb) : ''}
       </g>`;
     }
     svg.innerHTML = html;
     bindWires();
+  }
+
+  /** 图标模式：连线两端标端口名（像 GNS3 / eNSP 那样），标签放在离端点约 46px 处 */
+  function shortPort(n) {
+    return String(n).replace(/^GigabitEthernet/, 'GE').replace(/^Ten-GigabitEthernet|^TenGigabitEthernet/, 'XGE').replace(/^Ethernet/, 'E').replace(/^FastEthernet/, 'FE').replace(/^Eth-Trunk/, 'Eth-T');
+  }
+  function wireLabels(a, pa0, pa, b, pb0, pb) {
+    const dx = pb.x - pa.x, dy = pb.y - pa.y, len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    // 图标：标签放在图标边缘外一点；真机面板：端点就是端口，离端口近一点
+    const edge = (d) => (isIconCard(d) ? Math.min(Math.abs(ICON_W / 2 / (ux || 1e-6)), Math.abs(ICON_H / 2 / (uy || 1e-6))) + 20 : 22);
+    const offA = Math.min(edge(a), len * 0.42), offB = Math.min(edge(b), len * 0.42);
+    const la = { x: pa.x + ux * offA, y: pa.y + uy * offA }, lb = { x: pb.x - ux * offB, y: pb.y - uy * offB };
+    const one = (pt, txt) => `<g class="wire-lab" transform="translate(${pt.x},${pt.y})"><rect x="${-(txt.length * 3.3 + 5)}" y="-7.5" width="${txt.length * 6.6 + 10}" height="15" rx="4"/><text text-anchor="middle" dy="3.6">${esc(txt)}</text></g>`;
+    return one(la, shortPort(pa0.name)) + one(lb, shortPort(pb0.name));
   }
 
   /** 连线是 innerHTML 重建的，事件得每次重新绑 */

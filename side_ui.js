@@ -114,6 +114,10 @@
       b.onclick = function () { NE.UI.setView(b.getAttribute('data-v')); syncView(); };
     });
     g1.appendChild(vw);
+    var lb = el('button', 'btn fn', '连线模式：关'); lb.id = 'nexLinkMode';
+    lb.title = '打开后，点图标直接弹出端口列表选口连线（像 GNS3 / eNSP 的“添加链路”），不用先展开面板';
+    lb.onclick = function () { NE.UI.linkMode = !NE.UI.linkMode; syncLink(); if (!NE.UI.linkMode) { closePick(); } closeDrawer(); NE.UI.toast(NE.UI.linkMode ? '连线模式：点一台设备选端口，再点另一台设备选端口' : '已退出连线模式'); };
+    g1.appendChild(lb);
     var zb = el('button', 'btn fn', '加分区框'); zb.id = 'nexZoneAdd'; zb.title = '画一个带名字的区域框（核心区 / 接入区 / DMZ…），拖标题连框里设备一起移动';
     zb.onclick = function () { if (root.NEX_ZONES) root.NEX_ZONES.add(); closeDrawer(); };
     g1.appendChild(zb);
@@ -159,6 +163,33 @@
     var pal = $('palette'); if (pal) pal.addEventListener('click', function () { setTimeout(closeDrawer, 0); });
 
     syncView(); refreshTools();
+  }
+  function syncLink() { var b = $('nexLinkMode'); if (!b) return; b.textContent = '连线模式：' + (NE.UI.linkMode ? '开' : '关'); b.classList.toggle('on', !!NE.UI.linkMode); }
+  /* ---------------- 连线模式：端口菜单 ---------------- */
+  var pick = null;
+  function closePick() { if (pick) { pick.remove(); pick = null; } }
+  function pickPort(d, ev, card) {
+    closePick();
+    var UI = NE.UI, box = el('div', 'port-pick');
+    var first = UI.pend && UI.pend.devId !== d.id;
+    box.appendChild(el('div', 'pp-h', (first ? '第二端：' : '第一端：') + d.hostname + ' 选一个端口'));
+    d.ports.filter(function (p) { return !p.virtual; }).forEach(function (p) {
+      var st = p.shutdown ? 'shutdown' : p.cableId ? '已连' : '空闲';
+      var b = el('button', p.cableId ? 'used' : '', '<span></span><i>' + st + '</i>');
+      b.firstChild.textContent = p.name;
+      b.onclick = function (e) {
+        e.stopPropagation(); closePick();
+        if (p.cableId) { UI.toast(p.name + ' 已经连着线了，先删线或换个口', 'bad'); return; }
+        UI.portClick(d, p);
+        if (UI.pend) UI.toast('已选 ' + d.hostname + ' ' + p.name + '，再点另一台设备');
+      };
+      box.appendChild(b);
+    });
+    doc.body.appendChild(box); pick = box;
+    var r = card && card.getBoundingClientRect ? card.getBoundingClientRect() : { right: ev.clientX, top: ev.clientY };
+    var x = Math.min(r.right + 8, root.innerWidth - box.offsetWidth - 8), y = Math.min(Math.max(8, r.top), root.innerHeight - box.offsetHeight - 8);
+    box.style.left = Math.max(8, x) + 'px'; box.style.top = y + 'px';
+    setTimeout(function () { doc.addEventListener('pointerdown', function off(e) { if (pick && pick.contains(e.target)) return; closePick(); doc.removeEventListener('pointerdown', off, true); }, true); }, 0);
   }
   function syncView() {
     var v = NE.UI.view || 'icon';
@@ -212,6 +243,7 @@
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
 
   root.NEX_SIDE = {
+    pickPort: pickPort,
     register: function (id, mod) { root.NEX_MODULES[id] = mod; refreshTools(); },
     open: openDrawer, close: closeDrawer, toggle: toggleSide, refreshTools: refreshTools, ctx: ctx, notifyChange: notifyChange, tools: TOOLS
   };

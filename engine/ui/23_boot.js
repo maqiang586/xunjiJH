@@ -142,6 +142,7 @@
   UI.render = render;
   UI.setView = setView;
   UI.toggleOpen = toggleOpen;
+  UI.portClick = onPortClick;
   UI.screenToWorld = screenToWorld;
   UI.persist = persist;
   UI.activeDev = activeDev;
