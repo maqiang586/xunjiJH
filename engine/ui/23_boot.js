@@ -140,6 +140,9 @@
   UI.runCommand = runCommand;
   UI.loadLab = loadLab;
   UI.render = render;
+  UI.setView = setView;
+  UI.toggleOpen = toggleOpen;
+  UI.screenToWorld = screenToWorld;
   UI.persist = persist;
   UI.activeDev = activeDev;
   UI.openModal = openModal;

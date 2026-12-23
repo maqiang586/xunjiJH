@@ -31,6 +31,8 @@
   topo_infer.js    拓扑推断（占位设备）
   dev_import.js    关联导入、设备内「导入配置」
   topo_store.js    拓扑管理
+  topo_zones.js    分区框（混合式拓扑：图标模式在 engine/ui 的 03/06/09 里）
+  side_ui.js       左侧栏（功能 + 设备库 + 排错/体检/动画三个入口，手机抽屉）
   topo_dgfj.js     内置现网拓扑；sites/ 原始配置
   labs_*.js        实验与成品配置
   hark_ui.js       备注、速查、真机外观、确认框

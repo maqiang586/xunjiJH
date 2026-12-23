@@ -11,6 +11,7 @@
           devices: E.Net.devices,
           cables: E.Net.cables,
           labels: E.Net.labels || [],
+          zones: E.Net.zones || [],
           seq: nameSeq,
           pan: { x: UI.panX, y: UI.panY, s: UI.scale }
         })
@@ -30,6 +31,9 @@
       E.Net.cables = data.cables || [];
       E.Net.labels = Array.isArray(data.labels)
         ? data.labels.map((l) => ({ id: l.id, x: l.x | 0, y: l.y | 0, text: String(l.text == null ? '' : l.text), color: l.color || '#e6edf3' }))
+        : [];
+      E.Net.zones = Array.isArray(data.zones)
+        ? data.zones.filter((z) => z && Number.isFinite(+z.x) && Number.isFinite(+z.y)).map((z) => ({ id: z.id || ('zone' + Math.random().toString(36).slice(2, 8)), x: +z.x | 0, y: +z.y | 0, w: Math.max(80, +z.w | 0), h: Math.max(60, +z.h | 0), name: String(z.name == null ? '' : z.name), color: z.color || '#2f81f7' }))
         : [];
       nameSeq = data.seq || {};
       if (data.pan) {

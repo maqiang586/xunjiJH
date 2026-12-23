@@ -8,6 +8,10 @@
   const PC_COLS = 4; // PC / 服务器只有一个网口、防火墙只有 4 个口：列数少一点，端口才不至于挤成小方块
   /** 用「窄卡片」的设备：PC / 服务器 / 防火墙（端口少，宽卡片会显得空） */
   const isCompactCard = (d) => !!d && (d.type === 'pc' || d.type === 'server' || d.type === 'firewall');
+  /* 混合式拓扑（MQ 2026-12-23）：图标模式下没点开的设备画成小图标，所有端口的连线都汇到图标中心；
+     点开（UI.open[id]）的设备按真机面板画，端口可点、可接线。 */
+  const ICON_W = 92, ICON_H = 78;
+  const isIconCard = (d) => !!d && typeof UI !== 'undefined' && UI.view === 'icon' && !(UI.open && UI.open[d.id]);
   const BORDER = 1; // .card 的 border 宽度。box-sizing 是 border-box，算端口坐标时必须减掉
 
   const M_FALLBACK = {

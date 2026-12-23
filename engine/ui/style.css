@@ -1074,3 +1074,41 @@
   html[data-theme="light"] .side::-webkit-scrollbar-thumb{background:#c6d0dc}
   html[data-theme="light"] ::-webkit-scrollbar-thumb{background:#c6d0dc}
   html[data-theme="light"] ::-webkit-scrollbar-thumb:hover{background:#a9b6c6}
+
+  /* ==================== 混合式拓扑（MQ 2026-12-23）：图标卡片 + 点开真机面板 + 分区框 ==================== */
+  #cards .card.icon{
+    border-radius:14px !important;border:1px solid var(--line) !important;
+    background:var(--bg2) !important;box-shadow:0 4px 14px rgba(0,0,0,.35) !important;overflow:visible;
+  }
+  #cards .card.icon::before,#cards .card.icon .head::before,#cards .card.icon .head::after{display:none !important}
+  #cards .card.icon .head.ihead{
+    height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    padding:6px 4px;background:transparent;box-shadow:none;border:0;cursor:grab;position:relative;
+  }
+  #cards .card.icon .ico{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;color:#9aa4b2}
+  #cards .card.icon[data-vendor="huawei"] .ico{color:#ff6b6f}
+  #cards .card.icon[data-vendor="cisco"] .ico{color:#3fc1f2}
+  #cards .card.icon[data-vendor="h3c"] .ico{color:#ff9a4a}
+  #cards .card.icon[data-type="pc"] .ico,#cards .card.icon[data-type="server"] .ico{color:#8fd19e}
+  #cards .card.icon .nm{font-size:12px;font-weight:600;line-height:1.2;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx)}
+  #cards .card.icon .md{font-size:9.5px;line-height:1.2;color:var(--tx3);max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+  #cards .card.icon .x{position:absolute;top:1px;right:4px;opacity:0;transition:.12s}
+  #cards .card.icon:hover .x,#cards .card.icon.sel .x{opacity:1}
+  #cards .card.icon.sel{border-color:var(--cy) !important;box-shadow:0 0 0 2px rgba(47,129,247,.45),0 4px 14px rgba(0,0,0,.35) !important}
+  #cards .card.icon.pend-target{border-style:dashed !important;border-color:#d29922 !important}
+  #cards .card.opened{z-index:6;outline:2px solid rgba(47,129,247,.55);outline-offset:3px}
+  @media (max-width:760px){ #cards .card.icon .x{opacity:1;font-size:15px} }
+
+  #zones{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+  .zone{position:absolute;border:1.5px dashed var(--zc,#2f81f7);border-radius:14px;pointer-events:none;box-sizing:border-box}
+  .zone .zbg{position:absolute;inset:0;border-radius:13px;background:var(--zc,#2f81f7);opacity:.06}
+  .zone .zt{
+    position:absolute;left:10px;top:-12px;display:flex;align-items:center;gap:6px;pointer-events:auto;cursor:move;
+    padding:2px 8px;font-size:12px;line-height:18px;border-radius:7px;background:var(--bg2);color:var(--zc);border:1px solid var(--zc);
+    white-space:nowrap;user-select:none;touch-action:none;
+  }
+  .zone .zt .zdot{width:9px;height:9px;border-radius:50%;background:var(--zc);cursor:pointer}
+  .zone .zt .zx{cursor:pointer;opacity:.7;padding:0 2px}
+  .zone .zt .zx:hover{opacity:1}
+  .zone .zt input{font:inherit;color:inherit;background:transparent;border:0;outline:0;width:9em}
+  .zone .zr{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;border-radius:4px;background:var(--zc);pointer-events:auto;cursor:nwse-resize;touch-action:none;opacity:.8}

@@ -17,6 +17,7 @@ python3 build.py                       # → dist/网络设备模拟器.html
 cd test && npm install                 # 首次
 node cmd_gap.js && python3 gap_table.py   # 743 条命令真敲 → cmd_gap.json / 缺口表.csv / 汇总
 node func_partial.js                   # 「部分支持」功能实测（ACL 端口号、syslog、SNMP、NTP，三家）
+node ui_check.js                       # 左侧栏、图标模式、分区框、三入口接口
 node run.js && node scenes.js          # 回归（不在公开仓库，在主人那边的工作目录）：须 33/33 往返一致、对照差异 0、场景 10/10
 ```
 
@@ -27,9 +28,9 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 | 4b | 补视图入口 + H3C 独立 Comware 写法 | ✅ 新模块 `comware.js`；「视图进不去」从 55 条降到 0 |
 | 4c | 逐项补不支持/部分支持命令 | ✅ 本批完成，见第 3 节 |
 | 4d | 同一套 743 条重测 + 新缺口表 + 回归结果 | ✅ `test/缺口表.csv`、`test/cmd_gap.json` |
-| 1 | 拓扑 D 混合式：平时清爽图标，点开看真机面板与端口，需要时加分区框 | ⏳ 下一批 |
-| 2 | 网页版左侧栏代替顶部按钮（功能+设备库），手机收成抽屉；排错/体检/动画三入口 | ⏳ 下一批 |
-| 5 | 三家完整命令、交换/路由/防火墙、中文备注默认开、33 实验、拓扑命名保存导入导出 | 命令部分见第 3 节；其余已有，交付前再验 |
+| 1 | 拓扑 D 混合式：平时清爽图标，点开看真机面板与端口，需要时加分区框 | ✅ 默认图标模式；单击设备展开真机面板（端口可接线），再点收起；左栏可切「真机面板」全展开；分区框可命名/换色/拖动（连框内设备）/改大小，随自动保存、拓扑管理、配置导出（@zone）走 |
+| 2 | 网页版左侧栏代替顶部按钮（功能+设备库），手机收成抽屉；排错/体检/动画三入口 | ✅ `side_ui.js`；顶栏只剩 ☰ 和品牌；三入口已留，显示「待集成」，等小哈模块按第 5 节接口注册 |
+| 5 | 三家完整命令、交换/路由/防火墙、中文备注默认开、33 实验、拓扑命名保存导入导出 | ✅ 命令见第 3 节；备注默认开、33 实验、拓扑命名保存导入导出（scenes.js 验过） |
 
 ## 3. 743 条命令重测结果（2026-12-23）
 | 厂商 | 总数 | 支持 | 部分 | 不支持 | 视图进不去 |
@@ -52,17 +53,20 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - `hark_cisco.js`：接口名参数允许带连字符（Port-channel1）；同分写法由扩展模块覆盖命令库（解决 Ambiguous）；ASA 配置模式下可直接 show/write/copy/clear/ping；addCmd 标记 plus。
 - `cisco_plus.js`：接入页面（之前写了没接）；修 Loopback/Port-channel/Tunnel 的正则取组错位；补「特权模式再敲 enable」、ASA 全局 twice NAT。
 - `engine/shell.html`：接入 cisco_plus.js、comware.js。
+- `engine/ui/03_layout.js / 04_state.js / 06_coords.js / 09_render.js / 17_persist.js / 23_boot.js`、`engine/core/03_net.js`、`engine/ui/style.css`、`engine/shell.html`：图标模式（UI.view / UI.open / toggleOpen / setView）、分区框数据 Net.zones 与保存、样式。
+- `topo_zones.js`（新）：分区框。`side_ui.js`（新）：左侧栏、手机抽屉、三个诊断入口与接口。`cfg_io.js`：配置导出/导入带 @zone。
+- `test/ui_check.js`（新）：左侧栏 / 图标模式 / 分区框 / 入口接口冒烟测试。
 - `test/cmd_gap.js`：H3C/ASA 前置条件补齐（和华为同口径）、记录前置失败原因、PARTIAL 按实测更新；`test/gap_table.py`、`test/func_partial.js`（新）。
 
 ## 5. 下一步先改什么（按顺序）
-1. **左侧栏**（需求 2）：把顶栏按钮（实训实验、命令行、帮助、导出/导入配置、清空，以及 hark_ui/topo_store 插进顶栏的「配置+备注、命令速查、拓扑管理」）收进左侧栏「功能」区，设备库在下方；窄屏（≤ 820px）左侧栏变抽屉（左上角按钮开合，点遮罩关）。新模块建议 `side_ui.js`，不要改 engine/ui 的逻辑，只搬 DOM。
-   - 三个入口按钮：排错模式、配置体检、数据包动画。点击时调用 `window.NEX_MODULES.<id>.open(ctx)`；模块没装时提示「该模块由小哈开发，尚未集成」。
-   - 接口约定（给小哈）：`window.NEX_MODULES = window.NEX_MODULES || {}; NEX_MODULES.troubleshoot | cfgcheck | packetanim = { title, open(ctx), close() }`，ctx = `{ NE, devices: NE.Net 的设备列表, cables, exec(dev, line), selected }`。
-   - 验收：桌面顶栏只剩品牌和主题；所有原功能在左侧栏能点到；手机抽屉能开合；scenes.js 10/10、run.js 33/33 不变。
-2. **拓扑 D 混合式**（需求 1）：默认清爽图标卡片；点设备弹出真机面板（hark_ui 已有「真机外观」，复用）显示每个端口状态/连线；画布加「分区框」工具（命名、可拖、可改大小、随拓扑保存导出导入）。
-   - 验收：分区框能随拓扑保存/导出/导入恢复；不影响 33 实验往返。
-3. 交付前：重跑第 1 节全部测试，更新本页第 2、3 节，提交推送，单文件 html 交给主人。
-
+1. **等小哈的三个模块**：排错模式、配置体检、数据包动画由小哈写。接入方法（我们只做这一步）：在模块里执行
+   `NEX_SIDE.register('troubleshoot' | 'cfgcheck' | 'packetanim', { title, open(ctx), close() })`，
+   ctx = `{ NE, UI, devices, cables, selected, exec(dev, line), runningConfig(dev), onChange(fn) }`；
+   再在 `engine/shell.html` 末尾加一行 `<!--@mod 模块文件.js | 标题-->`，重新 build。
+   验收：左栏入口「待集成」标记消失，点击能打开模块；run.js 33/33、scenes.js 10/10、test/ui_check.js 全部 true 不变。
+2. 剩余 9 条「部分」：思科 LACP/PAgP 协商（目前按静态聚合）、协议调试输出（debug ip ospf adj 等无事件）、logging synchronous。真要做的话先做 LACP（两端模式不匹配时聚合不起来）。
+3. H3C 报错里还有个别 VRP 原文（如 `Error: OSPF is not enabled.`），可在 `comware.js` 的 cwErr 里继续换成 Comware 原话。
+4. 每次交付前：重跑第 1 节全部测试 + `node ui_check.js`，更新本页第 2、3 节，提交推送，单文件 html 交给主人。
 ## 6. 给下一个接手人的留言
 - 先跑第 1 节命令确认基线（743 条：733 支持），再按第 5 节顺序干。
 - 改哪块就改哪个模块文件，别在 dist 里改；新功能尽量做成新模块挂在 engine/shell.html 里。

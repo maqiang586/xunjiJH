@@ -8,6 +8,7 @@
  *   @os <序号> linux                   ← 可选，只给 Linux 服务器
  *   @cable <序号A> <端口A> <序号B> <端口B>
  *   @note <x> <y> "<JSON 字符串>"
+ *   @zone <x> <y> <宽> <高> <颜色> "<名称>"   ← 分区框（可选）
  *   @end
  *   ==========
  *   设备：<主机名>（<型号>）           ← 每台设备一段 running-config
@@ -57,7 +58,7 @@
 
   /* ---------------- 拓扑段 ---------------- */
   function parseTopology(lines) {
-    var topo = { devices: [], cables: [], notes: [] }, os = {}, on = false;
+    var topo = { devices: [], cables: [], notes: [], zones: [] }, os = {}, on = false;
     (lines || []).forEach(function (raw) {
       var t = trim(raw), m;
       if (/^@topology\b/i.test(t)) { on = true; return; }
@@ -70,9 +71,13 @@
         var txt = m[3]; try { txt = JSON.parse(txt); } catch (e) { /* 不是 JSON 就当原文 */ }
         topo.notes.push({ x: +m[1], y: +m[2], text: String(txt == null ? '' : txt) });
       }
+      else if ((m = t.match(/^@zone\s+(-?\d+)\s+(-?\d+)\s+(\d+)\s+(\d+)\s+(#[0-9a-fA-F]{3,8})\s+(.+)$/))) {
+        var zn = m[6]; try { zn = JSON.parse(zn); } catch (e) { /* 原文 */ }
+        topo.zones.push({ x: +m[1], y: +m[2], w: +m[3], h: +m[4], color: m[5], name: String(zn == null ? '' : zn) });
+      }
     });
     topo.devices.forEach(function (d) { if (os[d.idx]) d.os = os[d.idx]; });
-    return topo.devices.length || topo.cables.length || topo.notes.length ? topo : null;
+    return topo.devices.length || topo.cables.length || topo.notes.length || topo.zones.length ? topo : null;
   }
 
   /* ---------------- 分段 ---------------- */
@@ -239,6 +244,9 @@
     (N.labels || []).forEach(function (n) {
       if (trim(n.text)) out.push('@note ' + Math.round(n.x) + ' ' + Math.round(n.y) + ' ' + JSON.stringify(String(n.text)));
     });
+    (N.zones || []).forEach(function (z) {
+      out.push('@zone ' + Math.round(z.x) + ' ' + Math.round(z.y) + ' ' + Math.round(z.w) + ' ' + Math.round(z.h) + ' ' + (z.color || '#2f81f7') + ' ' + JSON.stringify(String(z.name || '')));
+    });
     out.push('@end', '');
     var bar = new Array(67).join('=');
     devs.forEach(function (d) {
@@ -332,6 +340,11 @@
             if (x[1] !== x[2]) { if (!legacy.has(x[0].id)) legacy.set(x[0].id, new Map()); legacy.get(x[0].id).set(x[1], x[2]); }
           });
         } else warnings.push(A.hostname + ' ' + pa.name + ' ↔ ' + B.hostname + ' ' + pb.name + '：' + ((r && r.message) || '连不上'));
+      });
+      (parsed.topo.zones || []).forEach(function (z) {
+        N.zones = N.zones || [];
+        var dupz = N.zones.some(function (o) { return Math.abs(o.x - z.x) < 2 && Math.abs(o.y - z.y) < 2 && o.name === z.name; });
+        if (!dupz) N.zones.push({ id: 'zone' + Math.random().toString(36).slice(2, 8), x: z.x, y: z.y, w: Math.max(80, z.w), h: Math.max(60, z.h), name: z.name, color: z.color });
       });
       parsed.topo.notes.forEach(function (n) {
         var dup = (N.labels || []).some(function (l) { return Math.abs(l.x - n.x) < 2 && Math.abs(l.y - n.y) < 2 && String(l.text) === n.text; });

@@ -7,11 +7,14 @@
     cables: [],
     // 画布上的文字标签（注释）：{ id, x, y, text, color }
     labels: [],
+    // 分区框（MQ 2026-12-23）：{ id, x, y, w, h, name, color }
+    zones: [],
 
     reset() {
       this.devices = [];
       this.cables = [];
       this.labels = [];
+      this.zones = [];
     },
 
     getDevice(id) {

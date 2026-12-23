@@ -3,6 +3,7 @@
   /* ------------------------------ 坐标换算 ------------------------------ */
   /* PC 只有一个网口：卡片既矮又窄，端口网格的列数也跟着少 */
   function cardW(dev) {
+    if (isIconCard(dev)) return ICON_W;
     const m = metrics();
     return isCompactCard(dev) ? m.pcW : m.cardW;
   }
@@ -31,6 +32,7 @@
   }
 
   function portCenter(dev, idx) {
+    if (isIconCard(dev)) return { x: dev.x + ICON_W / 2, y: dev.y + ICON_H / 2 };
     const m = metrics();
     const cols = colsOf(dev);
     const w = colW(dev);
@@ -43,6 +45,7 @@
   }
 
   function cardHeight(dev) {
+    if (isIconCard(dev)) return ICON_H;
     const m = metrics();
     const cols = colsOf(dev);
     const rows = Math.ceil(dev.ports.filter((p) => !p.virtual).length / cols) || 1;

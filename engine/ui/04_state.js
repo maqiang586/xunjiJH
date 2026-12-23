@@ -16,5 +16,8 @@
     hist: {},
     histIdx: -1,
     labs: [],
-    currentLab: null
+    currentLab: null,
+    // 拓扑显示：icon = 清爽图标（点开看真机面板），panel = 全部按真机面板画
+    view: (function () { try { return localStorage.getItem('nex-view') || 'icon'; } catch (e) { return 'icon'; } })(),
+    open: {} // 图标模式下已点开的设备 id → true
   };

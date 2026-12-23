@@ -15,14 +15,15 @@
 
     for (const d of E.Net.devices) {
       const el = document.createElement('div');
-      el.className = 'card' + (UI.selDev === d.id ? ' sel' : '') + (isCompactCard(d) ? ' compact' : '');
+      const icon = isIconCard(d);
+      el.className = 'card' + (UI.selDev === d.id ? ' sel' : '') + (icon ? ' icon' : isCompactCard(d) ? ' compact' : '') + (UI.view === 'icon' && !icon ? ' opened' : '') + (icon && UI.pend ? ' pend-target' : '');
       el.style.left = d.x + 'px';
       el.style.top = d.y + 'px';
       el.style.width = cardW(d) + 'px';
       el.dataset.id = d.id;
       // 类型色条用（纯视觉）：卡片顶部那道 2px 渐变的配色靠这两个属性区分
       el.dataset.type = d.type;
-      el.dataset.vendor = d.vendor === 'Cisco' ? 'cisco' : 'huawei';
+      el.dataset.vendor = d.vendor === 'Cisco' ? 'cisco' : d.vendor === 'H3C' ? 'h3c' : 'huawei';
       if (d.key === 'S3700') el.dataset.l2 = '1';
 
       const tagTxt =
@@ -31,7 +32,18 @@
         d.type === 'firewall' ? 'Firewall' :
         d.type === 'router' ? 'Router' :
         d.key === 'S3700' ? 'L2 Switch' : 'L3 Switch';
-      el.innerHTML = `
+      if (icon) {
+        const icId = d.type === 'pc' ? 'ic-pc' : d.type === 'server' ? 'ic-server' : d.type === 'firewall' ? 'ic-fw' : d.type === 'router' ? 'ic-router' : d.key === 'S3700' ? 'ic-sw2' : 'ic-sw3';
+        const used = d.ports.filter((p) => !p.virtual && p.cableId).length, all = d.ports.filter((p) => !p.virtual).length;
+        el.style.height = ICON_H + 'px';
+        el.innerHTML = `
+        <div class="head ihead" title="${esc(d.hostname)} · ${esc(d.model)}\n单击：展开真机面板（看端口 / 接线）  双击：命令行">
+          <svg class="ico" viewBox="0 0 16 16"><use href="#${icId}" /></svg>
+          <div class="nm">${esc(d.hostname)}</div>
+          <div class="md">${esc(d.model)} · ${used}/${all}</div>
+          <span class="x" title="删除设备">×</span>
+        </div>`;
+      } else el.innerHTML = `
         <div class="head">
           <div style="min-width:0">
             <div class="nm">${esc(d.hostname)}</div>
@@ -43,7 +55,7 @@
         <div class="ports" style="grid-template-columns:repeat(${colsOf(d)},1fr)"></div>`;
 
       const portsEl = el.querySelector('.ports');
-      d.ports.forEach((p, i) => {
+      if (portsEl) d.ports.forEach((p, i) => {
         if (p.virtual) return; // LoopBack 这类逻辑接口不画在面板上
         const pe = document.createElement('div');
         pe.className = 'port ' + portClass(d, p);
@@ -114,7 +126,7 @@
           moveDrag(d, el, ctx);
         },
         onUp: (ev, ctx) => endDrag(d, ctx),
-        onTap: () => selectDevice(d),
+        onTap: () => (UI.view === 'icon' ? toggleOpen(d) : selectDevice(d)),
         onDoubleTap: () => (d.type === 'pc' && window.NEX_PC ? window.NEX_PC.open(d) : openConsole(d)),
         onLongPress: () => removeDevice(d),
         onContextMenu: () => removeDevice(d) // 桌面右键仍是删除
@@ -140,8 +152,28 @@
 
     renderWires();
     renderNotes();
+    if (global.NEX_ZONES) global.NEX_ZONES.render();
     $('empty').style.display = E.Net.devices.length ? 'none' : 'flex';
     updateHud();
+  }
+
+  /** 图标模式：单击设备 = 展开 / 收起真机面板（正在接线时只展开，不收起别的） */
+  function toggleOpen(dev) {
+    if (UI.open[dev.id]) {
+      delete UI.open[dev.id];
+      if (UI.pend && UI.pend.devId === dev.id) UI.pend = null;
+    } else UI.open[dev.id] = true;
+    UI.selDev = dev.id;
+    UI.selCable = null;
+    UI.selNote = null;
+    render();
+  }
+  /** 切换显示方式：icon 清爽图标 / panel 全部真机面板 */
+  function setView(v) {
+    UI.view = v === 'panel' ? 'panel' : 'icon';
+    UI.open = {};
+    try { localStorage.setItem('nex-view', UI.view); } catch (e) {}
+    render();
   }
 
   function selectDevice(dev) {
