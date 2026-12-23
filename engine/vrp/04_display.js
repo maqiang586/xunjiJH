@@ -1,0 +1,576 @@
+/* 华为命令行 · display 系列 —— 源自 NE_HWSIM（MIT，版权声明见生成文件开头），由 MQ 拆分维护。
+ * 本文件是片段：build.py 按编号顺序拼进同一个作用域，可直接引用其它片段里的函数。 */
+  /* --------------------------- display 系列 --------------------------- */
+
+  function cmdDisplayVersion(dev) {
+    const isRouter = dev.type === 'router';
+    return [
+      `Huawei Versatile Routing Platform Software`,
+      `VRP (R) software, Version 5.170 (${isRouter ? 'AR6121' : 'S5700 V200R019C10SPC500'})`,
+      `Copyright (C) 2012-2024 Huawei Technologies Co., Ltd.`,
+      `${dev.model} uptime is 0 day, 0 hour, 3 minutes`,
+      `SDRAM Memory Size   : 1024 M bytes`,
+      `Flash Memory Size   : 512 M bytes`,
+      `MPU version information :`,
+      `  1. PCB      Version  : ${isRouter ? 'AR01SRU' : 'S5700'} VER.A`,
+      `  2. Board    Type     : ${dev.model}`,
+      `  3. MPU Slot Quantity : 1`
+    ];
+  }
+
+  function cmdDisplayCurrentConfig(dev) {
+    const lines = E.runningConfig(dev);
+    const out = ['#'];
+    out.push(...lines);
+    if (!out[out.length - 1].startsWith('return')) out.push('return');
+    return out;
+  }
+
+  /** display this —— 按当前所在视图回显该视图下的配置 */
+  function cmdDisplayThis(dev) {
+    const view = dev.cli.view;
+    const out = ['#'];
+
+    if (view === 'interface-view' || view === 'portgroup-view') {
+      if (view === 'portgroup-view' && dev.cli.groupName) {
+        out.push(`port-group ${dev.cli.groupName}`);
+        for (const p of viewPorts(dev)) out.push(` group-member ${p.name}`);
+        out.push('#', 'return');
+        return out;
+      }
+      const ports = viewPorts(dev);
+      if (!ports.length) return ['#', 'return'];
+      for (const p of ports) {
+        out.push(`interface ${p.name}`);
+        out.push(...E.portConfigLines(dev, p));
+        out.push('#');
+      }
+      out.push('return');
+      return out;
+    }
+
+    if (view === 'vlan-view') {
+      const n = dev.cli.vlanId;
+      const m = (dev.vlanMeta || {})[n] || {};
+      out.push(`vlan ${n}`);
+      if (m.desc) out.push(` description ${m.desc}`);
+      if (m.name) out.push(` name ${m.name}`);
+      out.push('#', 'return');
+      return out;
+    }
+
+    if (view === 'vty-view') {
+      out.push('user-interface vty 0 4');
+      out.push(` authentication-mode ${dev.vty.authMode}`);
+      if (dev.vty.protocol !== 'all') out.push(` protocol inbound ${dev.vty.protocol}`);
+      if (dev.vty.password) out.push(` set authentication password cipher ${dev.vty.password}`);
+      if (dev.vty.idleTimeout !== 10) out.push(` idle-timeout ${dev.vty.idleTimeout} 0`);
+      out.push('#', 'return');
+      return out;
+    }
+
+    if (view === 'aaa-view') {
+      out.push('aaa');
+      for (const u of dev.aaa.users || []) {
+        if (u.password) out.push(` local-user ${u.name} password irreversible-cipher ${u.password}`);
+        if (u.level != null) out.push(` local-user ${u.name} privilege level ${u.level}`);
+        if (u.serviceType) out.push(` local-user ${u.name} service-type ${u.serviceType}`);
+      }
+      out.push('#', 'return');
+      return out;
+    }
+
+    if (view === 'subif-view') {
+      const s = findSubif(dev, dev.cli.subifKey);
+      if (!s) return ['#', 'return'];
+      out.push(`interface ${E.subifName(dev, s)}`);
+      out.push(...E.subifConfigLines(dev, s));
+      out.push('#', 'return');
+      return out;
+    }
+
+    if (view === 'vlanif-view') {
+      const vi = dev.vlanifs.find((v) => v.vlanId === dev.cli.vlanifId);
+      if (!vi) return ['#', 'return'];
+      out.push(`interface Vlanif${vi.vlanId}`);
+      out.push(...E.vlanifConfigLines(dev, vi));
+      out.push('#', 'return');
+      return out;
+    }
+
+    if (view === 'nat-group-view') {
+      const g = (dev.natAddrGroups || []).find((x) => x.id === dev.cli.natGroupId);
+      if (!g) return ['#', 'return'];
+      out.push(`nat address-group ${g.id}`);
+      for (const s of g.sections || []) out.push(` section ${s.index} ${s.start} ${s.end}`);
+      out.push('#', 'return');
+      return out;
+    }
+
+    if (view === 'trunk-view') {
+      const t = E.ethTrunks(dev).find((x) => x.id === dev.cli.trunkId);
+      out.push(`interface Eth-Trunk${dev.cli.trunkId}`);
+      if (t) out.push(` mode ${t.mode === 'lacp' ? 'lacp-static' : 'manual load-balance'}`);
+      out.push('#', 'return');
+      return out;
+    }
+
+    if (view === 'pool-view') {
+      const pl = dev.dhcp.pools.find((x) => x.name === dev.cli.poolName);
+      if (!pl) return ['#', 'return'];
+      out.push(`ip pool ${pl.name}`);
+      if (pl.network) out.push(` network ${pl.network} mask ${E.prefixToMask(pl.mask)}`);
+      if (pl.gateway) out.push(` gateway-list ${pl.gateway}`);
+      if (pl.dns) out.push(` dns-list ${pl.dns}`);
+      for (const e of pl.excluded || []) out.push(` excluded-ip-address ${e}`);
+      if (pl.leaseDays) out.push(` lease day ${pl.leaseDays}`);
+      out.push('#', 'return');
+      return out;
+    }
+
+    if (view === 'acl-view') {
+      const a = dev.acl.find((x) => x.id === dev.cli.aclId);
+      if (!a) return ['#', 'return'];
+      out.push(`acl number ${a.id}`);
+      if (a.desc) out.push(` description ${a.desc}`);
+      for (const r of a.rules) out.push(' ' + E.aclRuleText(r));
+      out.push('#', 'return');
+      return out;
+    }
+
+    if (view === 'ospf-view') {
+      out.push(`ospf ${dev.ospf.pid || 1} router-id ${dev.ospf.routerId || '0.0.0.0'}`);
+      for (const a of dev.ospf.areas) {
+        out.push(` area ${fmtArea(a.areaId)}`);
+        for (const n of a.networks) out.push(`  network ${n.ip} ${n.wildcard}`);
+      }
+      out.push('#', 'return');
+      return out;
+    }
+
+    if (view === 'ospf-area-view') {
+      const a = dev.ospf.areas.find((x) => String(x.areaId) === String(dev.cli.areaId));
+      out.push(`ospf ${dev.ospf.pid || 1} router-id ${dev.ospf.routerId || '0.0.0.0'}`);
+      out.push(` area ${fmtArea(dev.cli.areaId)}`);
+      for (const n of (a ? a.networks : [])) out.push(`  network ${n.ip} ${n.wildcard}`);
+      out.push('#', 'return');
+      return out;
+    }
+
+    if (view === 'rip-view') {
+      const rip = dev.rip || {};
+      out.push(`rip ${rip.pid || 1}`);
+      out.push(` version ${rip.version || 1}`);
+      for (const n of rip.networks || []) out.push(` network ${n.ip}${n.wildcard ? ' ' + n.wildcard : ''}`);
+      for (const s of rip.silent || []) out.push(` silent-interface ${s}`);
+      out.push('#', 'return');
+      return out;
+    }
+
+    // 系统视图（含用户视图兜底）：回显整机当前配置
+    out.push(...E.runningConfig(dev));
+    if (!out[out.length - 1].startsWith('return')) out.push('return');
+    return out;
+  }
+
+  function cmdDisplayIpInterfaceBrief(dev) {
+    const rows = [
+      padEnd('Interface', 34) + padEnd('PHY', 6) + padEnd('Protocol', 10) + padEnd('IP Address', 17) + 'Mask'
+    ];
+    const ifaces = E.l3Interfaces(dev);
+    const seen = new Set();
+
+    for (const p of dev.ports) {
+      if (isHost(dev)) break;
+      const up = p.cableId && !p.shutdown;
+      const ip = p.ip || 'unassigned';
+      const mask = p.ip ? E.prefixToMask(p.mask) : '--';
+      rows.push(padEnd(p.name, 34) + padEnd(up ? 'up' : 'down', 6) + padEnd(up ? 'up' : 'down', 10) + padEnd(ip, 17) + mask);
+      seen.add(p.name);
+    }
+    for (const vi of dev.vlanifs) {
+      const up = vi.enabled;
+      rows.push(
+        padEnd(`Vlanif${vi.vlanId}`, 34) +
+          padEnd(up ? 'up' : 'down', 6) +
+          padEnd(up ? 'up' : 'down', 10) +
+          padEnd(vi.ip || 'unassigned', 17) +
+          (vi.ip ? E.prefixToMask(vi.mask) : '--')
+      );
+    }
+    // 子接口（单臂路由）：UP 与否跟随父端口
+    for (const s of dev.subifs || []) {
+      const parent = dev.ports.find((p) => p.id === s.parentPortId);
+      const up = s.enabled && parent && !parent.shutdown && !!parent.cableId;
+      rows.push(
+        padEnd(E.subifName(dev, s), 34) +
+          padEnd(up ? 'up' : 'down', 6) +
+          padEnd(up ? 'up' : 'down', 10) +
+          padEnd(s.ip || 'unassigned', 17) +
+          (s.ip ? E.prefixToMask(s.mask) : '--')
+      );
+    }
+    if (ifaces.length === 0 && dev.type !== 'pc') {
+      // 无三层接口时也保持表头可读
+    }
+    return rows;
+  }
+
+  function cmdDisplayVlan(dev, arg) {
+    const vlans = dev.vlans.slice().sort((a, b) => a - b);
+    const out = [`The total number of VLANs is : ${vlans.length}`, ''];
+    out.push('VID  Status  Property      MAC-LRN STAT    BC  MC  UC  Description');
+    out.push('-'.repeat(78));
+    const meta = dev.vlanMeta || {};
+    for (const v of vlans) {
+      const m = meta[v] || {};
+      // 真实 VRP 的 Description 列放 VLAN 名：缺省是 VLAN0010 这种格式化名，可被 name 覆盖
+      const desc = v === 1 ? 'VLAN 1' : m.name || `VLAN ${String(v).padStart(4, '0')}`;
+      out.push(
+        padEnd(v, 5) +
+          padEnd('enable', 8) +
+          padEnd(v === 1 ? 'default' : 'static', 14) +
+          padEnd('enable', 8) +
+          padEnd('disable', 8) +
+          'FWD FWD FWD ' +
+          desc
+      );
+    }
+    if (arg) {
+      const n = parseInt(arg, 10);
+      if (!vlans.includes(n)) return [`Error: The VLAN does not exist.`];
+      out.push('');
+      out.push(`U: Up  D: Down  TG: Tagged  UT: Untagged`);
+      out.push(`                          Untagged    Tagged`);
+      for (const p of dev.ports) {
+        const tags = [];
+        if (p.mode === 'access' && p.vlan === n) tags.push('UT');
+        if (p.mode === 'trunk' && (p.allowedVlans === 'all' || (p.allowedVlans || []).includes(n))) tags.push('TG');
+        if (p.mode === 'hybrid') tags.push('UT');
+        if (!tags.length) continue;
+        out.push(`${p.name}${' '.repeat(Math.max(1, 26 - p.name.length))}${tags.join(' ')}`);
+      }
+    }
+    return out;
+  }
+
+  function cmdDisplayIpRoutingTable(dev) {
+    const ifaces = E.l3Interfaces(dev);
+    const entries = [];
+
+    for (const i of ifaces) {
+      const net = E.networkOf(i.ip, i.mask);
+      entries.push({
+        dest: net,
+        mask: i.mask,
+        proto: 'Direct',
+        pre: 0,
+        cost: 0,
+        nextHop: i.ip,
+        iface: i.name,
+        flag: 'D'
+      });
+      entries.push({
+        dest: i.ip,
+        mask: 32,
+        proto: 'Direct',
+        pre: 0,
+        cost: 0,
+        nextHop: '127.0.0.1',
+        iface: i.name,
+        flag: 'D'
+      });
+    }
+    const inactive = [];
+    for (const r of dev.routes) {
+      const active = E.routeActive(dev, r);
+      let ifName = r.ifaceName || '-';
+      if (active && !r.ifaceName) {
+        const lk = E.routeLookup(dev, r.nextHop);
+        ifName = (lk.iface && lk.iface.name) || '-';
+      }
+      entries.push({
+        dest: r.dest,
+        mask: r.mask,
+        proto: r.proto,
+        pre: r.pre != null ? r.pre : r.proto === 'OSPF' ? 10 : 60,
+        cost: r.cost != null ? r.cost : 0,
+        nextHop: r.nextHop,
+        iface: ifName,
+        // 真实设备上「下一跳不可达」的路由不会下到转发表，这里用 R（无 D）表示不活跃
+        flag: active ? 'RD' : 'R'
+      });
+      if (!active) inactive.push(r);
+    }
+    // 去重 & 排序
+    const map = new Map();
+    for (const e of entries) map.set(`${e.dest}/${e.mask}|${e.proto}`, e);
+    const list = [...map.values()].sort((a, b) => b.mask - a.mask || a.dest.localeCompare(b.dest));
+
+    const out = [
+      'Route Flags: R - relay, D - download to fib',
+      '-'.repeat(78),
+      'Routing Tables: Public',
+      `         Destinations : ${list.length}        Routes : ${list.length}`,
+      '',
+      'Destination/Mask    Proto   Pre  Cost      Flags NextHop         Interface',
+      ''
+    ];
+    for (const e of list) {
+      out.push(
+        padEnd(`${e.dest}/${e.mask}`, 20) +
+          padEnd(e.proto, 8) +
+          padEnd(e.pre, 5) +
+          padEnd(e.cost, 10) +
+          padEnd(e.flag, 6) +
+          padEnd(e.nextHop, 16) +
+          e.iface
+      );
+    }
+    if (inactive.length) {
+      out.push('');
+      out.push('// 提示：下面这些路由的下一跳当前不可达，报文不会按它们转发（Flags 只有 R、没有 D）');
+      for (const r of inactive) out.push(`//   ${r.proto}  ${r.dest}/${r.mask}  →  ${r.nextHop}`);
+      out.push('//   常见原因：互联口两端地址不在同一网段、对端接口未配地址或端口未接通。');
+    }
+    return out;
+  }
+
+  /** 生成交换机 MAC 地址表 */
+  function computeMacTable(dev) {
+    const rows = [];
+    const devVlans = new Set(dev.vlans);
+    for (const p of dev.ports) {
+      if (!p.cableId || p.shutdown) continue;
+      if (p.mode === 'routed') continue;
+      const peer = E.Net.peerOf(dev, p);
+      if (!peer || !peer.device) continue;
+      const peerDev = peer.device;
+      const vlan = E.portVlan(p);
+      if (!devVlans.has(vlan)) continue;
+      if (isHost(peerDev)) {
+        rows.push({ mac: E.macOf(peerDev), vlan, port: p.name, type: 'dynamic' });
+      } else if (peerDev.type === 'router' && peer.port && peer.port.ip) {
+        rows.push({ mac: E.macOf(peerDev), vlan, port: p.name, type: 'dynamic' });
+      }
+    }
+    for (const sm of dev.staticMac || []) {
+      rows.push({ mac: sm.mac, vlan: sm.vlan, port: sm.port, type: 'static' });
+    }
+    return rows;
+  }
+
+  function cmdDisplayMacAddress(dev) {
+    const rows = computeMacTable(dev);
+    const out = [
+      'MAC Address    VLAN/VSI                          Learned-From        Type',
+      '-'.repeat(78)
+    ];
+    if (!rows.length) {
+      out.push('(no MAC address entries)');
+      return out;
+    }
+    for (const r of rows) {
+      out.push(padEnd(r.mac.replace(/:/g, '-').toLowerCase(), 15) + padEnd(r.vlan, 34) + padEnd(r.port.replace('GigabitEthernet', 'GE'), 20) + r.type);
+    }
+    out.push('');
+    out.push(`Total: ${rows.length}    Dynamic: ${rows.filter((r) => r.type === 'dynamic').length}    Static: ${rows.filter((r) => r.type === 'static').length}`);
+    return out;
+  }
+
+  function cmdDisplayArp(dev) {
+    const out = [
+      'IP ADDRESS      MAC ADDRESS     EXPIRE(M) TYPE        INTERFACE   VPN-INSTANCE',
+      '-'.repeat(78)
+    ];
+    let count = 0;
+    for (const i of E.l3Interfaces(dev)) {
+      for (const d of E.Net.devices) {
+        if (d.id === dev.id) continue;
+        for (const p of d.ports) {
+          if (!p.ip || !E.sameSubnet(i.ip, i.mask, p.ip)) continue;
+          const res = E.ping(dev, p.ip, i.ip);
+          if (!res.ok) continue;
+          out.push(
+            padEnd(p.ip, 16) +
+              padEnd(E.macOf(d).replace(/:/g, '-').toLowerCase(), 16) +
+              padEnd('20', 12) +
+              padEnd('dynamic', 12) +
+              i.name
+          );
+          count++;
+        }
+      }
+    }
+    if (!count) out.push('(no ARP entries)');
+    out.push('');
+    out.push(`Total: ${count}    Dynamic: ${count}    Static: 0`);
+    return out;
+  }
+
+  function cmdDisplayInterfaceBrief(dev) {
+    const out = [
+      'PHY: Physical',
+      '*down: The physical layer is down',
+      '',
+      padEnd('Interface', 34) + padEnd('PHY', 8) + 'Protocol  InUti  OutUti  inErrors  outErrors'
+    ];
+    for (const p of dev.ports) {
+      const up = !!p.cableId && !p.shutdown;
+      out.push(
+        padEnd(p.name, 34) +
+          padEnd(up ? 'up' : '*down', 8) +
+          padEnd(up ? 'up' : 'down', 10) +
+          padEnd(up ? '0.01%' : '0%', 7) +
+          padEnd(up ? '0.01%' : '0%', 8) +
+          padEnd('0', 10) +
+          '0'
+      );
+    }
+    for (const vi of dev.vlanifs) {
+      out.push(padEnd(`Vlanif${vi.vlanId}`, 34) + padEnd(vi.enabled ? 'up' : '*down', 8) + padEnd(vi.enabled ? 'up' : 'down', 10) + padEnd('0%', 7) + padEnd('0%', 8) + padEnd('0', 10) + '0');
+    }
+    return out;
+  }
+
+  function cmdDisplayStpBrief(dev) {
+    if (dev.type !== 'switch') return errUnrecognized('display stp');
+    E.recomputeStp();
+    const st = dev.stpState || { portRole: {}, rootId: null };
+    const rows = [];
+    for (const p of dev.ports) {
+      if (p.mode === 'routed' || !p.cableId) continue;
+      const role = st.portRole[p.id];
+      if (!role || role === 'disabled') continue;
+      const roleStr = role === 'root' ? 'ROOT' : role === 'designated' ? 'DESI' : 'ALTE';
+      const stateStr = role === 'alternate' ? 'DISCARDING' : 'FORWARDING';
+      rows.push({ vlan: E.portVlan(p), port: p.name, role: roleStr, state: stateStr });
+    }
+    const out = [
+      `CIST Bridge         :${String(dev.stp.priority)} .${E.macOf(dev).replace(/:/g, '-').toLowerCase()}`,
+      `Bridge Times        : Hello 2s MaxAge 20s FwDly 15s MaxHop 20`,
+      '',
+      'MSTID  Port                        Role  STP State    Protection'
+    ];
+    if (!rows.length) {
+      out.push('(no STP enabled ports)');
+      return out;
+    }
+    for (const r of rows) {
+      out.push(padStart(r.vlan, 5) + '  ' + padEnd(r.port.replace('GigabitEthernet', 'GE'), 28) + padEnd(r.role, 6) + padEnd(r.state, 13) + 'NONE');
+    }
+    return out;
+  }
+
+  function cmdDisplayStp(dev) {
+    E.recomputeStp();
+    const st = dev.stpState || {};
+    return [
+      `-------[CIST Global Info][Mode RSTP]-------`,
+      `CIST Bridge         :${String(dev.stp.priority)} .${E.macOf(dev).replace(/:/g, '-').toLowerCase()}`,
+      `Config Times        : Hello 2s MaxAge 20s FwDly 15s MaxHop 20`,
+      `Active Times        : Hello 2s MaxAge 20s FwDly 15s MaxHop 20`,
+      `CIST Root/ERPC      :${st.rootId || '--'} / ${st.isRoot ? 0 : 20000}`,
+      `CIST RegRoot/IRPC   :${String(dev.stp.priority)} .${E.macOf(dev).replace(/:/g, '-').toLowerCase()} / 0`,
+      `CIST RootPortId     :${st.isRoot ? '0.0' : '128.x'}`,
+      `${st.isRoot ? 'This bridge is the root of the CIST.' : 'This bridge is not the root of the CIST.'}`,
+      `Topology Changes    : 0`,
+      `Last Topology Change: 0day:0h:0m:0s`
+    ];
+  }
+
+  function cmdDisplayEthTrunk(dev) {
+    const trunks = E.ethTrunks(dev);
+    if (!trunks.length) return ['Eth-Trunk 信息为空。'];
+    const out = [];
+    for (const t of trunks) {
+      out.push(`Eth-Trunk${t.id} 的成员端口：`);
+      for (const m of t.members) out.push(`  ${m.name}    ${m.cableId && !m.shutdown ? 'Up' : 'Down'}    ${t.mode === 'lacp' ? 'Selected' : 'Unselected'}`);
+      out.push('-' .repeat(60));
+      out.push('Status: ' + (t.members.some((m) => m.cableId && !m.shutdown) ? 'Up' : 'Down'));
+      out.push('');
+    }
+    return out;
+  }
+
+  /** 多区域提示：本机是不是合法的 ABR（有没有接口在骨干区域 0） */
+  function ospfAreaHint(dev) {
+    const norm = (a) => (String(a) === '0' || String(a) === '0.0.0.0' ? '0' : String(a));
+    const areas = [...new Set((dev.ospfActiveIfaces || []).map((i) => norm(i.area)))];
+    if (areas.length < 2) return [];
+    const list = areas.map((a) => fmtArea(a)).join(' / ');
+    if (areas.indexOf('0') >= 0) {
+      return [`本机是 ABR：接口分属区域 ${list}，区域间路由由本机注入（LSA Type 3）。`];
+    }
+    return [
+      `本机接口跨了区域 ${list}，但没有一个在骨干区域 0 —— 真实 OSPF 不会让两个非骨干区域互相转发，`,
+      '所以别的区域的路由学不到。把其中一个接口划回 area 0（或让它直连骨干区域）再试。'
+    ];
+  }
+
+  function cmdDisplayOspfPeer(dev, brief) {
+    if (!dev.ospf.enabled) return ['Error: OSPF is not enabled.'];
+    E.recomputeOspf();
+    const nbrs = dev.ospfNeighbors || [];
+    const out = [`OSPF Process ${dev.ospf.pid || 1} with Router ID ${dev.ospf.routerId || '0.0.0.0'}`];
+    if (brief) {
+      out.push('                  Peer Statistic Information');
+      out.push('-'.repeat(76));
+      out.push(padEnd('Area Id', 17) + padEnd('Interface', 34) + padEnd('Neighbor id', 17) + 'State');
+      for (const n of nbrs) {
+        out.push(padEnd(fmtArea(n.area), 17) + padEnd(n.iface, 34) + padEnd(n.routerId, 17) + n.state);
+      }
+      if (!nbrs.length) out.push('(没有邻居)');
+      if (!nbrs.length) {
+        out.push('');
+        out.push('// 为什么没有邻居：');
+        for (const l of E.ospfPeerDiag(dev)) out.push('//   ' + l);
+      }
+      for (const l of ospfAreaHint(dev)) out.push('// ' + l);
+      return out;
+    }
+    if (!nbrs.length) {
+      out.push(' OSPF Process has no peer.');
+      out.push('');
+      out.push('// 为什么没有邻居：');
+      for (const l of E.ospfPeerDiag(dev)) out.push('//   ' + l);
+      for (const l of ospfAreaHint(dev)) out.push('// ' + l);
+      return out;
+    }
+    for (const n of nbrs) {
+      out.push('');
+      out.push(` Area ${fmtArea(n.area)} interface ${n.iface}(${n.iface})`);
+      out.push(` Neighbor ${n.routerId}, Neighbor state: ${n.state}`);
+      out.push(` Address: ${n.address}    Priority: ${n.priority}`);
+      out.push(` Dead timer due in 37 sec`);
+      out.push(` Retrans timer interval: 5 sec`);
+      out.push(` Up Time: 00:05:22`);
+    }
+    const areaHint = ospfAreaHint(dev);
+    if (areaHint.length) {
+      out.push('');
+      for (const l of areaHint) out.push('// ' + l);
+    }
+    return out;
+  }
+
+  function cmdDisplayOspfRouting(dev) {
+    if (!dev.ospf.enabled) return ['Error: OSPF is not enabled.'];
+    E.recomputeOspf();
+    const routes = dev.routes.filter((r) => r.proto === 'OSPF');
+    const out = [
+      'Route Flags: R - relay, D - download to fib',
+      '-'.repeat(78),
+      `         Destinations : ${routes.length + 1}        Routes : ${routes.length + 1}`,
+      '',
+      'Destination/Mask    Proto   Pre  Cost      Flags NextHop         Interface',
+      ''
+    ];
+    for (const i of E.l3Interfaces(dev)) {
+      out.push(padEnd(`${E.networkOf(i.ip, i.mask)}/${i.mask}`, 20) + padEnd('Direct', 8) + padEnd(0, 5) + padEnd(0, 10) + padEnd('D', 6) + padEnd(i.ip, 16) + i.name);
+    }
+    for (const r of routes) {
+      out.push(padEnd(`${r.dest}/${r.mask}`, 20) + padEnd('OSPF', 8) + padEnd(r.pre != null ? r.pre : 10, 5) + padEnd(r.cost, 10) + padEnd('D', 6) + padEnd(r.nextHop, 16) + (r.ifaceName || '-'));
+    }
+    return out;
+  }

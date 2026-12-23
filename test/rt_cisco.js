@@ -1,0 +1,10 @@
+const { JSDOM, VirtualConsole } = require('jsdom'); const fs=require('fs');
+const dom=new JSDOM(fs.readFileSync(__dirname+'/../dist/网络设备模拟器.html','utf8'),{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:new VirtualConsole(),url:'https://x.test/'});
+const w=dom.window; const id=process.argv[2], host=process.argv[3];
+setTimeout(()=>{const NE=w.NE;
+ NE.UI.loadLab(id);NE.UI.closeModal(); if(w.NEX.hasAnswer(id)) w.NEX.applyAnswer(id);
+ const d0=NE.Net.devices.find(d=>d.hostname===host); const cfg=w.NEX_CISCO.runningConfig(d0);
+ const pl=NE.Import.plan(d0,cfg);
+ NE.UI.clearAll(); const d=NE.Net.addDevice(d0.key,0,0); w.NEX_CISCO.init(d);
+ pl.cmds.forEach(c=>{if(c==='\u0000exit'){if(!/^(config|priv|user)$/.test(d.cisco.mode))NE.execute(d,'exit');return;} const r=NE.execute(d,c); for(let k=0;k<3&&d.cisco.pending;k++)NE.execute(d,''); const bad=(r.lines||[]).find(x=>/^%/.test(String(x).trim())); console.log((bad?'XX ':'   ')+'['+d.cisco.mode+'] '+c+(bad?'  '+bad:''));});
+process.exit(0)},1200);

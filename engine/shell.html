@@ -1,0 +1,330 @@
+<!--
+  网络设备模拟器（华为 / 思科 / H3C 命令实训，单文件离线版）
+  Copyright (c) 2026 MQ. All rights reserved.
+  除下方 MIT 许可的底层引擎外，其余部分（思科 / H3C 引擎、命令库、实验与现网拓扑、拓扑管理、PC 桌面、界面扩展、MQ 标识）版权归 MQ 所有。
+
+  本文件包含以下 MIT 许可的代码，按协议保留其版权与许可声明：
+
+  MIT License
+  
+  Copyright (c) 2026 新易科技工作室 NewE (Liuyi)
+  
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+  
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+  
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>网络设备模拟器 · 华为 / 思科 / H3C 命令实训</title>
+<!-- 站点图标：MQ 标识，内联成 data URI。
+     下面这个 href 是占位符，由 build.mjs 替换；直接打开 index.html（开发态）时它是坏链接，不影响功能。 -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NTUgMjMyIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9Im1xQSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSIwIiB5MT0iMjAiIHgyPSIwIiB5Mj0iMjE1Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM0ZmIzZmYiLz48c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiMxZjZmZTAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYTNmOWMiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0ibXFCIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjAiIHkxPSIyMCIgeDI9IjAiIHkyPSIyMzAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmYzk0ZiIvPjxzdG9wIG9mZnNldD0iMC42IiBzdG9wLWNvbG9yPSIjZmY4YTFmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTI1ODBiIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHBhdGggZmlsbD0idXJsKCNtcUEpIiBkPSJNMTY2Ljk1MDAwMDAwMDAwMDAyIDE5OC4wIDE3OC45Mjg0IDE0MC45NlExODEuMTUwMiAxMzAuMzggMTg0LjI5Nzc1IDExOS4yMjVRMTg3LjQ0NTMgMTA4LjA3IDE4OS45NTkyIDEwMC40Nzk5OTk5OTk5OTk5OVExOTIuNDczMTAwMDAwMDAwMDIgOTIuODkgMTkzLjEzNzggOTAuODJIMTkyLjIxNzhMMTQwLjUgMTk4LjBIMTAwLjcxMDAwMDAwMDAwMDAxTDkzLjcyOTUgOTEuMDVIOTIuODA5NVE5Mi42MDQ4MDAwMDAwMDAwMSA5My4xMTk5OTk5OTk5OTk5OSA5Mi4wNzAwNTAwMDAwMDAwMSAxMDAuNTk1UTkxLjUzNTMgMTA4LjA3IDkwLjExMjc1IDExOS4yMjVRODguNjkwMiAxMzAuMzggODYuNDY4NCAxNDAuOTZMNzQuNDkwMDAwMDAwMDAwMDEgMTk4LjBIMjcuOEw2MS4wMzA0IDM5Ljc1OTk5OTk5OTk5OTk5SDEzMi43OTA0TDEzNy41MzUzIDEzMS4wN0gxMzguNDU1MzAwMDAwMDAwMDJMMTgxLjMyMDQgMzkuNzU5OTk5OTk5OTk5OTlIMjUwLjU1MDQwMDAwMDAwMDAyTDIxNy4zMjAwMDAwMDAwMDAwMiAxOTguMFoiLz48cGF0aCBmaWxsPSJ1cmwoI21xQikiIGQ9Ik0zNTYuNjEgMzcuMFEzOTcuNTUgMzcuMCA0MTUuNDY0NyA1Ny45M1E0MzMuMzc5NDAwMDAwMDAwMDMgNzguODYgNDI0Ljk3NTIwMDAwMDAwMDAzIDExOC44OFE0MTkuMzcyNCAxNDUuNTYgNDA1LjUyNzU1IDE2My44NDVRMzkxLjY4MjcgMTgyLjEzIDM3MC42MTI0IDE5MS41NkwzOTkuMDQyNjk5OTk5OTk5OTcgMjI4LjEzSDMzOC41NTI3TDMxOS45MjA0MDAwMDAwMDAwMyAyMDAuNzZRMjgwLjA0NTMgMjAwLjA3IDI2Mi45MTE0NSAxNzkuMjU1UTI0NS43Nzc2IDE1OC40NCAyNTQuMDg1MjAwMDAwMDAwMDEgMTE4Ljg4UTI2Mi41Mzc3MDAwMDAwMDAwMyA3OC42MyAyODkuMTAzODUgNTcuODE1UTMxNS42NyAzNy4wIDM1Ni42MSAzNy4wWk0zNDguNjQwNTAwMDAwMDAwMDMgNzQuOTQ5OTk5OTk5OTk5OTlRMzMyLjMxMDUwMDAwMDAwMDA1IDc0Ljk0OTk5OTk5OTk5OTk5IDMyMS43MjM2MDAwMDAwMDAwMyA4NC44Mzk5OTk5OTk5OTk5OVEzMTEuMTM2NyA5NC43Mjk5OTk5OTk5OTk5OSAzMDcuNjEwODAwMDAwMDAwMDQgMTExLjUyTDMwNC41MTk2IDEyNi4yNFEzMDAuOTkzNyAxNDMuMDMgMzA3LjQyNjggMTUyLjkyMDAwMDAwMDAwMDAyUTMxMy44NTk5MDAwMDAwMDAwNCAxNjIuODEgMzMwLjE4OTkgMTYyLjgxUTM0Ni41MTk5IDE2Mi44MSAzNTcuMjIxODAwMDAwMDAwMDMgMTUyLjkyMDAwMDAwMDAwMDAyUTM2Ny45MjM3MDAwMDAwMDAwNSAxNDMuMDMgMzcxLjQ0OTYwMDAwMDAwMDAzIDEyNi4yNEwzNzQuNTQwOCAxMTEuNTJRMzc4LjA2NjcgOTQuNzI5OTk5OTk5OTk5OTkgMzcxLjUxODYgODQuODM5OTk5OTk5OTk5OTlRMzY0Ljk3MDUgNzQuOTQ5OTk5OTk5OTk5OTkgMzQ4LjY0MDUwMDAwMDAwMDAzIDc0Ljk0OTk5OTk5OTk5OTk5WiIvPjwvc3ZnPg==" />
+<!-- 主题要在第一次绘制前定下来，否则浅色用户每次打开都会先闪一下深色。
+     这段必须是独立的内联 ES5，且放在 <style> 之前。 -->
+<script>
+  try { if (localStorage.getItem('ne-hwsim-theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+</script>
+<!--@style engine/ui/style.css-->
+<script>
+/* 旧浏览器补丁：String.prototype.padStart / padEnd（Chrome 57+ 才有）。
+   这里刻意全用 ES5 写法 —— 老到需要这个补丁的浏览器，连箭头函数都不认，
+   写成现代语法等于没补上。 */
+(function () {
+  function pad(str, len, ch, atEnd) {
+    str = String(str);
+    if (ch === undefined || ch === '') ch = ' ';
+    ch = String(ch);
+    len = len >> 0;
+    if (str.length >= len) return str;
+    var fill = '';
+    var n = len - str.length;
+    while (n-- > 0) fill += ch;
+    return atEnd ? str + fill : fill + str;
+  }
+  if (!String.prototype.padStart) {
+    String.prototype.padStart = function (len, ch) { return pad(this, len, ch, false); };
+  }
+  if (!String.prototype.padEnd) {
+    String.prototype.padEnd = function (len, ch) { return pad(this, len, ch, true); };
+  }
+})();
+</script>
+</head>
+<body>
+<!-- LOGO:START （此段由 tools/make-logo2.py 生成、build.mjs 注入，勿手改）-->
+<svg class="logo-defs" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="neweLogo" viewBox="0 0 455 232"><defs><linearGradient id="mqA" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="215"><stop offset="0" stop-color="#4fb3ff"/><stop offset="0.55" stop-color="#1f6fe0"/><stop offset="1" stop-color="#0a3f9c"/></linearGradient><linearGradient id="mqB" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="230"><stop offset="0" stop-color="#ffc94f"/><stop offset="0.6" stop-color="#ff8a1f"/><stop offset="1" stop-color="#e2580b"/></linearGradient></defs><path fill="url(#mqA)" d="M166.95000000000002 198.0 178.9284 140.96Q181.1502 130.38 184.29775 119.225Q187.4453 108.07 189.9592 100.47999999999999Q192.47310000000002 92.89 193.1378 90.82H192.2178L140.5 198.0H100.71000000000001L93.7295 91.05H92.8095Q92.60480000000001 93.11999999999999 92.07005000000001 100.595Q91.5353 108.07 90.11275 119.225Q88.6902 130.38 86.4684 140.96L74.49000000000001 198.0H27.8L61.0304 39.75999999999999H132.7904L137.5353 131.07H138.45530000000002L181.3204 39.75999999999999H250.55040000000002L217.32000000000002 198.0Z"/><path fill="url(#mqB)" d="M356.61 37.0Q397.55 37.0 415.4647 57.93Q433.37940000000003 78.86 424.97520000000003 118.88Q419.3724 145.56 405.52755 163.845Q391.6827 182.13 370.6124 191.56L399.04269999999997 228.13H338.5527L319.92040000000003 200.76Q280.0453 200.07 262.91145 179.255Q245.7776 158.44 254.08520000000001 118.88Q262.53770000000003 78.63 289.10385 57.815Q315.67 37.0 356.61 37.0ZM348.64050000000003 74.94999999999999Q332.31050000000005 74.94999999999999 321.72360000000003 84.83999999999999Q311.1367 94.72999999999999 307.61080000000004 111.52L304.5196 126.24Q300.9937 143.03 307.4268 152.92000000000002Q313.85990000000004 162.81 330.1899 162.81Q346.5199 162.81 357.22180000000003 152.92000000000002Q367.92370000000005 143.03 371.44960000000003 126.24L374.5408 111.52Q378.0667 94.72999999999999 371.5186 84.83999999999999Q364.9705 74.94999999999999 348.64050000000003 74.94999999999999Z"/></symbol></svg>
+<!-- LOGO:END -->
+
+<!-- 界面图标：线性、单色、随字色走。这里定义一次，页面里用 <use href="#ic-xxx"> 复用。
+     为什么不用 emoji：同一个 emoji 在 Windows / Android / iOS 上画法完全不同（有彩色有平面），
+     跟这套冷灰界面不是一个语言；而单文件又不能引外部图标库，所以自己画最省。 -->
+<svg class="ui-icons" width="0" height="0" aria-hidden="true" focusable="false">
+  <!-- 深浅主题切换：一个圆，左半实心右半空心。比"太阳/月亮"更中性，也不占两个图标的位置 -->
+  <symbol id="ic-theme" viewBox="0 0 20 20">
+    <circle cx="10" cy="10" r="7.3" />
+    <path d="M10 2.7a7.3 7.3 0 0 1 0 14.6z" fill="currentColor" stroke="none" />
+  </symbol>
+  <symbol id="ic-sw3" viewBox="0 0 16 16">
+    <rect x="1.6" y="2.6" width="12.8" height="10.8" rx="1.4" />
+    <path d="M4.4 5.4h.01M6.4 5.4h.01M8.4 5.4h.01M10.4 5.4h.01M12.4 5.4h.01" />
+    <path d="M4.4 10.6h.01M6.4 10.6h.01M8.4 10.6h.01M10.4 10.6h.01M12.4 10.6h.01" />
+  </symbol>
+  <symbol id="ic-sw2" viewBox="0 0 16 16">
+    <rect x="1.6" y="5.3" width="12.8" height="5.4" rx="1.2" />
+    <path d="M4.4 8h.01M6.4 8h.01M8.4 8h.01M10.4 8h.01M12.4 8h.01" />
+  </symbol>
+  <symbol id="ic-router" viewBox="0 0 16 16">
+    <rect x="2.2" y="2.2" width="11.6" height="11.6" rx="3.4" />
+    <path d="M8 4.6v6.8M4.6 8h6.8" />
+    <path d="m6.9 5.5 1.1-1.1 1.1 1.1M6.9 10.5l1.1 1.1 1.1-1.1M5.5 6.9 4.4 8l1.1 1.1M10.5 6.9 11.6 8l-1.1 1.1" />
+  </symbol>
+  <symbol id="ic-pc" viewBox="0 0 16 16">
+    <rect x="1.8" y="2.8" width="12.4" height="8.4" rx="1.3" />
+    <path d="M8 11.2v2.6M5.6 13.8h4.8" />
+  </symbol>
+  <symbol id="ic-lab" viewBox="0 0 16 16">
+    <path d="M3 4.2h10M3 8h10M3 11.8h5.6" />
+  </symbol>
+  <symbol id="ic-term" viewBox="0 0 16 16">
+    <path d="m3.4 5 2.8 3-2.8 3M8.6 11h4" />
+  </symbol>
+  <symbol id="ic-help" viewBox="0 0 16 16">
+    <circle cx="8" cy="8" r="5.7" />
+    <path d="M6.3 6.4a1.8 1.8 0 1 1 2.4 1.7c-.4.2-.7.5-.7.9v.3" />
+    <path d="M8 11.5h.01" />
+  </symbol>
+  <symbol id="ic-about" viewBox="0 0 16 16">
+    <circle cx="8" cy="8" r="5.7" />
+    <path d="M8 7.3v3.5M8 5.1h.01" />
+  </symbol>
+  <symbol id="ic-export" viewBox="0 0 16 16">
+    <path d="M8 2.6v7.1M5.1 6.6 8 9.5l2.9-2.9M2.8 13.4h10.4" />
+  </symbol>
+  <symbol id="ic-import" viewBox="0 0 16 16">
+    <path d="M8 9.7V2.6M5.1 5.5 8 2.6l2.9 2.9M2.8 13.4h10.4" />
+  </symbol>
+  <symbol id="ic-clear" viewBox="0 0 16 16">
+    <path d="M2.8 4.4h10.4M6.2 4.4V2.8h3.6v1.6M4.3 4.4l.6 8.7h6.2l.6-8.7" />
+  </symbol>
+  <symbol id="ic-fw" viewBox="0 0 16 16">
+    <path d="M8 1.9 13 3.6v4.1c0 2.9-2 5.2-5 6.3-3-1.1-5-3.4-5-6.3V3.6L8 1.9Z" />
+    <path d="m5.9 7.8 1.5 1.5 2.9-3" />
+  </symbol>
+  <symbol id="ic-server" viewBox="0 0 16 16">
+    <rect x="2" y="2.4" width="12" height="4.2" rx="1.1" />
+    <rect x="2" y="9.4" width="12" height="4.2" rx="1.1" />
+    <path d="M4.6 4.5h.01M4.6 11.5h.01M7 4.5h2M7 11.5h2" />
+  </symbol>
+  <symbol id="ic-more" viewBox="0 0 16 16">
+    <circle cx="3.4" cy="8" r="1.1" fill="currentColor" stroke="none" />
+    <circle cx="8" cy="8" r="1.1" fill="currentColor" stroke="none" />
+    <circle cx="12.6" cy="8" r="1.1" fill="currentColor" stroke="none" />
+  </symbol>
+</svg>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 455 232" role="img" aria-label="MQ"><use href="#neweLogo" /></svg>
+      <small>华为 / 思科命令实训</small>
+    </div>
+    <div class="tb-actions">
+      <button class="btn primary" id="btnLab">实训实验</button>
+      <button class="btn" id="btnTerm" title="展开 / 收起下方命令行面板（Ctrl+`）">命令行 ⌃</button>
+      <span class="tb-sep only-wide" aria-hidden="true"></span>
+      <button class="btn ghost only-wide" id="btnHelp">帮助</button>
+      <span class="tb-sep only-wide" aria-hidden="true"></span>
+      <button class="btn only-wide" id="btnSave">导出配置</button>
+      <button class="btn only-wide" id="btnImport">导入配置</button>
+      <button class="btn danger only-wide" id="btnClear">清空</button>
+      <button class="btn only-narrow" id="btnMore" aria-haspopup="true" aria-expanded="false">更多 ⋯</button>
+    </div>
+  </div>
+
+  <!-- 窄屏顶栏放不下时，其余操作收在这里 -->
+  <div class="moremenu" id="moreMenu">
+    <button data-act="help"><svg viewBox="0 0 16 16"><use href="#ic-help" /></svg>帮助</button>
+    <hr />
+    <button data-act="save"><svg viewBox="0 0 16 16"><use href="#ic-export" /></svg>导出配置</button>
+    <button data-act="import"><svg viewBox="0 0 16 16"><use href="#ic-import" /></svg>导入配置</button>
+    <hr />
+    <button data-act="clear" class="danger"><svg viewBox="0 0 16 16"><use href="#ic-clear" /></svg>清空拓扑</button>
+  </div>
+
+  <div class="main">
+    <aside class="side">
+      <h3>设备库</h3>
+      <div class="palette" id="palette"></div>
+      <div class="howto">
+        <h4>怎么用</h4>
+        <ol>
+          <li><i>1</i><span>点设备加入拓扑</span></li>
+          <li><i>2</i><span><b>按住卡片拖动</b>摆位置</span></li>
+          <li><i>3</i><span>点两个灰口 → 连线</span></li>
+        </ol>
+        <details>
+          <summary>更多操作</summary>
+          <p><b>双击</b>设备打开命令行；<b>右上角 ×</b> 或右键删除设备。</p>
+          <p><b>连错了：</b>点连线选中后按 Delete，或点线上的 ×，或右键连线，也可以直接拖动线的端点改接到别的口。</p>
+          <p><b>手机上：</b>拖卡片＝移动；拖空白＝平移；两指捏合＝缩放；双击＝打开命令行；长按＝删除；右下角有缩放按钮。</p>
+        </details>
+      </div>
+    </aside>
+
+    <div class="stage" id="stage">
+      <div class="stage-inner" id="stageInner">
+        <svg class="wires" id="wires"></svg>
+        <div id="notes"></div>
+        <div id="cards"></div>
+        <div class="empty" id="empty">
+          <svg class="empty-logo" viewBox="0 0 455 232" role="img" aria-label="MQ"><use href="#neweLogo" /></svg>
+          <b>画布是空的</b>
+          <p>从「设备库」点选设备加入拓扑，或打开「实训实验」直接加载一套现成的实验环境。<br />
+             <span class="empty-tip">按住卡片可拖动摆放，拖空白处可平移画布</span></p>
+        </div>
+      </div>
+      <!-- 触摸端没有滚轮，用这三个按钮缩放 / 复位视图 -->
+      <div class="zoombar" id="zoomBar">
+        <button id="btnZoomIn" title="放大" aria-label="放大">＋</button>
+        <button id="btnZoomOut" title="缩小" aria-label="缩小">－</button>
+        <button id="btnZoomFit" title="适应画布" aria-label="适应画布">⛶</button>
+      </div>
+      <!-- 画布注释：点一下在视口中间放一个文字标签 -->
+      <button class="note-btn" id="btnNote" title="添加文字标签（注释）">
+        <span class="nt">T</span><span class="nl">文字</span>
+      </button>
+      <!-- 画布右下角 HUD：设备数 / 连线数 / 缩放比例 + 主题切换。
+           放在 .stage 内部，命令行弹出时画布变矮，它跟着自动上移，不用额外监听。 -->
+      <div class="hud" id="hud">
+        <div class="hud-stat">
+          <span title="画布上的设备数"><b id="hudDev">0</b> 设备</span>
+          <i class="hsep"></i>
+          <span title="连线数"><b id="hudWire">0</b> 连线</span>
+          <i class="hsep"></i>
+          <span title="画布缩放比例"><b id="hudZoom">100%</b></span>
+        </div>
+        <button class="hud-btn" id="themeBtn" title="切换到浅色主题" aria-label="切换深色 / 浅色主题">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#ic-theme" /></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="term" id="term">
+    <div class="tabs" id="tabs"></div>
+    <div class="screen" id="screen"></div>
+    <!-- 命令候选条：手机上一般没有 Tab 键，点一下就填进输入框 -->
+    <div class="cands" id="cands"></div>
+    <div class="inrow" id="inrow">
+      <span class="pr" id="prompt">&lt;Huawei&gt;</span>
+      <input id="cmd" autocomplete="off" spellcheck="false" placeholder="输入命令，? 查看帮助" />
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileImport" accept=".txt,.cfg,.log,.conf,text/plain" style="display:none" />
+
+<!--@frag engine/core | 引擎：数据模型与转发-->
+<!--@frag engine/vrp | 引擎：华为命令行-->
+<!--@mod cfg_io.js | 模块：配置导入导出-->
+<!--@mod cmdlib.js | 模块一：命令库-->
+<!--@mod cmdlib_vrp.js | 模块一：命令库（华为 VRP 备注）-->
+<!--@mod cmdlib_cisco.js | 模块一：命令库（思科）-->
+<!--@mod labs_answers.js | 模块二：方案库-->
+<!--@mod hark_ext.js | 模块三：引擎扩展-->
+<!--@mod hark_cisco.js | 模块三：思科 CLI 引擎-->
+<!--@mod hark_h3c.js | 模块三：H3C 支持-->
+<!--@mod vrp_plus.js | 模块三：华为命令补全-->
+<!--@mod route_plus.js | 模块三：路由补全（引入路由、BGP）-->
+<!--@mod topo_infer.js | 模块三：拓扑推断-->
+<!--@frag engine/ui | 引擎：界面与交互-->
+<script>
+/* ============================================================
+   环境自检 + 旧内核提示
+
+   为什么单独写一段、而且必须用 ES5：
+   如果浏览器在 engine.js 上就报语法错误（比如没有 BigInt 字面量支持），
+   那四个脚本全都不会执行，页面上什么都看不到。这段语法最保守，
+   至少在那种情况下还能给出一句人话，而不是让人对着一片空白发愣。
+   ============================================================ */
+(function () {
+  function hasFlexGap() {
+    /* Chromium 84 之前 gap 只对 grid 生效，对 flex 不生效。
+       造一个两行 flex 容器量一下：认 gap 的话两行之间有 1px。 */
+    try {
+      var box = document.createElement('div');
+      box.style.cssText = 'display:flex;flex-direction:column;position:absolute;' +
+        'left:-9999px;top:-9999px;row-gap:1px';
+      box.appendChild(document.createElement('div'));
+      box.appendChild(document.createElement('div'));
+      document.body.appendChild(box);
+      var ok = box.scrollHeight === 1;
+      document.body.removeChild(box);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function supportsInset() {
+    try {
+      if (window.CSS && window.CSS.supports) return window.CSS.supports('inset', '0');
+    } catch (e) { /* 落下去当不支持 */ }
+    return false;
+  }
+
+  var gapOk = hasFlexGap();
+  var insetOk = supportsInset();
+  var pointerOk = typeof window.PointerEvent !== 'undefined';
+  var bigintOk = typeof window.BigInt !== 'undefined';
+
+  if (!gapOk) document.documentElement.className += ' no-flexgap';
+
+  function showTip(lines) {
+    var app = document.querySelector('.app') || document.body;
+    var old = document.getElementById('compatTip');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var tip = document.createElement('div');
+    tip.className = 'compat-tip on';
+    tip.id = 'compatTip';
+    tip.innerHTML = '<span><b>浏览器内核偏旧</b>：' + lines.join('；') +
+      '。换用新版 <b>Chrome / Edge</b> 体验最好；用 360 浏览器的话，' +
+      '点地址栏右侧的<b>闪电图标</b>切到「极速模式」。</span>' +
+      '<span class="cx" title="关闭提示">×</span>';
+    app.insertBefore(tip, app.firstChild);
+    var cx = tip.querySelector('.cx');
+    if (cx) cx.onclick = function () { if (tip.parentNode) tip.parentNode.removeChild(tip); };
+    return tip;
+  }
+  window.__NE_COMPAT_TIP = showTip;   /* 留个入口：排查和测试可以直接调 */
+
+  var bad = [];
+  if (!pointerOk) bad.push('拖动设备、连线会没有反应');
+  if (!gapOk || !insetOk) bad.push('界面可能有错位');
+  if (!bigintOk) bad.push('IPv6 相关实验不可用');
+  if (bad.length) showTip(bad);
+})();
+</script>
+<!--@mod labs_cisco.js | 模块二：方案库（思科实训）-->
+<!--@mod topo_dgfj.js | 模块二：现网拓扑（东莞FJ核心）-->
+<!--@mod hark_ui.js | 模块四：界面扩展-->
+<!--@mod pc_desktop.js | 模块四：PC 桌面-->
+<!--@mod dev_import.js | 模块五：关联导入-->
+<!--@mod topo_store.js | 模块五：拓扑管理-->
+</body>
+</html>

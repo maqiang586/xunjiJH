@@ -1,0 +1,18 @@
+const { JSDOM, VirtualConsole } = require('jsdom'); const fs=require('fs');
+const dom=new JSDOM(fs.readFileSync(__dirname+'/../dist/网络设备模拟器.html','utf8'),{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:new VirtualConsole(),url:'https://x.test/'});
+const w=dom.window;
+setTimeout(()=>{const NE=w.NE; NE.UI.clearAll();
+ const R1=NE.Net.addDevice('AR6121',0,0),R2=NE.Net.addDevice('AR6121',300,0),R3=NE.Net.addDevice('AR6121',600,0);
+ R1.hostname='R1';R2.hostname='R2';R3.hostname='R3';
+ NE.Net.addCable(R1,R1.ports[1],R2,R2.ports[1]); NE.Net.addCable(R2,R2.ports[3],R3,R3.ports[3]);
+ const run=(d,cs)=>cs.forEach(c=>{const r=NE.execute(d,c); const e=(r.lines||[]).filter(x=>/Error/.test(x)); if(e.length) console.log(d.hostname,c,'=>',e.join(' '));});
+ run(R1,['system-view','interface GigabitEthernet0/0/1','ip address 12.0.0.1 24','quit','interface LoopBack0','ip address 1.1.1.1 32','quit','bgp 100','router-id 1.1.1.1','peer 12.0.0.2 as-number 200','network 1.1.1.1 32','return']);
+ run(R2,['system-view','interface GigabitEthernet0/0/1','ip address 12.0.0.2 24','quit','interface GigabitEthernet0/0/2','ip address 23.0.0.2 24','quit','bgp 200','peer 12.0.0.1 as-number 100','peer 23.0.0.3 as-number 300','return']);
+ run(R3,['system-view','interface GigabitEthernet0/0/2','ip address 23.0.0.3 24','quit','interface LoopBack0','ip address 3.3.3.3 32','quit','bgp 300','peer 23.0.0.2 as-number 200','import-route direct','return']);
+ NE.recomputeOspf();
+ console.log(NE.execute(R1,'display bgp peer').lines.join('\n')); 
+ console.log(NE.execute(R1,'display ip routing-table').lines.join('\n'));
+ const p=NE.ping(R1,'3.3.3.3'); console.log('ping', JSON.stringify(p).slice(0,200));
+ console.log(NE.execute(R1,'ping -a 1.1.1.1 3.3.3.3').lines.join('\n'));
+ console.log(NE.runningConfig(R1).join('\n'));
+process.exit(0)},1200);

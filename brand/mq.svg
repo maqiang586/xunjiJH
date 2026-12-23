@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 232" width="880" height="464">
+<defs>
+<linearGradient id="mqA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb3ff"/><stop offset="0.55" stop-color="#1f6fe0"/><stop offset="1" stop-color="#0a3f9c"/></linearGradient>
+<linearGradient id="mqB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc24a"/><stop offset="0.6" stop-color="#ff8a1f"/><stop offset="1" stop-color="#e2580b"/></linearGradient>
+</defs>
+<rect width="440" height="232" fill="#1b2230"/>
+<g transform="skewX(-12) translate(48 0)" font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" font-size="210">
+<text x="10" y="196" fill="url(#mqA)">M</text>
+<text x="208" y="196" fill="url(#mqB)">Q</text>
+</g>
+</svg>

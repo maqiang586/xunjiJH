@@ -1,0 +1,282 @@
+/* 界面 · 画布渲染 —— 源自 NE_HWSIM（MIT，版权声明见生成文件开头），由 MQ 拆分维护。
+ * 本文件是片段：build.py 按编号顺序拼进同一个作用域，可直接引用其它片段里的函数。 */
+  /* ------------------------------ 画布渲染 ------------------------------ */
+  function render() {
+    const cards = $('cards');
+    cards.innerHTML = '';
+
+    /* 存档或导入的 txt 里坐标可能缺失 / 不是数字（老文件、手改过的导出文件）。
+       不修的话 `left:NaNpx` 会被浏览器整条忽略 —— 表现就是「设备加了但画布上找不到」，
+       而且它上面的连线也会跟着算不出坐标、一起消失。这里按序号给个不重叠的兜底位置。 */
+    E.Net.devices.forEach((d, i) => {
+      if (!Number.isFinite(d.x)) d.x = 40 + (i % 4) * 60;
+      if (!Number.isFinite(d.y)) d.y = 40 + Math.floor(i / 4) * 60;
+    });
+
+    for (const d of E.Net.devices) {
+      const el = document.createElement('div');
+      el.className = 'card' + (UI.selDev === d.id ? ' sel' : '') + (isCompactCard(d) ? ' compact' : '');
+      el.style.left = d.x + 'px';
+      el.style.top = d.y + 'px';
+      el.style.width = cardW(d) + 'px';
+      el.dataset.id = d.id;
+      // 类型色条用（纯视觉）：卡片顶部那道 2px 渐变的配色靠这两个属性区分
+      el.dataset.type = d.type;
+      el.dataset.vendor = d.vendor === 'Cisco' ? 'cisco' : 'huawei';
+      if (d.key === 'S3700') el.dataset.l2 = '1';
+
+      const tagTxt =
+        d.type === 'pc' ? 'PC' :
+        d.type === 'server' ? (d.os === 'linux' ? 'Linux' : 'Windows') :
+        d.type === 'firewall' ? 'Firewall' :
+        d.type === 'router' ? 'Router' :
+        d.key === 'S3700' ? 'L2 Switch' : 'L3 Switch';
+      el.innerHTML = `
+        <div class="head">
+          <div style="min-width:0">
+            <div class="nm">${esc(d.hostname)}</div>
+            <div class="md">${d.model}</div>
+          </div>
+          <span class="tag">${tagTxt}</span>
+          <span class="x" title="删除设备">×</span>
+        </div>
+        <div class="ports" style="grid-template-columns:repeat(${colsOf(d)},1fr)"></div>`;
+
+      const portsEl = el.querySelector('.ports');
+      d.ports.forEach((p, i) => {
+        if (p.virtual) return; // LoopBack 这类逻辑接口不画在面板上
+        const pe = document.createElement('div');
+        pe.className = 'port ' + portClass(d, p);
+        pe.title = `${p.name}\n${portTitle(d, p)}`;
+        pe.innerHTML = `<span class="lab">${p.name.replace('GigabitEthernet', 'GE').replace('Ethernet', 'E')}</span>`;
+        // 端口不参与卡片拖动，事件也不往卡片冒泡（否则点端口会顺手把卡片拖走）
+        pe.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+        bindGestures(pe, {
+          slop: 6,
+          /* 从「已连线的端口」按下并拖动 = 把这一端改接到别处。
+             为什么要有这条入口：两台设备并排、端口在同一水平线上时，连线正好贴着端口行，
+             整条线都被端口方块盖住，`.wire-hit` 根本按不到 —— 只能从端口抓起。
+             没拖动的单击仍然走 onTap（接线 / 选中），行为不变。 */
+          onDown: (ev, ctx) => {
+            if (!p.cableId || UI.pend) return;
+            const c = E.Net.getCable(p.cableId);
+            if (!c) return;
+            ctx.cable = c;
+            ctx.end = c.aPortId === p.id ? 'a' : 'b';
+            ctx.lastX = ev.clientX;
+            ctx.lastY = ev.clientY;
+          },
+          onMove: (ev, ctx) => {
+            if (!ctx.cable || !ctx.moved) return;
+            ctx.lastX = ev.clientX;
+            ctx.lastY = ev.clientY;
+            moveCableDrag(ctx);
+          },
+          onUp: (ev, ctx) => {
+            if (!ctx.cable || !ctx.moved) return;
+            ctx.lastX = ev.clientX;
+            ctx.lastY = ev.clientY;
+            endCableDrag(ctx);
+          },
+          onCancel: (ev, ctx) => {
+            if (!ctx.cable) return;
+            UI.replug = null;
+            render();
+          },
+          onTap: (ev) => {
+            ev.stopPropagation();
+            onPortClick(d, p);
+          },
+          // 双击已连线的端口 = 快速断开（比"选中连线再删"顺手）；触摸端同样支持双击
+          onDoubleTap: (ev) => {
+            ev.stopPropagation();
+            UI.pend = null;
+            if (p.cableId) removeCable(p.cableId);
+            else toast(`${p.name}：${portTitle(d, p)}`);
+          },
+          // 长按端口：触摸端没有鼠标悬停，用长按把端口详情说出来
+          onLongPress: () => toast(`${p.name} · ${portTitle(d, p)}`, '')
+        });
+        portsEl.appendChild(pe);
+      });
+
+      const head = el.querySelector('.head');
+      // 卡片头：拖动移动设备；单击选中；双击开命令行；长按删除（触摸端没有右键）
+      bindGestures(head, {
+        onDown: (ev, ctx) => {
+          // 点右上角 × 时不启动拖动，交给那个按钮自己处理
+          if (ev.target && ev.target.classList && ev.target.classList.contains('x')) return;
+          ev.stopPropagation();
+          startDrag(ev, d, el, ctx);
+        },
+        onMove: (ev, ctx) => {
+          if (!ctx.ox && !ctx.oy && !ctx.moved) return;
+          moveDrag(d, el, ctx);
+        },
+        onUp: (ev, ctx) => endDrag(d, ctx),
+        onTap: () => selectDevice(d),
+        onDoubleTap: () => (d.type === 'pc' && window.NEX_PC ? window.NEX_PC.open(d) : openConsole(d)),
+        onLongPress: () => removeDevice(d),
+        onContextMenu: () => removeDevice(d) // 桌面右键仍是删除
+      });
+      // ❗× 在 .head 里面，必须自己拦下 pointerdown：
+      // bindGestures(head) 会无条件 setPointerCapture(head)，pointerup 就被抢到头部，
+      // 浏览器随后把 click 派给 head（pointerdown/pointerup 的公共祖先），× 的 onclick 永远收不到。
+      // 右键删除走的是 contextmenu，不经过 capture，所以这个 bug 只在左键点 × 时暴露。
+      const xBtn = el.querySelector('.x');
+      xBtn.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+      xBtn.onclick = (ev) => {
+        ev.stopPropagation();
+        removeDevice(d);
+      };
+      // 点卡片空白处（端口网格的缝隙）也算选中这台设备
+      el.addEventListener('pointerdown', (ev) => {
+        if (ev.target.closest && ev.target.closest('.head,.port')) return;
+        selectDevice(d);
+      });
+
+      cards.appendChild(el);
+    }
+
+    renderWires();
+    renderNotes();
+    $('empty').style.display = E.Net.devices.length ? 'none' : 'flex';
+    updateHud();
+  }
+
+  function selectDevice(dev) {
+    const changed = UI.selDev !== dev.id;
+    UI.selDev = dev.id;
+    UI.selCable = null;
+    UI.selNote = null;
+    if (changed) render();
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  function portClass(dev, p) {
+    const cls = [];
+    if (p.cableId && !p.shutdown) cls.push('up');
+    if (p.shutdown) cls.push('shut');
+    if (p.mode === 'trunk') cls.push('trunk');
+    if (UI.pend && UI.pend.devId === dev.id && UI.pend.portId === p.id) cls.push('pend');
+    if (p.kind === 'SFP') cls.push('sfp'); // 光口画成圆形，和电口区分开
+    if (p.kind === 'COMBO') cls.push('combo'); // 光电复用：圆角介于两者之间
+    return cls.join(' ');
+  }
+
+  function portTitle(dev, p) {
+    const rows = [];
+    rows.push(p.shutdown ? '状态：已关闭（shutdown）' : p.cableId ? '状态：已连线 Up' : '状态：未连线 Down');
+    rows.push('介质：' + (p.kind === 'SFP' ? '光口（SFP）' : p.kind === 'COMBO' ? '光电复用（可接电口或光口）' : '电口（RJ45）'));
+    rows.push('类型：' + (p.mode === 'routed' ? '路由口' : p.mode === 'trunk' ? 'Trunk' : p.mode === 'hybrid' ? 'Hybrid' : 'Access') + (p.role ? '（' + p.role + ' 口）' : ''));
+    if (p.mode === 'access') rows.push('VLAN：' + p.vlan);
+    if (p.mode === 'trunk') rows.push('放行 VLAN：' + (p.allowedVlans === 'all' ? 'all' : (p.allowedVlans || []).join(',')));
+    if (p.ip) rows.push('IP：' + p.ip + '/' + p.mask);
+    if (p.trunkId != null) rows.push('Eth-Trunk' + p.trunkId);
+    return rows.join('  |  ');
+  }
+
+  /**
+   * 画连线。每条线由三层组成：
+   *   .wire      看得见的线（本身不可点，避免挡住设备卡片）
+   *   .wire-hit  加粗的透明命中区 —— 唯一可点的部分
+   *   .wire-x    悬停 / 选中时浮现的删除按钮
+   * 父级 <svg class="wires"> 是 pointer-events:none，靠子元素自己把事件要回来，
+   * 这样画布空白处仍然能拖动平移。
+   */
+  function renderWires() {
+    const svg = $('wires');
+    let html = '';
+    for (const c of E.Net.cables) {
+      const a = E.Net.getDevice(c.aDeviceId);
+      const b = E.Net.getDevice(c.bDeviceId);
+      if (!a || !b) continue;
+      const ia = a.ports.findIndex((p) => p.id === c.aPortId);
+      const ib = b.ports.findIndex((p) => p.id === c.bPortId);
+      if (ia < 0 || ib < 0) continue;
+      const pa = portCenter(a, ia);
+      const pb = portCenter(b, ib);
+      /* 坐标不是有限数就别画了：`x1="NaN"` 会让浏览器丢掉整条线，
+         表现成「线不见了」却不报任何错，很难查。 */
+      if (![pa.x, pa.y, pb.x, pb.y].every(Number.isFinite)) continue;
+
+      // 正在拖拽改接的这一条：不画原线，改画一条跟随鼠标的示意线
+      if (UI.replug && UI.replug.id === c.id) {
+        const fixedIdx = UI.replug.end === 'a' ? ib : ia;
+        const fixedDev = UI.replug.end === 'a' ? b : a;
+        const fp = portCenter(fixedDev, fixedIdx);
+        html += `<line class="wire-rubber" x1="${fp.x}" y1="${fp.y}"
+          x2="${UI.replug.x}" y2="${UI.replug.y}" vector-effect="non-scaling-stroke"/>`;
+        continue;
+      }
+
+      const alive = !a.ports[ia].shutdown && !b.ports[ib].shutdown;
+      const sel = UI.selCable === c.id ? ' sel' : '';
+      const mx = (pa.x + pb.x) / 2;
+      const my = (pa.y + pb.y) / 2;
+      const label = `${a.hostname} ${a.ports[ia].name} ↔ ${b.hostname} ${b.ports[ib].name}`;
+      html += `<g class="wire-g${sel}" data-cable="${c.id}">
+        <line class="wire ${alive ? 'alive' : 'dead'}" x1="${pa.x}" y1="${pa.y}" x2="${pb.x}" y2="${pb.y}"
+          vector-effect="non-scaling-stroke"/>
+        <circle class="wire-dot ${alive ? 'alive' : 'dead'}" cx="${pa.x}" cy="${pa.y}" r="2.4"/>
+        <circle class="wire-dot ${alive ? 'alive' : 'dead'}" cx="${pb.x}" cy="${pb.y}" r="2.4"/>
+        <line class="wire-hit" x1="${pa.x}" y1="${pa.y}" x2="${pb.x}" y2="${pb.y}"
+          vector-effect="non-scaling-stroke"><title>${esc(label)} —— 点击选中 / 拖动改接 / 右键删除</title></line>
+        <g class="wire-x" data-del="${c.id}" transform="translate(${mx},${my})">
+          <g class="wire-x-in">
+            <circle r="7.5" vector-effect="non-scaling-stroke"/>
+            <path d="M-2.7 -2.7 L2.7 2.7" vector-effect="non-scaling-stroke"/>
+            <path d="M2.7 -2.7 L-2.7 2.7" vector-effect="non-scaling-stroke"/>
+          </g>
+          <title>删除这条连线</title>
+        </g>
+      </g>`;
+    }
+    svg.innerHTML = html;
+    bindWires();
+  }
+
+  /** 连线是 innerHTML 重建的，事件得每次重新绑 */
+  function bindWires() {
+    const svg = $('wires');
+    for (const hit of svg.querySelectorAll('.wire-hit')) {
+      const id = hit.parentNode.dataset.cable;
+      bindGestures(hit, {
+        slop: 6,
+        onDown: (ev, ctx) => {
+          ev.stopPropagation();
+          startCableDrag(ev, id, ctx);
+        },
+        onMove: (ev, ctx) => {
+          if (!ctx.moved) return;
+          ctx.lastX = ev.clientX;
+          ctx.lastY = ev.clientY;
+          moveCableDrag(ctx);
+        },
+        onUp: (ev, ctx) => {
+          ctx.lastX = ev.clientX;
+          ctx.lastY = ev.clientY;
+          endCableDrag(ctx);
+        },
+        onCancel: () => {
+          UI.replug = null;
+          paintReplug();
+          render();
+        },
+        onTap: () => selectCable(id),
+        onLongPress: () => removeCable(id),
+        onContextMenu: () => removeCable(id)
+      });
+    }
+    for (const x of svg.querySelectorAll('.wire-x')) {
+      // × 按钮：用 pointerdown 拦下来，别让它触发下面连线的拖拽
+      x.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+      x.onclick = (ev) => {
+        ev.stopPropagation();
+        removeCable(x.dataset.del);
+      };
+    }
+  }

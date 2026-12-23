@@ -1,0 +1,37 @@
+网络设备模拟器 · 模块清单（Copyright (c) 2026 MQ）
+改哪块就改哪个文件，然后运行 python3 build.py，生成 dist/网络设备模拟器.html
+回归测试：cd test && node run.js（和原版对照）&& node scenes.js（场景）
+
+页面骨架
+  engine/shell.html          页面结构（顶栏、画布、命令行面板、弹窗容器）和占位符
+  engine/ui/style.css        界面样式
+
+引擎 · 数据模型与转发（engine/core/，按编号拼在一起，可互相调用）
+  01_util 工具  02_templates 设备型号  03_net 拓扑  04_l2l3 二三层转发  05_vrrp VRRP/地址归属
+  06_ipsec IPsec  07_firewall 防火墙  08_nat NAT  09_ping 连通性  10_ipv6 IPv6
+  11_ospf OSPF  12_rip RIP  13_stp STP  14_dhcp DHCP  15_config 配置回显  16_exports 对外接口
+
+引擎 · 华为命令行（engine/vrp/）
+  01_prologue 共用  02_helpers 小工具  03_iface_names 接口名  04-09 各类 display
+  10-12 服务器（Windows/Linux）  13 DNS/HTTP  14 防火墙  15 VRRP  16 IPsec
+  17 ping/tracert  18 PC 命令  19_execute 命令执行主入口  20_help 帮助
+
+引擎 · 界面（engine/ui/）
+  画布渲染、拖动、连线、终端、命令输入、候选条、缩放、持久化、实验、弹窗、导入导出、启动
+
+扩展模块（根目录）
+  cfg_io.js        配置导入导出
+  cmdlib*.js       命令库（通用 / 华为 / 思科备注）
+  hark_ext.js      引擎扩展（中文说明、备注）
+  hark_cisco.js    思科 IOS / ASA
+  hark_h3c.js      H3C 型号与 Comware 写法
+  topo_infer.js    拓扑推断（占位设备）
+  dev_import.js    关联导入、设备内「导入配置」
+  topo_store.js    拓扑管理
+  topo_dgfj.js     内置现网拓扑；sites/ 原始配置
+  labs_*.js        实验与成品配置
+  hark_ui.js       备注、速查、真机外观、确认框
+  pc_desktop.js    PC 桌面
+  brand/           MQ 标识
+
+engine/ 下的代码源自 NE_HWSIM（MIT），生成文件开头保留其许可声明。
