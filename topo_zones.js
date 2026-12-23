@@ -28,7 +28,7 @@
       el.style.setProperty('--zc', z.color || COLORS[0]);
       el.innerHTML = '<div class="zbg"></div><div class="zt"><span class="zdot" title="换颜色"></span>' +
         (editing === z.id ? '<input value="' + esc(z.name) + '" />' : '<span class="zn">' + esc(z.name || '未命名区域') + '</span>') +
-        '<span class="zx" title="删除分区框">×</span></div><div class="zr" title="拖动改大小"></div>';
+        '<span class="zf" title="自动包住框里的设备">⤢</span><span class="zx" title="删除分区框">×</span></div><div class="zr" title="拖动改大小"></div>';
       host.appendChild(el);
       bind(el, z);
     });
@@ -81,6 +81,7 @@
       ev.stopPropagation();
       var i = COLORS.indexOf(z.color); z.color = COLORS[(i + 1) % COLORS.length]; save(); render();
     };
+    el.querySelector('.zf').onclick = function (ev) { ev.stopPropagation(); fit(z); };
     el.querySelector('.zx').onclick = function (ev) {
       ev.stopPropagation();
       var go = function () { NE.Net.zones = zones().filter(function (o) { return o.id !== z.id; }); save(); render(); };
@@ -97,6 +98,16 @@
     }
   }
   function rename(z) { editing = z.id; render(); }
+  /** 自动包住：框里（按设备中心算）的设备外扩一圈；框里没设备就不动 */
+  function fit(z) {
+    var ui = UI(), ds = NE.Net.devices.filter(function (d) { return inZone(d, z); });
+    if (!ds.length) { ui.toast && ui.toast('框里还没有设备：先把设备拖进框里再点 ⤢'); return; }
+    var W = function (d) { return ui.cardW ? ui.cardW(d) : 100; }, H = function (d) { return ui.cardHeight ? ui.cardHeight(d) : 80; };
+    var x0 = Math.min.apply(null, ds.map(function (d) { return d.x; })) - 28, y0 = Math.min.apply(null, ds.map(function (d) { return d.y; })) - 36;
+    var x1 = Math.max.apply(null, ds.map(function (d) { return d.x + W(d); })) + 28, y1 = Math.max.apply(null, ds.map(function (d) { return d.y + H(d); })) + 24;
+    z.x = Math.round(x0); z.y = Math.round(y0); z.w = Math.max(80, Math.round(x1 - x0)); z.h = Math.max(60, Math.round(y1 - y0));
+    save(); render();
+  }
 
   /** 在视口中间加一个分区框；如果有选中的设备，框住它 */
   function add(name) {
@@ -110,5 +121,5 @@
     return z;
   }
 
-  root.NEX_ZONES = { render: render, add: add, list: zones };
+  root.NEX_ZONES = { render: render, add: add, list: zones, fit: function (id) { var z = zones().filter(function (o) { return o.id === id; })[0]; if (z) fit(z); } };
 })(window);

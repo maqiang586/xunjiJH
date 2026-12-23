@@ -118,6 +118,11 @@
     lb.title = '打开后，点图标直接弹出端口列表选口连线（像 GNS3 / eNSP 的“添加链路”），不用先展开面板';
     lb.onclick = function () { NE.UI.linkMode = !NE.UI.linkMode; syncLink(); if (!NE.UI.linkMode) { closePick(); } closeDrawer(); NE.UI.toast(NE.UI.linkMode ? '连线模式：点一台设备选端口，再点另一台设备选端口' : '已退出连线模式'); };
     g1.appendChild(lb);
+    var pl = el('button', 'btn fn', ''); pl.id = 'nexPortLab';
+    try { if (localStorage.getItem('nex-portlab') === '0') NE.UI.portLabels = false; } catch (e) {}
+    function syncPL() { pl.textContent = '连线端口名：' + (NE.UI.portLabels === false ? '关' : '开'); }
+    pl.onclick = function () { NE.UI.portLabels = NE.UI.portLabels === false; try { localStorage.setItem('nex-portlab', NE.UI.portLabels === false ? '0' : '1'); } catch (e) {} syncPL(); NE.UI.render(); };
+    syncPL(); g1.appendChild(pl);
     var zb = el('button', 'btn fn', '加分区框'); zb.id = 'nexZoneAdd'; zb.title = '画一个带名字的区域框（核心区 / 接入区 / DMZ…），拖标题连框里设备一起移动';
     zb.onclick = function () { if (root.NEX_ZONES) root.NEX_ZONES.add(); closeDrawer(); };
     g1.appendChild(zb);
@@ -164,7 +169,7 @@
 
     syncView(); refreshTools();
   }
-  function syncLink() { var b = $('nexLinkMode'); if (!b) return; b.textContent = '连线模式：' + (NE.UI.linkMode ? '开' : '关'); b.classList.toggle('on', !!NE.UI.linkMode); }
+  function syncLink() { var b = $('nexLinkMode'); if (!b) return; b.textContent = '连线模式：' + (NE.UI.linkMode ? '开' : '关'); b.classList.toggle('on', !!NE.UI.linkMode); var a = doc.querySelector('.app'); if (a) a.classList.toggle('link-mode', !!NE.UI.linkMode); }
   /* ---------------- 连线模式：端口菜单 ---------------- */
   var pick = null;
   function closePick() { if (pick) { pick.remove(); pick = null; } }
@@ -191,6 +196,7 @@
     box.style.left = Math.max(8, x) + 'px'; box.style.top = y + 'px';
     setTimeout(function () { doc.addEventListener('pointerdown', function off(e) { if (pick && pick.contains(e.target)) return; closePick(); doc.removeEventListener('pointerdown', off, true); }, true); }, 0);
   }
+  doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (pick) closePick(); else if (NE.UI && NE.UI.linkMode) { NE.UI.linkMode = false; NE.UI.pend = null; syncLink(); NE.UI.render(); } } });
   function syncView() {
     var v = NE.UI.view || 'icon';
     doc.querySelectorAll('#nexSideFn .fn-view button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); });
@@ -221,6 +227,7 @@
     '.fn-view .seg button+button{border-left:1px solid var(--line)}',
     '.fn-view .seg button.on{background:var(--cy);color:#fff;font-weight:600}',
     '.side-scrim{display:none}',
+    '.app.link-mode #cards .card.icon .head{cursor:crosshair}',
     /* 手机：左侧栏变抽屉 */
     '@media (max-width:760px), (max-width:1024px) and (max-height:520px){',
     '  .app.nex-side .side{position:fixed;left:0;top:0;bottom:0;z-index:1200;width:min(300px,84vw);flex-basis:auto;order:0;',

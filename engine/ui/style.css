@@ -1108,7 +1108,8 @@
     white-space:nowrap;user-select:none;touch-action:none;
   }
   .zone .zt .zdot{width:9px;height:9px;border-radius:50%;background:var(--zc);cursor:pointer}
-  .zone .zt .zx{cursor:pointer;opacity:.7;padding:0 2px}
+  .zone .zt .zx,.zone .zt .zf{cursor:pointer;opacity:.7;padding:0 2px}
+  .zone .zt .zf:hover{opacity:1}
   .zone .zt .zx:hover{opacity:1}
   .zone .zt input{font:inherit;color:inherit;background:transparent;border:0;outline:0;width:9em}
   .zone .zr{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;border-radius:4px;background:var(--zc);pointer-events:auto;cursor:nwse-resize;touch-action:none;opacity:.8}

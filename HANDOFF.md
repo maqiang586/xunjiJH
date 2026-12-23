@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-23 17:00（北京时间）· 更新人：H（Hark）
+最后更新：2026-12-23 17:10（北京时间）· 更新人：H（Hark）
 
 ## 0. 规矩（主人定的，不要改）
 - 参考：拓扑编辑交互参考 GNS3 Web UI（GPL，只参考交互不拷代码）、eNSP 式拓扑（只看）；底座 NE_HWSIM（MIT）。
@@ -19,6 +19,7 @@ cd test && npm install                 # 首次
 node cmd_gap.js && python3 gap_table.py   # 743 条命令真敲 → cmd_gap.json / 缺口表.csv / 汇总
 node func_partial.js                   # 「部分支持」功能实测（ACL 端口号、syslog、SNMP、NTP，三家）
 node ui_check.js                       # 左侧栏、图标模式、分区框、三入口接口
+python3 zone_persist.py                # 分区框保存（真浏览器，需 pip install playwright && playwright install chromium）
 node run.js && node scenes.js          # 回归（不在公开仓库，在主人那边的工作目录）：须 33/33 往返一致、对照差异 0、场景 10/10
 ```
 
@@ -53,6 +54,8 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 注意：这张表测的是「命令认不认、视图进不进得去」，转发效果靠 run.js / scenes.js / func_partial.js 覆盖。
 
 ## 4. 改了哪些文件
+第五批（17:10）：`topo_zones.js`（⤢ 一键包住框里设备）、`side_ui.js`（连线端口名开关并记住、Esc 关端口菜单 / 退出连线模式、连线模式十字光标）、`engine/ui/style.css`、`test/zone_persist.py`（新，真浏览器验分区框：刷新、命名保存载入、.nettopo.json、配置 txt 四条路都不丢；需 playwright）。
+
 第四批（17:00）：`ext_cmds.js`（新，扩展命令）、`cisco_plus.js`（导出工具给扩展模块）、`comware.js`（H3C 语义报错换成 Comware 说法、去掉 Error: 前缀并打 failed 标记）、`engine/ui/09_render.js`（图标模式线头落在边框上、同两台设备多条线错开、端口标签错位）、`engine/shell.html`、`test/cmd_ext.js`、`test/ext_rt.js`、`test/cw_err.js`（新）、`test/cmd_gap.js`（按 failed 标记判；前置判定补 Failed to connect / 先建域名 / 先建 RSA / 二层口不能配地址）。
 
 第三批（16:50）：`engine/ui/09_render.js`（连线端口名标签、连线模式入口）、`engine/ui/23_boot.js`（导出 UI.portClick）、`engine/ui/style.css`、`side_ui.js`（连线模式 + 端口菜单）。
