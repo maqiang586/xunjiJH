@@ -168,6 +168,7 @@
     var pal = $('palette'); if (pal) pal.addEventListener('click', function () { setTimeout(closeDrawer, 0); });
 
     syncView(); refreshTools();
+    var sv = NE.UI.setView; NE.UI.setView = function (v) { var r = sv.apply(this, arguments); syncView(); return r; };
   }
   function syncLink() { var b = $('nexLinkMode'); if (!b) return; b.textContent = '连线模式：' + (NE.UI.linkMode ? '开' : '关'); b.classList.toggle('on', !!NE.UI.linkMode); var a = doc.querySelector('.app'); if (a) a.classList.toggle('link-mode', !!NE.UI.linkMode); }
   /* ---------------- 连线模式：端口菜单 ---------------- */

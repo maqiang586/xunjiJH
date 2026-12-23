@@ -1123,3 +1123,5 @@
   .port-pick button:hover{background:var(--bg3)}
   .port-pick button i{font-style:normal;color:var(--tx3);font-size:11px}
   .port-pick button.used{opacity:.45}
+  .wire-lab.long rect{fill:var(--bg2);stroke:rgba(47,129,247,.55)}
+  .wire-lab.long text{fill:var(--tx);font-size:10px}
