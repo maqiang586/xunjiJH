@@ -224,6 +224,7 @@
     const svg = $('wires');
     let html = '';
     const pairCount = {}, pairSeen = {};
+    let topHtml = '';
     labBoxes = [];
     for (const c of E.Net.cables) {
       const key = c.aDeviceId < c.bDeviceId ? c.aDeviceId + '|' + c.bDeviceId : c.bDeviceId + '|' + c.aDeviceId;
@@ -259,6 +260,17 @@
          表现成「线不见了」却不报任何错，很难查。 */
       if (![pa.x, pa.y, pb.x, pb.y].every(Number.isFinite)) continue;
 
+      // 光纤 / 网线：任一端是光口（SFP）就是光纤（黄），否则网线（绿）；光电复用口跟着对端走
+      const fiber = a.ports[ia].kind === 'SFP' || b.ports[ib].kind === 'SFP';
+      const media = fiber ? ' fiber' : ' copper';
+      // 真机面板那一端：线从端口插出、垂到面板下方再走（像机房里真实接线），这段“跳线”画在卡片上层
+      const portA = pa, portB = pb;
+      let exA = null, exB = null;
+      if (!isIconCard(a)) { exA = plugOut(a, ia, pa); pa = exA.out; }
+      if (!isIconCard(b)) { exB = plugOut(b, ib, pb); pb = exB.out; }
+      if (exA) topHtml += stub(exA, fiber, !a.ports[ia].shutdown && !b.ports[ib].shutdown);
+      if (exB) topHtml += stub(exB, fiber, !a.ports[ia].shutdown && !b.ports[ib].shutdown);
+
       // 正在拖拽改接的这一条：不画原线，改画一条跟随鼠标的示意线
       if (UI.replug && UI.replug.id === c.id) {
         const fixedIdx = UI.replug.end === 'a' ? ib : ia;
@@ -275,10 +287,10 @@
       const my = (pa.y + pb.y) / 2;
       const label = `${a.hostname} ${a.ports[ia].name} ↔ ${b.hostname} ${b.ports[ib].name}`;
       html += `<g class="wire-g${sel}" data-cable="${c.id}">
-        <line class="wire ${alive ? 'alive' : 'dead'}" x1="${pa.x}" y1="${pa.y}" x2="${pb.x}" y2="${pb.y}"
+        <line class="wire ${alive ? 'alive' : 'dead'}${media}" x1="${pa.x}" y1="${pa.y}" x2="${pb.x}" y2="${pb.y}"
           vector-effect="non-scaling-stroke"/>
-        <circle class="wire-dot ${alive ? 'alive' : 'dead'}" cx="${pa.x}" cy="${pa.y}" r="2.4"/>
-        <circle class="wire-dot ${alive ? 'alive' : 'dead'}" cx="${pb.x}" cy="${pb.y}" r="2.4"/>
+        <circle class="wire-dot ${alive ? 'alive' : 'dead'}${media}" cx="${pa.x}" cy="${pa.y}" r="2.4"/>
+        <circle class="wire-dot ${alive ? 'alive' : 'dead'}${media}" cx="${pb.x}" cy="${pb.y}" r="2.4"/>
         <line class="wire-hit" x1="${pa.x}" y1="${pa.y}" x2="${pb.x}" y2="${pb.y}"
           vector-effect="non-scaling-stroke"><title>${esc(label)} —— 点击选中 / 拖动改接 / 右键删除</title></line>
         <g class="wire-x" data-del="${c.id}" transform="translate(${mx},${my})">
@@ -288,10 +300,12 @@
             <path d="M2.7 -2.7 L-2.7 2.7" vector-effect="non-scaling-stroke"/>
           </g>
           <title>删除这条连线</title>
-        </g>${UI.portLabels !== false ? wireLabels(a, a.ports[ia], pa, b, b.ports[ib], pb, stag) : ''}
+        </g>
       </g>`;
+      if (UI.portLabels !== false) topHtml += wireLabels(a, a.ports[ia], pa, b, b.ports[ib], pb, stag, exA, exB);
     }
     svg.innerHTML = html;
+    const top = $('wiresTop'); if (top) top.innerHTML = topHtml;
     bindWires();
   }
 
@@ -300,32 +314,38 @@
     return String(n).replace(/^GigabitEthernet/, 'GE').replace(/^Ten-GigabitEthernet|^TenGigabitEthernet/, 'XGE').replace(/^Ethernet/, 'E').replace(/^FastEthernet/, 'FE').replace(/^Eth-Trunk/, 'Eth-T');
   }
   let labBoxes = []; // 本次重绘已放下的端口标签（用来避让重叠）
-  function wireLabels(a, pa0, pa, b, pb0, pb, stag) {
+  /** 真机面板端口的出线：下排口直接往下出卡片；上排口先挪到两口之间的缝里再往下，免得压住下排口 */
+  function plugOut(d, idx, p) {
+    const m = metrics(), bottom = d.y + cardHeight(d), cols = colsOf(d);
+    const w = cardW(d), pw = (w - 2 * m.padX - 2 * BORDER - (cols - 1) * m.gap) / cols;
+    const lower = p.y > bottom - m.portH * 1.6 - (isCompactCard(d) ? m.cardBottomPadPc : m.cardBottomPad);
+    const sx = lower ? p.x : p.x + (pw + m.gap) / 2;
+    return { port: p, sx, bottom, out: { x: sx, y: bottom + 14 } };
+  }
+  function stub(ex, fiber, alive) {
+    const p = ex.port, pts = [[p.x, p.y], [ex.sx, p.y + 1], [ex.sx, ex.out.y]];
+    if (ex.sx === p.x) pts.splice(1, 1);
+    return `<polyline class="wire-stub ${alive ? 'alive' : 'dead'} ${fiber ? 'fiber' : 'copper'}" points="${pts.map((q) => q.join(',')).join(' ')}" vector-effect="non-scaling-stroke"/>` +
+      `<circle class="wire-plug ${fiber ? 'fiber' : 'copper'}" cx="${p.x}" cy="${p.y}" r="3.2"/>`;
+  }
+  function wireLabels(a, pa0, pa, b, pb0, pb, stag, exA, exB) {
     const dx = pb.x - pa.x, dy = pb.y - pa.y, len = Math.hypot(dx, dy) || 1;
     const ux = dx / len, uy = dy / len;
-    const one = (pt, txt, cls, dir) => {
-      // 和已放下的标签重叠就沿着线再往外挪一点（最多挪 5 次）
+    const one = (pt, txt, cls, down) => {
+      // 和已放下的标签重叠：面板端往下叠一档，图标端上下错开
       const w = txt.length * 6.3 + 10, h = 15;
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 6; i++) {
         const hit = labBoxes.some((r) => Math.abs(r.x - pt.x) < (r.w + w) / 2 + 2 && Math.abs(r.y - pt.y) < (r.h + h) / 2 + 1);
         if (!hit) break;
-        // 往线的侧面错开（上下各一档），标签仍贴着自己这一端，不会挪到对端那边去
-        pt = { x: pt.x, y: pt.y + (i % 2 ? -1 : 1) * 17 * (i + 1) };
+        pt = { x: pt.x, y: pt.y + (down ? 17 : (i % 2 ? -1 : 1) * 17 * (i + 1)) };
       }
       labBoxes.push({ x: pt.x, y: pt.y, w, h });
-      return `<g class="wire-lab${cls || ''}" transform="translate(${pt.x},${pt.y})"><rect x="${-(txt.length * 3.15 + 5)}" y="-7.5" width="${txt.length * 6.3 + 10}" height="15" rx="4"/><text text-anchor="middle" dy="3.6">${esc(txt)}</text></g>`;
+      return `<g class="wire-lab${cls || ''}" transform="translate(${pt.x},${pt.y})"><rect x="${-w / 2}" y="-7.5" width="${w}" height="15" rx="4"/><text text-anchor="middle" dy="3.6">${esc(txt)}</text></g>`;
     };
-    /* 真机面板那一端：线从端口出来要穿过卡片，标签放到卡片外侧，写清「本端口 → 对端设备 对端口」 */
-    const panelEnd = (d, p0, p, s, peer, pp0) => {
-      const x0 = d.x, y0 = d.y, x1 = d.x + cardW(d), y1 = d.y + cardHeight(d), vx = ux * s, vy = uy * s;
-      const tx = vx > 0 ? (x1 - p.x) / vx : vx < 0 ? (x0 - p.x) / vx : Infinity;
-      const ty = vy > 0 ? (y1 - p.y) / vy : vy < 0 ? (y0 - p.y) / vy : Infinity;
-      const txt = shortPort(p0.name) + ' → ' + peer.hostname + ' ' + shortPort(pp0.name);
-      const t = Math.max(0, Math.min(tx, ty)) + 16 + Math.abs(vx) * txt.length * 3.15 + (stag || 0) * 18;
-      return one({ x: p.x + vx * t, y: p.y + vy * t }, txt, ' long', { x: vx, y: vy });
-    };
-    const iconEnd = (p, s, p0) => { const off = Math.min(24 + (stag || 0) * 26, len * 0.42); return one({ x: p.x + ux * off * s, y: p.y + uy * off * s }, shortPort(p0.name), '', { x: ux * s, y: uy * s }); };
-    return (isIconCard(a) ? iconEnd(pa, 1, pa0) : panelEnd(a, pa0, pa, 1, b, pb0)) + (isIconCard(b) ? iconEnd(pb, -1, pb0) : panelEnd(b, pb0, pb, -1, a, pa0));
+    // 面板端：标签挂在跳线下端，写「本端口 → 对端设备 对端口」
+    const panelEnd = (ex, p0, peer, pp0) => one({ x: ex.out.x, y: ex.out.y + 11 }, shortPort(p0.name) + ' → ' + peer.hostname + ' ' + shortPort(pp0.name), ' long', true);
+    const iconEnd = (p, s, p0) => { const off = Math.min(24 + (stag || 0) * 26, len * 0.42); return one({ x: p.x + ux * off * s, y: p.y + uy * off * s }, shortPort(p0.name), ''); };
+    return (exA ? panelEnd(exA, pa0, b, pb0) : iconEnd(pa, 1, pa0)) + (exB ? panelEnd(exB, pb0, a, pa0) : iconEnd(pb, -1, pb0));
   }
 
   /** 连线是 innerHTML 重建的，事件得每次重新绑 */

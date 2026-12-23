@@ -167,6 +167,9 @@
     // 设备库：手机上点了设备就关抽屉，免得挡住画布
     var pal = $('palette'); if (pal) pal.addEventListener('click', function () { setTimeout(closeDrawer, 0); });
 
+    // 连线图例：网线绿、光纤黄、虚线=端口关闭
+    var st = $('stage');
+    if (st && !$('wireLegend')) { var lg = el('div', 'wire-legend', '<span class="lc"><i></i>网线（电口）</span><span class="lf"><i></i>光纤（光口）</span><span class="ld"><i></i>端口关闭</span>'); lg.id = 'wireLegend'; st.appendChild(lg); }
     syncView(); refreshTools();
     var sv = NE.UI.setView; NE.UI.setView = function (v) { var r = sv.apply(this, arguments); syncView(); return r; };
   }

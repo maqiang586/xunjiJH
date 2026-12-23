@@ -1125,3 +1125,20 @@
   .port-pick button.used{opacity:.45}
   .wire-lab.long rect{fill:var(--bg2);stroke:rgba(47,129,247,.55)}
   .wire-lab.long text{fill:var(--tx);font-size:10px}
+  /* 光纤黄、网线绿（MQ 2026-12-23）；断开（shutdown）同色变暗加虚线 */
+  .wire.alive.copper,.wire-stub.alive.copper{stroke:#3fb950}
+  .wire.alive.fiber,.wire-stub.alive.fiber{stroke:#e3b341}
+  .wire.dead.copper,.wire-stub.dead.copper{stroke:#3fb950;opacity:.45;stroke-dasharray:5 4}
+  .wire.dead.fiber,.wire-stub.dead.fiber{stroke:#e3b341;opacity:.45;stroke-dasharray:5 4}
+  .wire-dot.copper{fill:#3fb950}.wire-dot.fiber{fill:#e3b341}
+  .wire-stub{fill:none;stroke-width:2;stroke-linejoin:round}
+  .wire-plug{stroke:#0d1117;stroke-width:1}
+  .wire-plug.copper{fill:#3fb950}.wire-plug.fiber{fill:#e3b341}
+  svg.wires-top{z-index:7}
+  html[data-theme="light"] .wire.alive.copper,html[data-theme="light"] .wire-stub.alive.copper{stroke:#2ea043}
+  html[data-theme="light"] .wire.alive.fiber,html[data-theme="light"] .wire-stub.alive.fiber{stroke:#c69026}
+  .wire-legend{position:absolute;right:14px;top:12px;z-index:20;display:flex;gap:14px;align-items:center;padding:6px 10px;border-radius:8px;background:var(--bg2);border:1px solid var(--line);font-size:11.5px;color:var(--tx2);pointer-events:none}
+  .wire-legend i{display:inline-block;width:22px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+  .wire-legend .lc i{background:#3fb950}.wire-legend .lf i{background:#e3b341}
+  .wire-legend .ld i{background:repeating-linear-gradient(90deg,#8b949e 0 5px,transparent 5px 9px)}
+  @media (max-width:760px){ .wire-legend{display:none} }
