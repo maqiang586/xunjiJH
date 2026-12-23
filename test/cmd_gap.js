@@ -113,11 +113,10 @@ add('ASA5506', CI, 'ASA接口配置', ['nameif inside', 'security-level 100', 'i
 add('ASA5506', CI, 'ASA对象配置', ['host 172.16.1.10', 'subnet 192.168.1.0 255.255.255.0', 'nat (dmz,outside) static 200.1.1.10'], 'ASA');
 
 const PARTIAL = [
+  // 2026-12-23：ACL 端口号/ICMP、SNMP、NTP、syslog 已由 test/func_partial.js 实测生效（三家），不再算部分支持
   [/^channel-group \d+ mode (active|passive|desirable|auto)$/, '能敲，LACP/PAgP 协商没模拟，按静态聚合处理'],
-  [/(eq|lt|gt|range) \d+|destination-port|source-port/, '能敲，端口号不参与匹配（只按地址和协议）'],
-  [/^(deny|permit) icmp/, '能敲，ICMP 类型不细分'],
-  [/^(debug|undebug|terminal monitor)/, '能敲，无调试输出'],
-  [/^(snmp|ntp|logging|info-center)/, '能敲，只记配置不运行']
+  [/^(debug|undebug|debugging|terminal monitor)/, '能敲，调试只对 ping 有输出，协议调试无事件'],
+  [/^logging synchronous$/, '能敲，只记配置（模拟器终端不会被日志打断）']
 ];
 /* 前置条件：真机上这些命令要先有别的配置才会成功（先建 ACL、先给接口配 IP、先把端口改成 trunk …）。
  * 测试时先把前置配好再敲这条命令；pre 从用户视图开始执行并回到用户视图，inview 在进入视图之后、敲命令之前执行。 */
@@ -144,7 +143,14 @@ const PRE = [
   [/^set priority 85$/, { setup: ['system-view', 'firewall zone name office'] }],
   [/^ip address 192\.168\.10\.1 24$|^ip address 192\.168\.11\.1 24 sub$/, { pre: [] }]
 ];
-const PRE_H3C = [];
+const PRE_H3C = [
+  [/^port trunk permit vlan all$/, { inview: ['port link-type trunk'], views: ['聚合口视图'] }],
+  [/^port trunk pvid/, { inview: ['port link-type trunk'] }],
+  [/^port hybrid/, { inview: ['port link-type hybrid'] }],
+  [/^(dhcp select (server|relay)|dhcp relay server-address|vrrp vrid 1 virtual-ip)/, { pre: ['system-view', 'dhcp enable', 'return'], inview: ['ip address 192.168.10.1 255.255.255.0'] }],
+  [/^vrrp vrid 1 (priority|preempt)/, { inview: ['ip address 192.168.10.1 255.255.255.0', 'vrrp vrid 1 virtual-ip 192.168.10.254'] }],
+  [/^packet-filter 3000/, { pre: ['system-view', 'acl advanced 3000', 'rule 5 permit ip', 'return'] }]
+];
 const CEN = ['enable', 'configure terminal'];
 const PRE_CISCO = [
   [/^telnet 127\.0\.0\.1$|^ssh -l admin 127\.0\.0\.1$/, { pre: CEN.concat(['hostname SW1', 'ip domain-name lab.local', 'crypto key generate rsa modulus 2048', 'username admin privilege 15 secret Cisco123', 'line vty 0 4', 'login local', 'transport input all', 'end']) }],
@@ -155,7 +161,8 @@ const PRE_CISCO = [
   [/^ip nat inside source list 1 interface/, { pre: CEN.concat(['access-list 1 permit 192.168.1.0 0.0.0.255', 'end']) }],
   [/^track 1 ip sla 1 reachability$/, { pre: CEN.concat(['ip sla 1', 'icmp-echo 8.8.8.8', 'exit', 'ip sla schedule 1 life forever start-time now', 'end']) }],
   [/^show ip (ospf database|ospf interface brief|route ospf)$|^clear ip ospf process$/, { pre: CEN.concat(['interface GigabitEthernet0/0/0', 'ip address 10.0.0.1 255.255.255.0', 'no shutdown', 'exit', 'router ospf 1', 'network 10.0.0.0 0.0.0.255 area 0', 'end']) }],
-  [/^show ip rip database$/, { pre: CEN.concat(['router rip', 'version 2', 'end']) }]
+  [/^show ip rip database$/, { pre: CEN.concat(['router rip', 'version 2', 'end']) }],
+  [/^route outside |^nat \(inside,outside\)/, { pre: CEN.concat(['interface GigabitEthernet1/1', 'nameif outside', 'security-level 0', 'ip address 200.1.1.2 255.255.255.0', 'no shutdown', 'exit', 'interface GigabitEthernet1/2', 'nameif inside', 'security-level 100', 'ip address 192.168.1.1 255.255.255.0', 'no shutdown', 'end']) }]
 ];
 function preOf(e) {
   const list = e.vendor === '华为' ? PRE : e.vendor === 'H3C' ? PRE_H3C : PRE_CISCO;
@@ -170,19 +177,19 @@ setTimeout(() => {
     const d = NE.Net.addDevice(e.dev, 0, 0);
     if (NE.resetCli) NE.resetCli(d);
     if (w.NEX_CISCO && w.NEX_CISCO.isCisco(d)) w.NEX_CISCO.init(d);
-    let setupOk = true;
+    let setupOk = true, setupBad = '';
     const po = preOf(e);
     const X1 = (c) => { const r = NE.execute(d, c); for (let k = 0; k < 3 && d.cisco && d.cisco.pending; k++) NE.execute(d, ''); return r; };
     for (const s of po.pre || []) X1(s);
     if (NE.resetCli) NE.resetCli(d);
-    for (const s of (po.setup || e.setup).concat(po.inview || [])) { const r = X1(s); if ((r.lines || []).some((x) => BAD.test(String(x).trim()))) { setupOk = false; } }
+    for (const s of (po.setup || e.setup).concat(po.inview || [])) { const r = X1(s); if ((r.lines || []).some((x) => BAD.test(String(x).trim()))) { setupOk = false; setupBad = s + ' → ' + (r.lines || []).find((x) => BAD.test(String(x).trim())); } }
     let lines = [];
     try { lines = (X1(e.cmd).lines || []).map(String); } catch (er) { lines = ['Error: 崩溃 ' + er.message]; }
     if (d.cli && d.cli.pending) { try { NE.execute(d, 'n'); } catch (er) {} }
     const bad = lines.find((x) => BAD.test(x.trim()));
     const pre = bad && !/Eth-Trunk\d+ does not exist/.test(bad) && /does not exist|not enabled|Can not connect|not exist|No such|未配置|不存在|没有配置|is not configured/i.test(bad);
     const pt = !bad && setupOk && PARTIAL.find((p) => p[0].test(e.cmd));
-    rows.push({ 厂商: e.vendor, 设备: e.dev, 视图: e.view, 命令: e.cmd, 分类: e.cat, 前置: (po.pre || []).concat(po.setup ? ['(视图) ' + po.setup.join(' → ')] : [], po.inview ? ['(视图内) ' + po.inview.join(' → ')] : []).join('；'), 状态: !setupOk ? '视图进不去' : pt ? '部分' : pre ? '支持（需先配前置）' : bad ? '不支持' : '支持', 说明: pt ? pt[1] : '', 回显: (bad || lines.filter((x) => x.trim() && !/^\/\//.test(x))[0] || '').trim().slice(0, 60) });
+    rows.push({ 厂商: e.vendor, 设备: e.dev, 视图: e.view, 命令: e.cmd, 分类: e.cat, 前置: (po.pre || []).concat(po.setup ? ['(视图) ' + po.setup.join(' → ')] : [], po.inview ? ['(视图内) ' + po.inview.join(' → ')] : []).join('；'), 状态: !setupOk ? '视图进不去' : pt ? '部分' : pre ? '支持（需先配前置）' : bad ? '不支持' : '支持', 说明: pt ? pt[1] : '', 前置失败: setupBad, 回显: (bad || lines.filter((x) => x.trim() && !/^\/\//.test(x))[0] || '').trim().slice(0, 60) });
   }
   fs.writeFileSync(path.join(__dirname, 'cmd_gap.json'), JSON.stringify(rows, null, 1));
   const sum = {};

@@ -103,7 +103,7 @@
 
   /** 把额外配置插进 running-config（全局行放在 return 前；接口行放进对应接口段；独立块按顺序放在全局行前） */
   function inject(dev, lines) {
-    if (!dev.xcfg || dev.vendor !== 'Huawei' || dev.type === 'pc' || dev.type === 'server') return lines;
+    if (!dev.xcfg || (dev.vendor !== 'Huawei' && dev.vendor !== 'H3C') || dev.type === 'pc' || dev.type === 'server') return lines;
     var x = X(dev), out = lines.slice();
     // 接口段
     Object.keys(x.ifc).forEach(function (name) {
@@ -1071,7 +1071,7 @@
     var on = g.some(function (e) { return e.k === 'snmp-agent' || /^snmp-agent community\|/.test(e.k); }) || (t.vendor === 'Cisco' && t.cisco && t.cisco.snmp);
     var comms = g.filter(function (e) { return /^snmp-agent community\|/.test(e.k); }).map(function (e) { return e.k.split('|')[1]; }).concat(t.cisco && t.cisco.snmp ? Object.keys(t.cisco.snmp) : []);
     if (!on || comms.indexOf(community) < 0) return ['Timeout: No Response from ' + ip + '.', '// 对端没开 SNMP，或团体字不对（snmp-agent community read ' + community + '）'];
-    var rows = [['SNMPv2-MIB::sysDescr.0', 'STRING: ' + (t.vendor === 'Cisco' ? 'Cisco IOS Software' : 'Huawei Versatile Routing Platform Software') + ', ' + t.model],
+    var rows = [['SNMPv2-MIB::sysDescr.0', 'STRING: ' + (t.vendor === 'Cisco' ? 'Cisco IOS Software' : t.vendor === 'H3C' ? 'H3C Comware Platform Software, Software Version 7.1.070' : 'Huawei Versatile Routing Platform Software') + ', ' + t.model],
       ['SNMPv2-MIB::sysUpTime.0', 'Timeticks: (' + upSecs() * 100 + ')'], ['SNMPv2-MIB::sysName.0', 'STRING: ' + t.hostname]];
     t.ports.forEach(function (p, i) { if (!p.virtual) rows.push(['IF-MIB::ifDescr.' + (i + 1), 'STRING: ' + p.name], ['IF-MIB::ifOperStatus.' + (i + 1), 'INTEGER: ' + (p.cableId && !p.shutdown ? 'up(1)' : 'down(2)')]); });
     if (oid) { var o = String(oid).toLowerCase(); rows = rows.filter(function (r) { return r[0].toLowerCase().indexOf(o.replace(/^\.?1\.3\.6\.1\.2\.1\.1\.5.*/, 'sysname')) >= 0 || r[0].toLowerCase().indexOf(o) >= 0; }); }
@@ -1136,7 +1136,7 @@
       if (dev.type === 'server' && /^display syslog$/i.test(String(rawLine).trim())) return { lines: (dev.syslog || []).length ? dev.syslog : ['// 还没收到日志（网络设备上 info-center loghost <本机IP>）'] };
     }
     // 思科模块内部用华为命令落地（dev.__vrp）时也走这里，补全的命令对思科同样生效
-    if (!dev || !(dev.vendor === 'Huawei' && !dev.__vrp || dev.vendor === 'Cisco' && dev.__vrp) || dev.type === 'pc' || dev.type === 'server' || (dev.fs && dev.fs.editing)) return inner.apply(this, arguments);
+    if (!dev || !(dev.vendor === 'Huawei' && !dev.__vrp || (dev.vendor === 'Cisco' || dev.vendor === 'H3C') && dev.__vrp) || dev.type === 'pc' || dev.type === 'server' || (dev.fs && dev.fs.editing)) return inner.apply(this, arguments);
     var line = String(rawLine == null ? '' : rawLine).replace(/\s+/g, ' ').trim();
     var res0 = exec2.call(this, dev, line, rawLine, arguments);
     if (res0 && !dev.__vrp && dev.cli && dev.cli.view !== 'user-view' && line && !/^(display|dis|quit|return|ping|tracert)\b/i.test(line) && !(res0.lines || []).some(function (l) { return /^Error/.test(l); })) {
@@ -1170,5 +1170,5 @@
     return inner.apply(this, args0);
   }
 
-  root.NEX_VRPX = { X: X, put: put, putG: putG, putIf: putIf, blk: blk, enterX: enterX, cmd: cmd, curIfName: curIfName, findPort: findPort, normIf: normIf, err: err, ok: ok, vtext: vtext, parseVlans: parseVlans, inner: function (dev, l) { return NE.__vrpPlusInner(dev, l); } };
+  root.NEX_VRPX = { sendSyslog: function () { return sendSyslog.apply(null, arguments); }, X: X, put: put, putG: putG, putIf: putIf, blk: blk, enterX: enterX, cmd: cmd, curIfName: curIfName, findPort: findPort, normIf: normIf, err: err, ok: ok, vtext: vtext, parseVlans: parseVlans, inner: function (dev, l) { return NE.__vrpPlusInner(dev, l); } };
 })(window);

@@ -205,7 +205,7 @@
       case 'ip': case 'mask': case 'wc': return isIp(tok);
       case 'n': return /^\d+$/.test(tok);
       case 'vl': return /^[\d,\-]+$/.test(tok);
-      case 'if': return /^[a-z]+\d+[\d\/\.]*$/i.test(tok);
+      case 'if': return /^[a-z][a-z\-]*\d+[\d\/\.]*$/i.test(tok);
       default: return true;
     }
   }
@@ -247,7 +247,13 @@
     });
     if (best.length) {
       var acts = {}; best.forEach(function (b) { acts[b.e.a] = 1; });
-      if (Object.keys(acts).length > 1) return { ambiguous: true };
+      if (Object.keys(acts).length > 1) {
+        // 扩展模块（addCmd）后注册的写法覆盖命令库里同分的旧写法
+        var plus = best.filter(function (b) { return b.e.plus; });
+        var pa = {}; plus.forEach(function (b) { pa[b.e.a] = 1; });
+        if (plus.length && Object.keys(pa).length === 1) return plus[plus.length - 1];
+        return { ambiguous: true };
+      }
       return best[0];
     }
     if (incompleteAt >= toks.length) return { incomplete: true };
@@ -1595,6 +1601,13 @@
       var mt2 = match(dev, toks);
       if (mt2.e) mt = mt2; else Object.keys(keep).forEach(function (k) { c[k] = keep[k]; });
     }
+    // ASA：配置模式下可以直接敲 show / write / copy / clear / ping（不用 do）
+    if (!mt.e && fam(dev) === 'asa' && CONFIG_MODES[c.mode] && /^(sh|sho|show|wr|wri|writ|write|copy|clear|ping|traceroute|debug|undebug)$/i.test(toks[0])) {
+      var keepA = snapshot(c); c.mode = 'priv';
+      var mtA = match(dev, toks);
+      if (mtA.e) { var rA; try { rA = run(dev, line, inner); } finally { Object.keys(keepA).forEach(function (k) { c[k] = keepA[k]; }); } return rA; }
+      Object.keys(keepA).forEach(function (k) { c[k] = keepA[k]; });
+    }
     if (mt.ambiguous) return { lines: ['% Ambiguous command:  "' + line.trim() + '"', ERR_HINT.ambiguous] };
     if (mt.incomplete) return { lines: ['% Incomplete command.', '', ERR_HINT.incomplete] };
     if (mt.invalid) {
@@ -1787,7 +1800,7 @@
   /** 给扩展模块用：加一条命令写法（d 系列 / m 模式逗号分隔 / p 写法 / a 动作 / n 备注） */
   function addCmd(d, m, p, a, n) {
     var toks = p.split(/\s+/).map(function (t) { if (/^<.*>$/.test(t)) return { param: t.slice(1, -1) }; return { kw: t.toLowerCase().split('|') }; });
-    var ent = { m: m.split(','), toks: toks, a: a, n: n, p: p };
+    var ent = { m: m.split(','), toks: toks, a: a, n: n, p: p, plus: true };
     if (d === 'ios' || d === 'all') COMPILED.ios.push(ent);
     if (d === 'asa' || d === 'all') COMPILED.asa.push(ent);
   }

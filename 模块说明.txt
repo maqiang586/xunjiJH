@@ -24,7 +24,10 @@
   cmdlib*.js       命令库（通用 / 华为 / 思科备注）
   hark_ext.js      引擎扩展（中文说明、备注）
   hark_cisco.js    思科 IOS / ASA
-  hark_h3c.js      H3C 型号与 Comware 写法
+  hark_h3c.js      H3C 型号与 Comware 配置导入翻译
+  comware.js       H3C Comware 命令行（独立写法层，回显/报错按 Comware）
+  vrp_plus.js      华为命令补全；route_plus.js 路由补全（引入路由、BGP）
+  cisco_plus.js    思科命令补全（Port-channel/Loopback/Tunnel、SNMP/NTP/日志、IPsec、route-map、SLA、ASA 等）
   topo_infer.js    拓扑推断（占位设备）
   dev_import.js    关联导入、设备内「导入配置」
   topo_store.js    拓扑管理
@@ -35,3 +38,5 @@
   brand/           MQ 标识
 
 engine/ 下的代码源自 NE_HWSIM（MIT），生成文件开头保留其许可声明。
+
+交接说明：HANDOFF.md（做到哪、验收结果、下一步、验收标准）
