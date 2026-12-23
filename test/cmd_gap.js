@@ -183,10 +183,12 @@ setTimeout(() => {
     if (NE.resetCli) NE.resetCli(d);
     for (const s of (po.setup || e.setup).concat(po.inview || [])) { const r = X1(s); if ((r.lines || []).some((x) => BAD.test(String(x).trim()))) { setupOk = false; setupBad = s + ' → ' + (r.lines || []).find((x) => BAD.test(String(x).trim())); } }
     let lines = [];
-    try { lines = (X1(e.cmd).lines || []).map(String); } catch (er) { lines = ['Error: 崩溃 ' + er.message]; }
+    let rf = false;
+    try { const r0 = X1(e.cmd); rf = !!r0.failed; lines = (r0.lines || []).map(String); } catch (er) { lines = ['Error: 崩溃 ' + er.message]; }
     if (d.cli && d.cli.pending) { try { NE.execute(d, 'n'); } catch (er) {} }
-    const bad = lines.find((x) => BAD.test(x.trim()));
-    const pre = bad && !/Eth-Trunk\d+ does not exist/.test(bad) && /does not exist|not enabled|Can not connect|not exist|No such|未配置|不存在|没有配置|is not configured/i.test(bad);
+    // H3C 的语义报错不带 Error: 前缀（Comware 原话），按 failed 标记判
+    const bad = lines.find((x) => BAD.test(x.trim())) || (rf ? (lines.find((x) => x.trim()) || 'failed') : undefined);
+    const pre = bad && !/Eth-Trunk\d+ does not exist/.test(bad) && /does not exist|not enabled|Can not connect|Failed to connect|define a domain-name first|create RSA keys|may not be configured on L2 links|not exist|No such|未配置|不存在|没有配置|is not configured/i.test(bad);
     const pt = !bad && setupOk && PARTIAL.find((p) => p[0].test(e.cmd));
     rows.push({ 厂商: e.vendor, 设备: e.dev, 视图: e.view, 命令: e.cmd, 分类: e.cat, 前置: (po.pre || []).concat(po.setup ? ['(视图) ' + po.setup.join(' → ')] : [], po.inview ? ['(视图内) ' + po.inview.join(' → ')] : []).join('；'), 状态: !setupOk ? '视图进不去' : pt ? '部分' : pre ? '支持（需先配前置）' : bad ? '不支持' : '支持', 说明: pt ? pt[1] : '', 前置失败: setupBad, 回显: (bad || lines.filter((x) => x.trim() && !/^\/\//.test(x))[0] || '').trim().slice(0, 60) });
   }

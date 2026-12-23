@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-23 16:50（北京时间）· 更新人：H（Hark）
+最后更新：2026-12-23 17:00（北京时间）· 更新人：H（Hark）
 
 ## 0. 规矩（主人定的，不要改）
 - 参考：拓扑编辑交互参考 GNS3 Web UI（GPL，只参考交互不拷代码）、eNSP 式拓扑（只看）；底座 NE_HWSIM（MIT）。
@@ -41,6 +41,10 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 | 思科 | 263 | 262 | 0 | 1 | 0 |
 | 合计 | 743 | 742 | 0 | 1 | 0 |
 
+**扩展清单（743 条之外，`test/cmd_ext.js`，第四批起）**：华为 71/71、H3C 43/43、思科 122/122 全部能敲（含 7 条需先配前置）。
+- 包括 QoS（traffic classifier/behavior/policy、class-map/policy-map）、VRF / vpn-instance、OSPFv3、NQA/IP SLA、BFD、SSH/AAA、端口安全与 DAI/IPSG、端口镜像、ASA packet-tracer 等。
+- 这些命令进对的视图、记进 running-config、能导出导入还原（`test/ext_rt.js` 3/3）；其中 QoS 限速、VRF 隔离、OSPFv3 邻居**只记配置不算转发**；`ip ospf <进程> area <区域>` 折算成精确 network 宣告，转发生效。
+
 （第一批后：733 支持 / 9 部分；最初基线：华为 305+9、H3C 74/166、思科 149/263。）
 - 「支持」= 在对应设备、对应视图里真敲不报错；其中「需先配前置」7 条是真机也要求先有配置（如没开 OSPF 就 display ospf peer）。
 - 不支持 1 条：`nat (inside,outside) dynamic interface` 在 ASA **全局模式**真机也报错（只能在 object network 里敲），全局等价写法 `nat (inside,outside) source dynamic any interface` 已支持。
@@ -49,6 +53,8 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 注意：这张表测的是「命令认不认、视图进不进得去」，转发效果靠 run.js / scenes.js / func_partial.js 覆盖。
 
 ## 4. 改了哪些文件
+第四批（17:00）：`ext_cmds.js`（新，扩展命令）、`cisco_plus.js`（导出工具给扩展模块）、`comware.js`（H3C 语义报错换成 Comware 说法、去掉 Error: 前缀并打 failed 标记）、`engine/ui/09_render.js`（图标模式线头落在边框上、同两台设备多条线错开、端口标签错位）、`engine/shell.html`、`test/cmd_ext.js`、`test/ext_rt.js`、`test/cw_err.js`（新）、`test/cmd_gap.js`（按 failed 标记判；前置判定补 Failed to connect / 先建域名 / 先建 RSA / 二层口不能配地址）。
+
 第三批（16:50）：`engine/ui/09_render.js`（连线端口名标签、连线模式入口）、`engine/ui/23_boot.js`（导出 UI.portClick）、`engine/ui/style.css`、`side_ui.js`（连线模式 + 端口菜单）。
 
 第二批（16:45）：`dbg_events.js`（新，OSPF 邻居事件与调试输出）、`engine/core/04_l2l3.js`（聚合成员口按 LACP/PAgP 协商结果转发）、`hark_cisco.js`（show etherchannel summary 标志）、`engine/shell.html`、`test/cmd_gap.js`、`test/func_partial.js`、`test/dbg_t.js`（新）。
@@ -71,7 +77,8 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
    再在 `engine/shell.html` 末尾加一行 `<!--@mod 模块文件.js | 标题-->`，重新 build。
    验收：左栏入口「待集成」标记消失，点击能打开模块；run.js 33/33、scenes.js 10/10、test/ui_check.js 全部 true 不变。
 2. 743 条之外的扩展命令清单（test/cmd_ext.js，第三批起）：IPv6/OSPFv3、QoS、SSH、VRRP 细项、更多 display/show，逐条补到支持。
-3. H3C 报错里还有个别 VRP 原文（如 `Error: OSPF is not enabled.`），可在 `comware.js` 的 cwErr 里继续换成 Comware 原话。
+3. H3C 语义报错已按 Comware 说法改写（comware.js 的 CW_MSG 表），遇到新的 VRP 报错原文继续往表里加。
+4. 主人 2026-12-23 定：先做网页版，手机版以后再说；手机只保证能打开、抽屉能用，不精修。
 4. 每次交付前：重跑第 1 节全部测试 + `node ui_check.js`，更新本页第 2、3 节，提交推送，单文件 html 交给主人。
 ## 6. 给下一个接手人的留言
 - 先跑第 1 节命令确认基线（743 条：733 支持），再按第 5 节顺序干。

@@ -873,4 +873,6 @@
     putG(dev, 'twicenat|' + a[1] + '|' + name, 'nat ' + a[1] + ' source dynamic ' + toks[4] + ' interface');
     return ok([]);
   });
+  // 给扩展命令模块（ext_cmds.js）用的工具
+  Object.assign(root.NEX_CISCOX, { cmd: cmd, xmode: xmode, enterX: enterX, X: X, C: C, putG: putG, putSec: putSec, dropSec: dropSec, putIf: putIf, curIfNames: curIfNames, ifHead: ifHead, ok: ok, bad: bad, vrp: vrp, isIp: isIp });
 })(window);

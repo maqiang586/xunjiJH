@@ -226,13 +226,42 @@
     });
     return out;
   }
+  /* 语义类报错：VRP 是 “Error: xxx”，Comware 不带 Error: 前缀，用自己的说法 */
+  var CW_RE = /^Error: (.+)$/;
+  var CW_MSG = {
+    'OSPF is not enabled.': 'The OSPF process does not exist.',
+    'RIP is not enabled.': 'The RIP process does not exist.',
+    'The ACL does not exist.': 'The ACL does not exist.',
+    'The VLAN does not exist.': 'The VLAN does not exist.',
+    'The default VLAN cannot be deleted.': 'The default VLAN can\'t be deleted.',
+    'The IP pool does not exist.': 'The DHCP address pool does not exist.',
+    'IPv6 is not enabled.': 'IPv6 is not enabled on the interface.',
+    'Can not connect to the remote host.': 'Failed to connect to the remote host!',
+    'Failed to connect to the remote host.': 'Failed to connect to the remote host!',
+    'Connection lost.': 'The connection was closed by the remote host!',
+    'Authentication fail.': 'AAA authentication failed.',
+    'The user is not allowed to use telnet service.': 'The user is not authorized to use the Telnet service.',
+    'The saved configuration file does not exist.': 'The startup configuration file does not exist.',
+    'This is a layer 2 switch, RIP is not supported.': 'RIP is not supported on this device.',
+    'The sub-interface is not supported on a layer 2 switch.': 'Subinterfaces are not supported on Layer 2 Ethernet interfaces.',
+    'The interface does not exist.': 'The interface does not exist.'
+  };
+  function cwText(msg) {
+    return msg.replace(/^ACL (\d+) does not exist\.$/, 'ACL $1 does not exist.')
+      .replace(/^The interface Vlanif(\d+) does not exist\.$/, 'Vlan-interface$1 does not exist.')
+      .replace(/^The interface Eth-Trunk(\d+) does not exist\.$/, 'Bridge-Aggregation$1 does not exist.')
+      .replace(/^Eth-Trunk(\d+) does not exist\.$/, 'Bridge-Aggregation$1 does not exist.')
+      .replace(/Vlanif(\d+)/g, 'Vlan-interface$1').replace(/Eth-Trunk(\d+)/g, 'Bridge-Aggregation$1')
+      .replace(/^Please (.+)$/, 'Please $1');
+  }
   function cwErr(lines) {
     return (lines || []).map(function (l) {
       if (typeof l !== 'string') return l;
       return l.replace(/^Error: Unrecognized command found at '\^' position\.$/, '% Unrecognized command found at \'^\' position.')
         .replace(/^Error: Wrong parameter found at '\^' position\.$/, '% Wrong parameter found at \'^\' position.')
         .replace(/^Error: Incomplete command found at '\^' position\.$/, '% Incomplete command found at \'^\' position.')
-        .replace(/^Error: Too many parameters found at '\^' position\.$/, '% Too many parameters found at \'^\' position.');
+        .replace(/^Error: Too many parameters found at '\^' position\.$/, '% Too many parameters found at \'^\' position.')
+        .replace(CW_RE, function (all, msg) { return CW_MSG[msg] || cwText(msg); });
     });
   }
 
@@ -265,6 +294,8 @@
       try { VX.sendSyslog(dev, 'SHELL/5/SHELL_CMD: -Line=vty0-IPAddr=**-User=**; Command is ' + line); } catch (e) {}
     }
     if (/^(display|dis)\b/i.test(line)) res.lines = toCW(dev, res.lines);
+    // 语义报错去掉 Error: 前缀后，靠 failed 标记告诉导入 / 测试“这条没生效”
+    if ((res.lines || []).some(function (l) { return typeof l === 'string' && /^Error: /.test(l); })) res.failed = true;
     res.lines = cwErr(res.lines);
     if (pipe) {
       var L = res.lines.filter(function (l) { return !/^# 备注/.test(l); }), keep = [], on = false;
