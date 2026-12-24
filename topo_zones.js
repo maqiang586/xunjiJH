@@ -28,7 +28,8 @@
       el.style.setProperty('--zc', z.color || COLORS[0]);
       el.innerHTML = '<div class="zbg"></div><div class="zt"><span class="zdot" title="换颜色"></span>' +
         (editing === z.id ? '<input value="' + esc(z.name) + '" />' : '<span class="zn">' + esc(z.name || '未命名区域') + '</span>') +
-        '<span class="zf" title="自动包住框里的设备">⤢</span><span class="zx" title="删除分区框">×</span></div><div class="zr" title="拖动改大小"></div>';
+        '<span class="zf" title="自动包住框里的设备">⤢</span><span class="zx" title="删除分区框">×</span></div><div class="zr" title="拖动改大小"></div>' +
+        '<div class="ze ze-t" title="拖动移动分区框"></div><div class="ze ze-b" title="拖动移动分区框"></div><div class="ze ze-l" title="拖动移动分区框"></div><div class="ze ze-r" title="拖动移动分区框"></div>';
       host.appendChild(el);
       bind(el, z);
     });
@@ -37,11 +38,15 @@
   function save() { try { UI().persist(); } catch (e) {} }
   function redraw() { try { UI().render(); } catch (e) { render(); } }
 
+  /** 设备算在框里：中心在框内，或卡片面积有一半以上在框内（压边的设备也跟着走，不丢） */
   function inZone(d, z) {
     var w = UI().cardW ? UI().cardW(d) : 100, h = UI().cardHeight ? UI().cardHeight(d) : 80;
     var cx = d.x + w / 2, cy = d.y + h / 2;
-    return cx >= z.x && cx <= z.x + z.w && cy >= z.y && cy <= z.y + z.h;
+    if (cx >= z.x && cx <= z.x + z.w && cy >= z.y && cy <= z.y + z.h) return true;
+    var ix = Math.max(0, Math.min(d.x + w, z.x + z.w) - Math.max(d.x, z.x)), iy = Math.max(0, Math.min(d.y + h, z.y + z.h) - Math.max(d.y, z.y));
+    return ix * iy >= 0.5 * w * h;
   }
+  function zoneInZone(a, z) { return a !== z && a.x >= z.x && a.y >= z.y && a.x + a.w <= z.x + z.w && a.y + a.h <= z.y + z.h; }
 
   function drag(handle, onMove, onEnd) {
     handle.addEventListener('pointerdown', function (ev) {
@@ -62,15 +67,24 @@
 
   function bind(el, z) {
     var t = el.querySelector('.zt'), r = el.querySelector('.zr');
-    // 拖标题：框和框里的设备一起移动
-    var start = null;
-    drag(t, function (dx, dy) {
-      if (!start) start = { x: z.x, y: z.y, devs: NE.Net.devices.filter(function (d) { return inZone(d, z); }).map(function (d) { return { d: d, x: d.x, y: d.y }; }), labels: (NE.Net.labels || []).filter(function (l) { return l.x >= z.x && l.x <= z.x + z.w && l.y >= z.y && l.y <= z.y + z.h; }).map(function (l) { return { l: l, x: l.x, y: l.y }; }) };
+    // 拖标题或边框：框、框里的设备、文字注释、套在里面的小分区框一起移动；连线跟着设备重画
+    var start = null, raf = 0;
+    function moveTo(dx, dy) {
+      if (!start) start = {
+        x: z.x, y: z.y,
+        devs: NE.Net.devices.filter(function (d) { return inZone(d, z); }).map(function (d) { return { d: d, x: d.x, y: d.y }; }),
+        labels: (NE.Net.labels || []).filter(function (l) { return l.x >= z.x && l.x <= z.x + z.w && l.y >= z.y && l.y <= z.y + z.h; }).map(function (l) { return { l: l, x: l.x, y: l.y }; }),
+        subs: zones().filter(function (a) { return zoneInZone(a, z); }).map(function (a) { return { a: a, x: a.x, y: a.y }; })
+      };
       z.x = Math.round(start.x + dx); z.y = Math.round(start.y + dy);
       start.devs.forEach(function (o) { o.d.x = Math.round(o.x + dx); o.d.y = Math.round(o.y + dy); });
       start.labels.forEach(function (o) { o.l.x = Math.round(o.x + dx); o.l.y = Math.round(o.y + dy); });
-      redraw();
-    }, function () { start = null; save(); });
+      start.subs.forEach(function (o) { o.a.x = Math.round(o.x + dx); o.a.y = Math.round(o.y + dy); });
+      if (!raf) raf = (root.requestAnimationFrame || setTimeout)(function () { raf = 0; redraw(); });
+    }
+    function endMove() { start = null; redraw(); save(); }
+    drag(t, moveTo, endMove);
+    Array.prototype.forEach.call(el.querySelectorAll('.ze'), function (e) { drag(e, moveTo, endMove); });
     var rs = null;
     drag(r, function (dx, dy) {
       if (!rs) rs = { w: z.w, h: z.h };

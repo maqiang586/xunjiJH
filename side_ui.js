@@ -105,8 +105,8 @@
 
     var g1 = group('实验与拓扑');
     take(g1, $('btnLab'), '实训实验');
-    take(g1, $('nexTopo'), '拓扑管理');
-    $('nexTopo') && ($('nexTopo').title = '命名保存、载入、导入导出拓扑');
+    take(g1, $('nexTopo'), '拓扑图库管理');
+    $('nexTopo') && ($('nexTopo').title = '拓扑图库：新建 / 导入 / 打开 / 改名 / 备注 / 删除 / 导出');
     // 显示方式：清爽图标 / 真机面板
     var vw = el('div', 'fn-view',
       '<span class="lb">显示</span><div class="seg"><button data-v="icon">图标</button><button data-v="panel">真机面板</button></div>');
@@ -119,9 +119,10 @@
     lb.onclick = function () { NE.UI.linkMode = !NE.UI.linkMode; syncLink(); if (!NE.UI.linkMode) { closePick(); } closeDrawer(); NE.UI.toast(NE.UI.linkMode ? '连线模式：点一台设备选端口，再点另一台设备选端口' : '已退出连线模式'); };
     g1.appendChild(lb);
     var pl = el('button', 'btn fn', ''); pl.id = 'nexPortLab';
-    try { if (localStorage.getItem('nex-portlab') === '0') NE.UI.portLabels = false; } catch (e) {}
-    function syncPL() { pl.textContent = '连线端口名：' + (NE.UI.portLabels === false ? '关' : '开'); }
-    pl.onclick = function () { NE.UI.portLabels = NE.UI.portLabels === false; try { localStorage.setItem('nex-portlab', NE.UI.portLabels === false ? '0' : '1'); } catch (e) {} syncPL(); NE.UI.render(); };
+    // 连线端口名三档：悬停显示（默认）→ 全部显示 → 关
+    try { var sv = localStorage.getItem('nex-portlab'); NE.UI.portLabels = sv === '0' ? false : sv === 'all' ? true : 'hover'; } catch (e) { NE.UI.portLabels = 'hover'; }
+    function syncPL() { pl.textContent = '连线端口名：' + (NE.UI.portLabels === false ? '关' : NE.UI.portLabels === true ? '全部显示' : '悬停显示'); }
+    pl.onclick = function () { NE.UI.portLabels = NE.UI.portLabels === false ? 'hover' : NE.UI.portLabels === true ? false : true; try { localStorage.setItem('nex-portlab', NE.UI.portLabels === false ? '0' : NE.UI.portLabels === true ? 'all' : 'hover'); } catch (e) {} syncPL(); NE.UI.render(); };
     syncPL(); g1.appendChild(pl);
     var zb = el('button', 'btn fn', '加分区框'); zb.id = 'nexZoneAdd'; zb.title = '画一个带名字的区域框（核心区 / 接入区 / DMZ…），拖标题连框里设备一起移动';
     zb.onclick = function () { if (root.NEX_ZONES) root.NEX_ZONES.add(); closeDrawer(); };

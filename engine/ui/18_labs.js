@@ -26,6 +26,7 @@
   }
 
   function clearAll() {
+    if (typeof UI.onClearAll === 'function') try { UI.onClearAll(); } catch (e) {} // 拓扑图库：脱离当前拓扑
     E.Net.reset();
     nameSeq = {};
     UI.tabs = [];

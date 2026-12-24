@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-24 11:40（北京时间）
+最后更新：2026-12-24 12:50（北京时间）
 
 ## 0. 规矩（主人定的，不要改）
 - 参考：拓扑编辑交互参考 GNS3 Web UI（GPL，只参考交互不拷代码）、eNSP 式拓扑（只看）；底座 NE_HWSIM（MIT）。
@@ -20,6 +20,7 @@ node cmd_gap.js && python3 gap_table.py   # 743 条命令真敲 → cmd_gap.json
 node func_partial.js                   # 「部分支持」功能实测（ACL 端口号、syslog、SNMP、NTP，三家）
 node ui_check.js                       # 左侧栏、图标模式、分区框、三入口接口
 python3 zone_persist.py                # 分区框保存（真浏览器，需 pip install playwright && playwright install chromium）
+python3 test/e2e_lib.py                # 第十一批真浏览器：分区框拖动、端口名悬停、拓扑图库（21 项）
 node test/diag_int.js                  # 诊断三模块集成核对：入口、33 实验排错 vs 引擎 ping、体检、动画、ACL 默认拒绝
 (cd nex_diag && node test/run_all.js)  # 小哈三模块自带用例 107/107
 node acl_default.js                    # 接口 ACL 未命中=拒绝，三家 3/3（华为 traffic-filter / H3C packet-filter / 思科 access-group）
@@ -59,6 +60,12 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 注意：这张表测的是「命令认不认、视图进不进得去」，转发效果靠 run.js / scenes.js / func_partial.js 覆盖。
 
 ## 4. 改了哪些文件
+第十一批（2026-12-24 12:50，主人三条：分区框拖动 / 端口名悬停 / 拓扑图库）：
+- `topo_zones.js`：拖标题或四条边框都能移动；框、框里设备（中心在框内或一半以上在框内，压边的不丢）、文字注释、套在里面的小分区框一起走；拖动时按帧重画，连线跟着设备走；`style.css` 加边框拖动区。
+- `engine/ui/09_render.js`：连线端口名默认「悬停显示」——每条线的标签包在 `.wlab-set`，鼠标停在线或面板端口上才显示这条线的「本端口 → 对端」并高亮该线；`side_ui.js` 按钮三档：悬停显示（默认）/ 全部显示 / 关。
+- `topo_store.js` 重写为「拓扑图库」：IndexedDB 存储（数量不限，刷新不丢；不支持时退回 localStorage；老版本 nex-topos-v1 自动迁移）；每份带备注；当前拓扑自动写回、左栏和弹窗高亮；载入实验 / 清空画布自动脱离当前拓扑（`engine/ui/18_labs.js` clearAll 加 `UI.onClearAll` 钩子）；导入可多选文件，配置文本导入后也收进图库；左栏新增「拓扑图库」区（新建 / 导入 / 另存 / 管理 + 列表，悬停可改名 / 备注 / 删除）。
+- 测试：新增 `test/e2e_lib.py`（21/21）；`e2e_web.py` 适配（打开图库里的拓扑不再多弹确认）；scenes.js「拓扑导出再导入」按图库新行为改判定（不上公开仓库）。
+
 第十批（2026-12-24 11:40，三模块集成）：新增 `nex_diag/`（小哈包原样，含 INTERFACE.md、HANDOFF.md、test/、demo.js）、`diag_ui.js`、`test/diag_int.js`；`engine/shell.html`（加 6 行 @mod）；`engine/ui/style.css`（诊断弹窗、红框、动画样式）；`test/e2e_web.py`（加 4 项诊断真浏览器检查，现 19 项）。
 
 第九批（2026-12-24 10:20，主人定 ping 判定 + ACL 默认拒绝）：新增 `test/ping_ok.js`（三家 ping 成功判定）、`test/acl_default.js`；`comware.js`（H3C ping 回显改 Comware 写法；H3C 命令补上中文备注，之前 H3C 一条备注都不出）；`cmdlib_vrp.js`（traffic-filter / packet-filter 备注写明未命中即拒绝）；`engine/core/06_ipsec.js`（失败原因措辞）；`ext_cmds.js`（补 H3C `port-security port-mode`，扩展清单里这条之前回退成不支持，已修）；run.js / scenes.js 改用 ping_ok（这两份不上公开仓库）。
@@ -89,6 +96,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - `test/cmd_gap.js`：H3C/ASA 前置条件补齐（和华为同口径）、记录前置失败原因、PARTIAL 按实测更新；`test/gap_table.py`、`test/func_partial.js`（新）。
 
 ## 5. 下一步先改什么（按顺序）
+0. 第十一批已完成：分区框拖动、端口名悬停显示、拓扑图库（见第 4 节）。验收：`python3 test/e2e_lib.py` 21/21。
 1. **三模块已集成（2026-12-24 第十批）**：小哈的 nex_diag 包（SHA256 f2afd793…d6c3，主人核对过）原样放在 `nex_diag/`，**算法文件不改**；集成层只有 `diag_ui.js`（三个弹窗 + 画布动画 + 故障点红框），用 `NEX_SIDE.register` 接到左栏，「待集成」已消失。
    - 主人定 A3：ACL 未命中=拒绝，排错传 `aclDefault:'deny'`；动画包内没透传这个参数，集成层给 `NEX_DIAG.forward.trace` 补了缺省值 deny（不改包）。其余假设按小哈 HANDOFF 接受。
    - 动态路由：引擎把 OSPF/RIP/BGP 学到的路由也写进 `dev.routes`（带 proto），包的选路本来就读它，**routesOf 不需要补**。

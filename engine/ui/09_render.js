@@ -59,6 +59,7 @@
         if (p.virtual) return; // LoopBack 这类逻辑接口不画在面板上
         const pe = document.createElement('div');
         pe.className = 'port ' + portClass(d, p);
+        if (p.cableId) pe.dataset.cable = p.cableId; // 悬停端口 → 高亮这条线并显示端口名
         pe.title = `${p.name}\n${portTitle(d, p)}`;
         pe.innerHTML = `<span class="lab">${p.name.replace('GigabitEthernet', 'GE').replace('Ethernet', 'E')}</span>`;
         // 端口不参与卡片拖动，事件也不往卡片冒泡（否则点端口会顺手把卡片拖走）
@@ -302,10 +303,13 @@
           <title>删除这条连线</title>
         </g>
       </g>`;
-      if (UI.portLabels !== false) topHtml += wireLabels(a, a.ports[ia], pa, b, b.ports[ib], pb, stag, exA, exB);
+      // 端口名：默认「悬停显示」（平时不画满屏标签，鼠标停在线 / 端口上才显示这条线的 本端口 → 对端）；可切成「全部显示」或「关」
+      if (UI.portLabels !== false && UI.portLabels !== true) labBoxes = []; // 悬停模式一次只显示一条线，不用互相避让
+      if (UI.portLabels !== false) topHtml += `<g class="wlab-set" data-cable="${c.id}">` + wireLabels(a, a.ports[ia], pa, b, b.ports[ib], pb, stag, exA, exB) + '</g>';
     }
     svg.innerHTML = html;
-    const top = $('wiresTop'); if (top) top.innerHTML = topHtml;
+    const top = $('wiresTop'); if (top) { top.innerHTML = topHtml; top.classList.toggle('lab-hover', UI.portLabels !== true && UI.portLabels !== false); }
+    if (UI.hoverCable) hoverCable(UI.hoverCable, true);
     bindWires();
   }
 
@@ -346,6 +350,25 @@
     const panelEnd = (ex, p0, peer, pp0) => one({ x: ex.out.x, y: ex.out.y + 11 }, shortPort(p0.name) + ' → ' + peer.hostname + ' ' + shortPort(pp0.name), ' long', true);
     const iconEnd = (p, s, p0) => { const off = Math.min(24 + (stag || 0) * 26, len * 0.42); return one({ x: p.x + ux * off * s, y: p.y + uy * off * s }, shortPort(p0.name), ''); };
     return (exA ? panelEnd(exA, pa0, b, pb0) : iconEnd(pa, 1, pa0)) + (exB ? panelEnd(exB, pb0, a, pa0) : iconEnd(pb, -1, pb0));
+  }
+
+  /** 悬停某条线：线加粗高亮 + 显示它两端的端口名 */
+  function hoverCable(id, on) {
+    UI.hoverCable = on ? id : (UI.hoverCable === id ? null : UI.hoverCable);
+    for (const g of document.querySelectorAll('#wiresTop .wlab-set.on, #wires .wire-g.hov')) g.classList.remove('on', 'hov');
+    if (!UI.hoverCable) return;
+    const sets = document.querySelectorAll(`#wiresTop .wlab-set[data-cable="${UI.hoverCable}"], #wires .wire-g[data-cable="${UI.hoverCable}"]`);
+    for (const g of sets) g.classList.add(g.classList.contains('wire-g') ? 'hov' : 'on');
+  }
+  UI.hoverCable = null;
+  UI.hoverCableOn = hoverCable;
+  if (!UI.__hoverBound) {
+    UI.__hoverBound = true;
+    document.addEventListener('pointerover', (ev) => {
+      const t = ev.target && ev.target.closest && ev.target.closest('#wires .wire-g[data-cable], #cards .port[data-cable]');
+      if (t) hoverCable(t.dataset.cable, true);
+      else if (UI.hoverCable) hoverCable(UI.hoverCable, false);
+    });
   }
 
   /** 连线是 innerHTML 重建的，事件得每次重新绑 */

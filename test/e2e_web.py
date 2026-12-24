@@ -31,7 +31,10 @@ WIRES = """()=>{const N=NE.Net, R=[];
     labs, legend:!!document.getElementById('wireLegend'), topAbove:getComputedStyle(top).zIndex};}"""
 
 async def ask_ok(pg):
-    await pg.wait_for_selector('#nexAsk [data-k=ok]', timeout=3000); await pg.click('#nexAsk [data-k=ok]')
+    # 拓扑图库：画布已在图库（当前拓扑）时打开别的不再确认，没弹框就直接过
+    try: await pg.wait_for_selector('#nexAsk [data-k=ok]', timeout=1200)
+    except Exception: return
+    await pg.click('#nexAsk [data-k=ok]')
 
 async def main():
     R = {}; bad = []
