@@ -17,6 +17,13 @@
     return out;
   }
 
+  /** VLAN 列表 → 真机写法：连续号合并成「a to b」（VRP 手册 vlan batch / port trunk allow-pass vlan 示例：vlan batch 10 20 30 to 33） */
+  function vlanListCfg(arr) {
+    const v = [...new Set(arr.map(Number))].sort((a, b) => a - b), out = [];
+    for (let i = 0; i < v.length; ) { let j = i; while (j + 1 < v.length && v[j + 1] === v[j] + 1) j++; out.push(j > i ? `${v[i]} to ${v[j]}` : String(v[i])); i = j + 1; }
+    return out.join(' ');
+  }
+
   function portConfigLines(dev, p) {
     const lines = [];
     if (p.desc) lines.push(` description ${p.desc}`);
@@ -25,14 +32,15 @@
       if (p.allowedVlans === 'all') {
         lines.push(' port trunk allow-pass vlan all');
       } else if (Array.isArray(p.allowedVlans) && p.allowedVlans.length) {
-        lines.push(` port trunk allow-pass vlan ${p.allowedVlans.join(' ')}`);
+        lines.push(` port trunk allow-pass vlan ${vlanListCfg(p.allowedVlans)}`);
       }
     }
     if (p.mode === 'hybrid') {
       lines.push(' port link-type hybrid');
       lines.push(` port hybrid pvid vlan ${p.vlan}`);
     }
-    if (p.mode === 'access' && p.vlan !== 1) lines.push(` port default vlan ${p.vlan}`);
+    // 真机 display current-configuration：配过 access 的口先写 port link-type access，再写 port default vlan
+    if (p.mode === 'access' && p.vlan !== 1) { lines.push(' port link-type access'); lines.push(` port default vlan ${p.vlan}`); }
     if (p.mode === 'routed') lines.push(' undo portswitch');
     if (p.ip) lines.push(` ip address ${p.ip} ${prefixToMask(p.mask)}`);
     if (p.ipv6 && p.ipv6.addr) {
@@ -217,7 +225,7 @@
     const namedVlans = dev.vlans.filter((v) => plainVlans.indexOf(v) < 0).sort((a, b) => a - b);
     const batchVlans = plainVlans.filter((v) => v !== 1).sort((a, b) => a - b);
     if (batchVlans.length) {
-      out.push(`vlan batch ${batchVlans.join(' ')}`);
+      out.push(`vlan batch ${vlanListCfg(batchVlans)}`);
       out.push('#');
     }
     // STP 全局参数：非缺省才写，缺省不写（导入时缺省值由设备模板给）

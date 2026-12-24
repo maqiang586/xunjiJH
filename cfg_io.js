@@ -252,6 +252,8 @@
     devs.forEach(function (d) {
       out.push(bar, '设备：' + d.hostname + '（' + d.model + '）', bar);
       var cfg = isCiscoDev(d) ? root.NEX_CISCO.runningConfig(d).slice() : NE.runningConfig(d);
+      // H3C 导出用 Comware 写法（Vlan-interface、port access vlan、port trunk permit vlan、acl advanced …），拿去真机能直接用
+      if (!isCiscoDev(d) && d.vendor === 'H3C' && root.NEX_COMWARE && root.NEX_COMWARE.toCW) cfg = root.NEX_COMWARE.toCW(d, cfg);
       // 思科的 RSA 密钥真机存在 NVRAM，不在 running-config 里；导出文件要带上，否则读回后 SSH 配不上
       if (isCiscoDev(d) && d.cisco && d.cisco.rsa) {
         // 真机生成密钥要先有主机名和域名，所以放在 ip domain name 之后（没有就放在 ip ssh 之前）

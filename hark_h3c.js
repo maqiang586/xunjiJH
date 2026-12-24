@@ -177,7 +177,8 @@
     return l.replace(/\bVlanif(\d+)/g, 'Vlan-interface$1').replace(/\bEth-Trunk(\d+)/g, 'Bridge-Aggregation$1')
       .replace(/^ port default vlan (\d+)$/, ' port access vlan $1').replace(/^ eth-trunk (\d+)$/, ' port link-aggregation group $1')
       .replace(/^ undo portswitch$/, ' port link-mode route').replace(/^ stp edged-port enable$/, ' stp edged-port')
-      .replace(/^ port trunk allow-pass vlan /, ' port trunk permit vlan ').replace(/^vlan batch /, 'vlan ');
+      .replace(/^ port trunk allow-pass vlan /, ' port trunk permit vlan ');
+    // vlan batch 交给 comware.js 的 toCW 拆成逐个 vlan 段（Comware 真机写法）
   }
   var origExec = NE.execute;
   NE.execute = function (dev, line) {

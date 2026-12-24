@@ -214,6 +214,15 @@
       var m;
       if ((m = /^ local-user (\S+) /.exec(l)) && cwUsers[m[1]]) return;
       if ((m = /^acl (?:number )?(\d+)( .*)?$/.exec(l))) { out.push('acl ' + aclKind(m[1]) + ' ' + m[1] + (m[2] || '')); return; }
+      // Comware 7 display current-configuration 每个 VLAN 单独一段（vlan 10 / # / vlan 20），不用 vlan batch
+      if ((m = /^vlan batch (.+)$/.exec(l))) {
+        var ids = [], t = m[1].split(' ');
+        for (var q = 0; q < t.length; q++) { if (t[q + 1] === 'to') { for (var v = +t[q]; v <= +t[q + 2]; v++) ids.push(v); q += 2; } else ids.push(+t[q]); }
+        ids.forEach(function (v, k) { if (k) out.push('#'); out.push('vlan ' + v); });
+        return;
+      }
+      // Comware 缺省就是 access 口，真机配置里不显示 port link-type access
+      if (l === ' port link-type access') return;
       l = l.replace(/\bVlanif(\d+)/g, 'Vlan-interface$1').replace(/\bEth-Trunk(\d+)/g, 'Bridge-Aggregation$1')
         .replace(/^ port default vlan (\d+)$/, ' port access vlan $1').replace(/^ eth-trunk (\d+)$/, ' port link-aggregation group $1')
         .replace(/^ undo portswitch$/, ' port link-mode route').replace(/^ stp edged-port enable$/, ' stp edged-port')
@@ -224,6 +233,12 @@
       }
       out.push(l);
     });
+    // 整份配置（含 sysname）时补上 vlan 1 段：Comware 真机配置里总有 vlan 1
+    var si = out.findIndex(function (x) { return /^sysname /.test(x); });
+    if (si >= 0 && si < 3 && out.indexOf('vlan 1') < 0) {
+      var h = si + 1; if (out[h] === '#') h++;
+      out.splice(h, 0, 'vlan 1', '#');
+    }
     return out;
   }
   /* ping 回显改成 Comware 写法：56 bytes from x: icmp_seq=0 ttl=255 time=2.000 ms */

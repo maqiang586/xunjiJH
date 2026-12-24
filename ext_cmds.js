@@ -480,6 +480,15 @@
       (dev.vlanifs || []).forEach(function (v) { if (v.ip) one((H ? 'Vlan-interface' : 'Vlanif') + v.vlanId, v.enabled !== false, v.ip, v.mask); });
       return ok(out.length ? out : ['Info: No IP address is configured on any interface.']);
     });
+    cmd('*', /^display port trunk$/i, function (dev) {
+      if (!isH3C(dev)) return err('text', 'Unrecognized command');
+      // Comware 7 格式：接口简写、PVID、放行 VLAN 用逗号分隔，连续号写 a to b
+      var ab = function (n) { return String(n).replace(/^GigabitEthernet/, 'GE').replace(/^Ten-GigabitEthernet/, 'XGE').replace(/^Bridge-Aggregation/, 'BAGG').replace(/^Eth-Trunk/, 'BAGG'); };
+      var rg = function (arr) { var v = arr.map(Number).sort(function (a, b) { return a - b; }), o = []; for (var i = 0; i < v.length;) { var j = i; while (j + 1 < v.length && v[j + 1] === v[j] + 1) j++; o.push(j > i ? v[i] + ' to ' + v[j] : String(v[i])); i = j + 1; } return o.join(', '); };
+      var out = [pad('Interface', 27) + pad('PVID', 6) + 'VLAN Passing'];
+      (dev.ports || []).forEach(function (p) { if (p.mode !== 'trunk') return; out.push(pad(ab(p.name), 27) + pad(p.vlan || 1, 6) + (p.allowedVlans === 'all' ? '1 to 4094' : rg(p.allowedVlans || []) || 'none')); });
+      return ok(out);
+    });
     /* ---------- 2026-12-24 第十三批补充 ---------- */
     cmd('*', /^display elabel( brief)?$/i, function (dev) {
       return ok(['[Slot_0]', '/$[Board Integration Version]', '/$BoardIntegrationVersion=3.0', '[Board Properties]', 'BoardType=' + dev.model, 'BarCode=2102' + String(dev.id).replace(/\D/g, '').padStart(8, '3'), 'Item=02350DQP', 'Description=' + dev.model + ' Mainboard', 'Manufactured=2025-06-18', 'VendorName=' + (isH3C(dev) ? 'H3C' : 'Huawei')]);

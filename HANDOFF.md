@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-24 17:20（北京时间）
+最后更新：2026-12-24 17:25（北京时间）
 
 ## 0. 规矩（主人定的，不要改）
 - 参考：拓扑编辑交互参考 GNS3 Web UI（GPL，只参考交互不拷代码）、eNSP 式拓扑（只看）；底座 NE_HWSIM（MIT）。
@@ -52,7 +52,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 
 | 批次 | 内容 | 验收标准 | 状态 |
 |---|---|---|---|
-| R1 | 华为/H3C 二层：VLAN、Access、Trunk、STP 的配置导出与显示。① `vlan batch` / trunk 放行列表连续号写成 `10 to 20`；② trunk `port trunk pvid vlan` 导出不丢；③ Access 口导出带 `port link-type access`；④ H3C 导出文件用 Comware 写法（`vlan 10` 分段、`port access vlan`、`port trunk permit vlan`、`Vlan-interface`），不再混华为写法；⑤ 去掉开头重复的 `#`；⑥ `display port vlan`、H3C `display port trunk` 按真机格式 | 新测试 r1_l2.js：导出文本逐行对照手册样例；导出→清空→导入→再导出一致；743 条 742/743 不回退；33/33、场景 10/10、e2e 全过 | 进行中 |
+| R1 | 华为/H3C 二层：VLAN、Access、Trunk、STP 的配置导出与显示。① `vlan batch` / trunk 放行列表连续号写成 `10 to 20`；② trunk `port trunk pvid vlan` 导出不丢；③ Access 口导出带 `port link-type access`；④ H3C 导出文件用 Comware 写法（`vlan 10` 分段、`port access vlan`、`port trunk permit vlan`、`Vlan-interface`），不再混华为写法；⑤ 去掉开头重复的 `#`；⑥ `display port vlan`、H3C `display port trunk` 按真机格式 | 新测试 r1_l2.js：导出文本逐行对照手册样例；导出→清空→导入→再导出一致；743 条 742/743 不回退；33/33、场景 10/10、e2e 全过 | 已完成 ✅（第十五批） |
 | R2 | 华为/H3C 二层协议行为：Trunk 默认放行 VLAN 1（`undo port trunk allow-pass vlan 1`）、STP 默认模式 MSTP（真机缺省）及导出、`display stp brief` 端口角色/状态、边缘口与 BPDU 保护 | 连通性按真机（VLAN 1 走 trunk）；33 实验对照基线同步说明；STP 根桥/阻塞口与三模块 stpView 一致 | 未开始 |
 | R3 | 三层：接口 IP、静态路由、OSPF、RIP。`display ip routing-table` 格式与优先级/开销、OSPF 邻居状态（Down/Init/2-Way/ExStart/Exchange/Loading/Full）与 DR/BDR、默认值（cost、hello/dead）与导出顺序 | display 输出逐字段对照手册样例；路由表优先级（直连 0、OSPF 10、静态 60、RIP 100）一致；OSPF 实验往返一致 | 未开始 |
 | R4 | ACL / NAT / 防火墙：规则号缺省步长 5、`display acl` 计数格式、NAT Easy IP/地址池/NAT Server 导出与 `display nat session`、安全策略缺省动作 | ACL/NAT 实验对照；导出语法逐行对照手册 | 未开始 |
@@ -74,6 +74,21 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 重启保存：保存/重启/丢失行为按真机（R9）；重启按瞬时完成，不模拟启动耗时与 BootROM 交互。
 - 协议定时器按简化处理（收敛瞬时）；大规模表项容量不模拟；加密只模拟协商结果；SNMP/NTP/Syslog/AAA 只在拓扑内通信；版本间细小差异以基准版本为准。
 - 安排顺序理由：先做二层/三层/安全（R1–R8，配置能不能直接上真机，影响最大）；R9 重启保存紧随其后（影响「配置是否丢」）；R10–R12 是显示类，改动独立、风险小；R13 时延丢包会动 ping 回显，放最后并保证默认值下实验结果不变。
+
+## 1g. 第十五批：真机对齐 R1（华为/H3C 二层导出与显示，2026-12-24 17:25 北京时间）
+| 改了什么 | 文件 | 对照依据 |
+|---|---|---|
+| `vlan batch`、`port trunk allow-pass vlan` 连续号合并成 `a to b` | engine/core/15_config.js（vlanListCfg） | VRP 命令参考 vlan batch / port trunk allow-pass vlan 示例「vlan batch 10 20 30 to 33」 |
+| Access 口导出写 `port link-type access` 再写 `port default vlan` | 15_config.js | VRP display current-configuration 样例（配过 access 的口两行都显示） |
+| **修 bug**：Trunk 口 `port trunk pvid vlan` 导出被误判重复丢掉 | vrp_plus.js inject（port 开头按前三个词比较） | 真机配置里 pvid 与 allow-pass 是两条 |
+| `display current-configuration` 开头只一个 `#` | engine/vrp/04_display.js | VRP 输出样例 |
+| `display port vlan` 放行列表空格分隔、连续号 `30-33`，all 显示 `1-4094` | engine/vrp/08_display_port_vlan.js | VRP display port vlan 输出样例 |
+| H3C 配置每个 VLAN 单独一段、含 `vlan 1`；access 口不写缺省的 `port link-type access` | comware.js toCW、hark_h3c.js | Comware 7 display current-configuration 样例（缺省 access 不显示） |
+| **导出文件 H3C 段改用 Comware 写法**（原来混着华为写法，上真机会报错） | cfg_io.js | Comware 7 命令：port access vlan / port trunk permit vlan / Vlan-interface / acl advanced |
+| H3C `display port trunk` | ext_cmds.js | Comware 7 display port trunk 输出 |
+- 验收：新测试 `test/r1_l2.js` 14/14（含导出→导入→再导出一致、导入无失败命令）。对照基线 `test/ref.html` 打了同样的导出改动（改前备份 `ref_before_r1.html`，不上公开仓库），run.js 对照差异 0。
+- 全量回归：743 条 742/743；扩展 382/382、往返 3/3；33/33、场景 10/10；三模块 520/520；A 批 58/58（sim_check 一致）；A 批 6 条 8/8；诊断集成 84/84；拓扑 C 29/29、35/35、41/41、30/30；e2e_web 19/19、e2e_lib 21/21、e2e_cli 6/6；ACL 默认拒绝 3/3。
+- R1 里还没对齐、移到 R2：Trunk 缺省放行 VLAN 1（真机 `port trunk allow-pass vlan` 是在 VLAN 1 基础上追加）、STP 缺省模式 MSTP 及 `stp mode` 导出、`display stp brief` 端口角色/状态。
 
 ## 1f. Windows 软件包 v0.14.0 与下载入口（2026-12-24 17:12 北京时间，内容同第十四批 1b538fb）
 - 下载入口：仓库首页 README「⬇ 下载」一节，指向 `download/NetSim-win64-v0.14.0.zip`（Windows 软件，约 98 MB，SHA256 97fe8975…3249）、`download/网络设备模拟器.html`（单文件网页版）、`download/使用说明.txt`；另建 Release `v0.14.0`（发布说明，GitHub 上传附件接口本环境无权限，所以包放在 download/ 目录）。
@@ -211,6 +226,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - `test/cmd_gap.js`：H3C/ASA 前置条件补齐（和华为同口径）、记录前置失败原因、PARTIAL 按实测更新；`test/gap_table.py`、`test/func_partial.js`（新）。
 
 ## 5. 下一步先改什么（按顺序）
+0. 第十五批已完成：真机对齐 R1，见第 1g 节。下一步 R2（二层协议行为）。
 0. 第十四批已完成：A 批 6 条判错按真机、ping 查回程 ACL，见第 1e 节。下一步：Windows 软件包发布。
 0. 第十三批已完成：拓扑 C 包（撤销/重做/框选）替换 B、扩展清单 382/382、H3C Ambiguous 报错，见第 1d 节。
 0. 第十二批已完成：集成 nex_diag 第七批（520）、拓扑累积包（35）、A 批命令补全（58），见第 1c 节。

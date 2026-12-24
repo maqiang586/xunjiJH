@@ -20,7 +20,8 @@
 
   function cmdDisplayCurrentConfig(dev) {
     const lines = E.runningConfig(dev);
-    const out = ['#'];
+    // runningConfig 已以 # 开头，不再多加一行（真机开头只有一个 #）
+    const out = lines[0] === '#' ? [] : ['#'];
     out.push(...lines);
     if (!out[out.length - 1].startsWith('return')) out.push('return');
     return out;

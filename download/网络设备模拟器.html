@@ -4327,6 +4327,13 @@
     return out;
   }
 
+  /** VLAN 列表 → 真机写法：连续号合并成「a to b」（VRP 手册 vlan batch / port trunk allow-pass vlan 示例：vlan batch 10 20 30 to 33） */
+  function vlanListCfg(arr) {
+    const v = [...new Set(arr.map(Number))].sort((a, b) => a - b), out = [];
+    for (let i = 0; i < v.length; ) { let j = i; while (j + 1 < v.length && v[j + 1] === v[j] + 1) j++; out.push(j > i ? `${v[i]} to ${v[j]}` : String(v[i])); i = j + 1; }
+    return out.join(' ');
+  }
+
   function portConfigLines(dev, p) {
     const lines = [];
     if (p.desc) lines.push(` description ${p.desc}`);
@@ -4335,14 +4342,15 @@
       if (p.allowedVlans === 'all') {
         lines.push(' port trunk allow-pass vlan all');
       } else if (Array.isArray(p.allowedVlans) && p.allowedVlans.length) {
-        lines.push(` port trunk allow-pass vlan ${p.allowedVlans.join(' ')}`);
+        lines.push(` port trunk allow-pass vlan ${vlanListCfg(p.allowedVlans)}`);
       }
     }
     if (p.mode === 'hybrid') {
       lines.push(' port link-type hybrid');
       lines.push(` port hybrid pvid vlan ${p.vlan}`);
     }
-    if (p.mode === 'access' && p.vlan !== 1) lines.push(` port default vlan ${p.vlan}`);
+    // 真机 display current-configuration：配过 access 的口先写 port link-type access，再写 port default vlan
+    if (p.mode === 'access' && p.vlan !== 1) { lines.push(' port link-type access'); lines.push(` port default vlan ${p.vlan}`); }
     if (p.mode === 'routed') lines.push(' undo portswitch');
     if (p.ip) lines.push(` ip address ${p.ip} ${prefixToMask(p.mask)}`);
     if (p.ipv6 && p.ipv6.addr) {
@@ -4527,7 +4535,7 @@
     const namedVlans = dev.vlans.filter((v) => plainVlans.indexOf(v) < 0).sort((a, b) => a - b);
     const batchVlans = plainVlans.filter((v) => v !== 1).sort((a, b) => a - b);
     if (batchVlans.length) {
-      out.push(`vlan batch ${batchVlans.join(' ')}`);
+      out.push(`vlan batch ${vlanListCfg(batchVlans)}`);
       out.push('#');
     }
     // STP 全局参数：非缺省才写，缺省不写（导入时缺省值由设备模板给）
@@ -5315,7 +5323,8 @@
 
   function cmdDisplayCurrentConfig(dev) {
     const lines = E.runningConfig(dev);
-    const out = ['#'];
+    // runningConfig 已以 # 开头，不再多加一行（真机开头只有一个 #）
+    const out = lines[0] === '#' ? [] : ['#'];
     out.push(...lines);
     if (!out[out.length - 1].startsWith('return')) out.push('return');
     return out;
@@ -6210,7 +6219,9 @@
       const type = p.mode === 'trunk' ? 'trunk' : p.mode === 'hybrid' ? 'hybrid' : 'access';
       let list = '-';
       if (p.mode === 'trunk') {
-        list = p.allowedVlans === 'all' ? 'all' : (p.allowedVlans || []).join(', ') || '-';
+        // 真机格式：空格分隔，连续号写成 a-b（如 1 10 20 30-33），all 显示 1-4094
+        const rg = (arr) => { const v = [...new Set(arr.map(Number))].sort((a, b) => a - b), o = []; for (let i = 0; i < v.length; ) { let j = i; while (j + 1 < v.length && v[j + 1] === v[j] + 1) j++; o.push(j > i ? v[i] + '-' + v[j] : String(v[i])); i = j + 1; } return o.join(' '); };
+        list = p.allowedVlans === 'all' ? '1-4094' : rg(p.allowedVlans || []) || '-';
       } else if (p.mode === 'hybrid') {
         list = String(p.vlan);
       }
@@ -10343,6 +10354,8 @@
     devs.forEach(function (d) {
       out.push(bar, '设备：' + d.hostname + '（' + d.model + '）', bar);
       var cfg = isCiscoDev(d) ? root.NEX_CISCO.runningConfig(d).slice() : NE.runningConfig(d);
+      // H3C 导出用 Comware 写法（Vlan-interface、port access vlan、port trunk permit vlan、acl advanced …），拿去真机能直接用
+      if (!isCiscoDev(d) && d.vendor === 'H3C' && root.NEX_COMWARE && root.NEX_COMWARE.toCW) cfg = root.NEX_COMWARE.toCW(d, cfg);
       // 思科的 RSA 密钥真机存在 NVRAM，不在 running-config 里；导出文件要带上，否则读回后 SSH 配不上
       if (isCiscoDev(d) && d.cisco && d.cisco.rsa) {
         // 真机生成密钥要先有主机名和域名，所以放在 ip domain name 之后（没有就放在 ip ssh 之前）
@@ -13639,7 +13652,8 @@
     return l.replace(/\bVlanif(\d+)/g, 'Vlan-interface$1').replace(/\bEth-Trunk(\d+)/g, 'Bridge-Aggregation$1')
       .replace(/^ port default vlan (\d+)$/, ' port access vlan $1').replace(/^ eth-trunk (\d+)$/, ' port link-aggregation group $1')
       .replace(/^ undo portswitch$/, ' port link-mode route').replace(/^ stp edged-port enable$/, ' stp edged-port')
-      .replace(/^ port trunk allow-pass vlan /, ' port trunk permit vlan ').replace(/^vlan batch /, 'vlan ');
+      .replace(/^ port trunk allow-pass vlan /, ' port trunk permit vlan ');
+    // vlan batch 交给 comware.js 的 toCW 拆成逐个 vlan 段（Comware 真机写法）
   }
   var origExec = NE.execute;
   NE.execute = function (dev, line) {
@@ -13783,8 +13797,10 @@
       }
       var j = i + 1; while (j < out.length && /^ /.test(out[j])) j++;
       // 引擎自己已经输出的同类行（如成员口带出的 mode lacp-static）不重复
-      var have = out.slice(i + 1, j).map(function (l) { return l.trim().split(' ').slice(0, 2).join(' '); });
-      add = add.filter(function (l) { var k2 = l.trim().split(' ').slice(0, 2).join(' '); return have.indexOf(k2) < 0 && !(k2 === 'mode lacp' && have.indexOf('mode lacp-static') >= 0); });
+      // 比较键：一般取前两个词；port 开头的取前三个词（port trunk pvid 和 port trunk allow-pass 是两条不同的配置，原来会被误判重复而丢掉）
+      function k2of(l) { var w = l.trim().split(' '); return w.slice(0, w[0] === 'port' ? 3 : 2).join(' '); }
+      var have = out.slice(i + 1, j).map(k2of);
+      add = add.filter(function (l) { var k2 = k2of(l); return have.indexOf(k2) < 0 && !(k2 === 'mode lacp' && have.indexOf('mode lacp-static') >= 0); });
       Array.prototype.splice.apply(out, [j, 0].concat(add));
     });
     // 独立块
@@ -16288,6 +16304,15 @@
       var m;
       if ((m = /^ local-user (\S+) /.exec(l)) && cwUsers[m[1]]) return;
       if ((m = /^acl (?:number )?(\d+)( .*)?$/.exec(l))) { out.push('acl ' + aclKind(m[1]) + ' ' + m[1] + (m[2] || '')); return; }
+      // Comware 7 display current-configuration 每个 VLAN 单独一段（vlan 10 / # / vlan 20），不用 vlan batch
+      if ((m = /^vlan batch (.+)$/.exec(l))) {
+        var ids = [], t = m[1].split(' ');
+        for (var q = 0; q < t.length; q++) { if (t[q + 1] === 'to') { for (var v = +t[q]; v <= +t[q + 2]; v++) ids.push(v); q += 2; } else ids.push(+t[q]); }
+        ids.forEach(function (v, k) { if (k) out.push('#'); out.push('vlan ' + v); });
+        return;
+      }
+      // Comware 缺省就是 access 口，真机配置里不显示 port link-type access
+      if (l === ' port link-type access') return;
       l = l.replace(/\bVlanif(\d+)/g, 'Vlan-interface$1').replace(/\bEth-Trunk(\d+)/g, 'Bridge-Aggregation$1')
         .replace(/^ port default vlan (\d+)$/, ' port access vlan $1').replace(/^ eth-trunk (\d+)$/, ' port link-aggregation group $1')
         .replace(/^ undo portswitch$/, ' port link-mode route').replace(/^ stp edged-port enable$/, ' stp edged-port')
@@ -16298,6 +16323,12 @@
       }
       out.push(l);
     });
+    // 整份配置（含 sysname）时补上 vlan 1 段：Comware 真机配置里总有 vlan 1
+    var si = out.findIndex(function (x) { return /^sysname /.test(x); });
+    if (si >= 0 && si < 3 && out.indexOf('vlan 1') < 0) {
+      var h = si + 1; if (out[h] === '#') h++;
+      out.splice(h, 0, 'vlan 1', '#');
+    }
     return out;
   }
   /* ping 回显改成 Comware 写法：56 bytes from x: icmp_seq=0 ttl=255 time=2.000 ms */
@@ -16902,6 +16933,15 @@
       (dev.ports || []).forEach(function (pt) { if (pt.ip) one(pt.name, !pt.shutdown && !!pt.cableId, pt.ip, pt.mask); });
       (dev.vlanifs || []).forEach(function (v) { if (v.ip) one((H ? 'Vlan-interface' : 'Vlanif') + v.vlanId, v.enabled !== false, v.ip, v.mask); });
       return ok(out.length ? out : ['Info: No IP address is configured on any interface.']);
+    });
+    cmd('*', /^display port trunk$/i, function (dev) {
+      if (!isH3C(dev)) return err('text', 'Unrecognized command');
+      // Comware 7 格式：接口简写、PVID、放行 VLAN 用逗号分隔，连续号写 a to b
+      var ab = function (n) { return String(n).replace(/^GigabitEthernet/, 'GE').replace(/^Ten-GigabitEthernet/, 'XGE').replace(/^Bridge-Aggregation/, 'BAGG').replace(/^Eth-Trunk/, 'BAGG'); };
+      var rg = function (arr) { var v = arr.map(Number).sort(function (a, b) { return a - b; }), o = []; for (var i = 0; i < v.length;) { var j = i; while (j + 1 < v.length && v[j + 1] === v[j] + 1) j++; o.push(j > i ? v[i] + ' to ' + v[j] : String(v[i])); i = j + 1; } return o.join(', '); };
+      var out = [pad('Interface', 27) + pad('PVID', 6) + 'VLAN Passing'];
+      (dev.ports || []).forEach(function (p) { if (p.mode !== 'trunk') return; out.push(pad(ab(p.name), 27) + pad(p.vlan || 1, 6) + (p.allowedVlans === 'all' ? '1 to 4094' : rg(p.allowedVlans || []) || 'none')); });
+      return ok(out);
     });
     /* ---------- 2026-12-24 第十三批补充 ---------- */
     cmd('*', /^display elabel( brief)?$/i, function (dev) {

@@ -8,7 +8,7 @@
 | 版本 | 文件 | 怎么用 |
 |---|---|---|
 | **Windows 软件 v0.14.0**（2026-12-24） | [download/NetSim-win64-v0.14.0.zip](download/NetSim-win64-v0.14.0.zip)（约 98 MB） | 解压整个文件夹 → 双击 `NetSim.exe` |
-| 单文件网页版（同一版本） | [download/网络设备模拟器.html](download/网络设备模拟器.html)（约 1.8 MB） | 下载后用 Edge / Chrome 打开 |
+| 单文件网页版（同一版本） | [download/网络设备模拟器.html](download/网络设备模拟器.html)（约 1.8 MB，随每批更新） | 下载后用 Edge / Chrome 打开 |
 
 - 打开 GitHub 上的文件页后点右侧「Download raw file」（下载图标）即可下载。也可以到 [Releases v0.14.0](https://github.com/maqiang586/xunjiJH/releases/tag/v0.14.0) 看发布说明。
 - 首次运行 Windows 可能提示「Windows 已保护你的电脑」（软件未做数字签名）：点「更多信息 → 仍要运行」。要求 Windows 10/11 64 位。
@@ -25,8 +25,8 @@
 ## 真机对齐计划（简表，详表见 [HANDOFF.md](HANDOFF.md)「真机对齐计划表」）
 | 批次 | 内容 | 状态 |
 |---|---|---|
-| R1 | 华为/H3C 二层 VLAN·Access·Trunk·STP 的配置导出与显示 | 进行中 |
-| R2 | 二层协议行为：Trunk 默认放行 VLAN 1、STP 缺省 MSTP、端口角色 | 未开始 |
+| R1 | 华为/H3C 二层 VLAN·Access·Trunk 的配置导出与显示 | 已完成 ✅ |
+| R2 | 二层协议行为：Trunk 默认放行 VLAN 1、STP 缺省 MSTP、端口角色 | 进行中 |
 | R3 | 三层：接口 IP、静态路由、OSPF、RIP 的显示、状态与默认值 | 未开始 |
 | R4 | ACL / NAT / 防火墙 | 未开始 |
 | R5 | DHCP、VRRP、链路聚合 LACP | 未开始 |

@@ -119,8 +119,10 @@
       }
       var j = i + 1; while (j < out.length && /^ /.test(out[j])) j++;
       // 引擎自己已经输出的同类行（如成员口带出的 mode lacp-static）不重复
-      var have = out.slice(i + 1, j).map(function (l) { return l.trim().split(' ').slice(0, 2).join(' '); });
-      add = add.filter(function (l) { var k2 = l.trim().split(' ').slice(0, 2).join(' '); return have.indexOf(k2) < 0 && !(k2 === 'mode lacp' && have.indexOf('mode lacp-static') >= 0); });
+      // 比较键：一般取前两个词；port 开头的取前三个词（port trunk pvid 和 port trunk allow-pass 是两条不同的配置，原来会被误判重复而丢掉）
+      function k2of(l) { var w = l.trim().split(' '); return w.slice(0, w[0] === 'port' ? 3 : 2).join(' '); }
+      var have = out.slice(i + 1, j).map(k2of);
+      add = add.filter(function (l) { var k2 = k2of(l); return have.indexOf(k2) < 0 && !(k2 === 'mode lacp' && have.indexOf('mode lacp-static') >= 0); });
       Array.prototype.splice.apply(out, [j, 0].concat(add));
     });
     // 独立块
