@@ -4,6 +4,24 @@
 
 > 接手先看 **HANDOFF.md**（做到哪、验收结果、下一步、验收标准）。排错模式 / 配置体检 / 数据包动画三个模块归小哈写，这里只留入口。
 
+## ⬇ 下载（先用起来）
+| 版本 | 文件 | 怎么用 |
+|---|---|---|
+| **Windows 软件 v0.14.0**（2026-12-24） | [download/NetSim-win64-v0.14.0.zip](download/NetSim-win64-v0.14.0.zip)（约 98 MB） | 解压整个文件夹 → 双击 `NetSim.exe` |
+| 单文件网页版（同一版本） | [download/网络设备模拟器.html](download/网络设备模拟器.html)（约 1.8 MB） | 下载后用 Edge / Chrome 打开 |
+
+- 打开 GitHub 上的文件页后点右侧「Download raw file」（下载图标）即可下载。也可以到 [Releases v0.14.0](https://github.com/maqiang586/xunjiJH/releases/tag/v0.14.0) 看发布说明。
+- 首次运行 Windows 可能提示「Windows 已保护你的电脑」（软件未做数字签名）：点「更多信息 → 仍要运行」。要求 Windows 10/11 64 位。
+- **本地存档**：Windows 软件存在 `%APPDATA%\NetSim`（拓扑图库、分区框、设置，关掉再开还在）；网页版存在浏览器里（换浏览器或清缓存会丢）。换电脑用「拓扑图库 → 导出 / 导入」。
+- 快捷键：F5 刷新、F12 调试、Ctrl +/- 缩放、Ctrl+Z / Ctrl+Y 撤销重做。
+- 详细说明：[download/使用说明.txt](download/使用说明.txt)。
+
+**已知问题 / 还在改的地方**（不影响先用，后续更新会重新上传同一位置）：
+- 软件未签名、图标还是默认图标；Windows 版外壳为 Electron 33，去掉了软件渲染备用库，极少数没有显卡驱动的电脑可能显示异常，可改用网页版。
+- 命令：743 条基线 742 条支持（思科 ASA `nat (inside,outside) dynamic interface` 不支持）；扩展常用命令 382 条已支持；部分协议细节（OSPF/BGP 定时器、IS-IS、VXLAN 等）只做到教学级，正在按真机逐步对齐。
+- 防火墙 / 源 NAT 路径的 ping 不检查回程接口 ACL（按真机会话放行处理）。
+- 手机版不做，手机浏览器只保证能打开。
+
 ## 构建
 ```
 python3 build.py        # 生成 dist/网络设备模拟器.html（单文件，双击打开）

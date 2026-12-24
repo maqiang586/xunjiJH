@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-24 17:05（北京时间）
+最后更新：2026-12-24 17:12（北京时间）
 
 ## 0. 规矩（主人定的，不要改）
 - 参考：拓扑编辑交互参考 GNS3 Web UI（GPL，只参考交互不拷代码）、eNSP 式拓扑（只看）；底座 NE_HWSIM（MIT）。
@@ -46,6 +46,13 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 本批改动文件：`test/ui_check.js`（过滤 jsdom matchMedia 噪声）、`HANDOFF.md`。功能代码未改。
 - 额度（验收时）：周 66%（2027-01-05 16:11 重置），日 0%（2026-12-25 16:13 重置）。
 - 环境提示：playwright 装在用户目录，`sudo playwright install-deps` 要写成 `sudo env PYTHONPATH=$HOME/.local/lib/python3.12/site-packages python3 -m playwright install-deps chromium`。
+
+## 1f. Windows 软件包 v0.14.0 与下载入口（2026-12-24 17:12 北京时间，内容同第十四批 1b538fb）
+- 下载入口：仓库首页 README「⬇ 下载」一节，指向 `download/NetSim-win64-v0.14.0.zip`（Windows 软件，约 98 MB，SHA256 97fe8975…3249）、`download/网络设备模拟器.html`（单文件网页版）、`download/使用说明.txt`；另建 Release `v0.14.0`（发布说明，GitHub 上传附件接口本环境无权限，所以包放在 download/ 目录）。
+- 打包方式：Electron 33.2.1 win32-x64 官方包，`electron.exe` 改名 `NetSim.exe`，`resources/app/` 放 `index.html`（= dist 单文件）、`main.js`（窗口、外链走系统浏览器、F5/F12/缩放、单实例）、`package.json`。userData 固定 `%APPDATA%\NetSim`，IndexedDB / localStorage 都在那里，关掉再开还在。为压到 GitHub 单文件 100 MB 以内，删了 locales（只留 zh-CN、en-US）和 vk_swiftshader / vulkan-1（软件渲染备用）。打包目录在工作区 `/workspace/work/winpkg/`（不进仓库）。
+- 更新做法：`python3 build.py` → 复制 dist 到 `winpkg/NetSim/resources/app/index.html` → 改 package.json 版本 → 重新 zip → 覆盖 `download/` 里的包和 html，README 表格改版本号。
+- 已知问题：未签名（SmartScreen 提示）、默认 Electron 图标（无 rcedit）、**未在真 Windows 上实测**（本环境是 Linux，只做了 main.js 语法检查）；拿到第一位用户反馈后优先修。
+- 后续方向（主人 2026-12-24 17:04「超真机去做」）：协议行为、报错原文、导出配置都按真机对齐，先做华为/H3C 二层（VLAN、Trunk、STP）的导出顺序与默认值、display 格式、报错原文，再做三层路由与 ACL/NAT；每改一处在本页记改了哪、对照依据、还剩哪些。
 
 ## 1e. 第十四批：A 批 6 条判错按真机对齐 + ping 查回程 ACL（主人 2026-12-24 16:55 定「改」，基于 1672721）
 1. **判错向真机看齐**（`nex_cli_int.js` 末尾新增一层，包装 NE.execute，只管华为/H3C，思科不变）：引擎报 Unrecognized / Wrong parameter 时用 NEX_CLI.complete 按真机规则复判——整行能唯一展开成全称就按全称执行（不报错才采用）；真机判「命令没写完」的改报该厂商 Incomplete 原文；其它保持原判。另在 `ext_cmds.js` 实现华为/H3C `display ip interface`（逐接口列状态、地址、广播地址）。
