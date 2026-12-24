@@ -7,7 +7,7 @@
 ## ⬇ 下载（先用起来）
 | 版本 | 文件 | 怎么用 |
 |---|---|---|
-| **Windows 软件 v0.19.0**（2026-12-24，含真机对齐 R1–R5） | [download/NetSim-win64-v0.19.0.zip](download/NetSim-win64-v0.19.0.zip)（约 98 MB） | 解压整个文件夹 → 双击 `NetSim.exe` |
+| **Windows 软件 v0.21.0**（2026-12-24，含真机对齐 R1–R7） | [download/NetSim-win64-v0.21.0.zip](download/NetSim-win64-v0.21.0.zip)（约 98 MB） | 解压整个文件夹 → 双击 `NetSim.exe` |
 | 单文件网页版（同一版本） | [download/网络设备模拟器.html](download/网络设备模拟器.html)（约 1.8 MB，随每批更新） | 下载后用 Edge / Chrome 打开 |
 
 - 打开 GitHub 上的文件页后点右侧「Download raw file」（下载图标）即可下载。旧版发布说明见 [Releases v0.14.0](https://github.com/maqiang586/xunjiJH/releases/tag/v0.14.0)。
@@ -31,7 +31,7 @@
 | R4 | ACL / NAT / 防火墙 | 已完成 ✅ |
 | R5 | DHCP、VRRP、链路聚合 LACP | 已完成 ✅ |
 | R6 | 思科 IOS / ASA 输出与配置顺序 | 已完成 ✅ |
-| R7 | 三家报错与提示原文按手册定稿 | 未开始 |
+| R7 | 三家报错与提示原文按手册定稿 | 已完成 ✅ |
 | R8 | 配置可搬真机：导出自检 + 上真机前核对清单 | 未开始 |
 | R9 | 重启与保存：未保存重启丢失、保存后重启保留、真机提示 | 未开始 |
 | R10 | 固件版本与 License：版本信息格式、授权受限提示 | 未开始 |
