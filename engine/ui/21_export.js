@@ -20,4 +20,13 @@
         '（可原样导入还原）',
       'good'
     );
+    // 导出自检（R8）：结构 / 重复 / 缺省值 / 视图顺序按真机写法查，有问题再提示（详情在控制台 NE.CfgCheck.report）
+    try {
+      const ck = E.CfgCheck && E.CfgCheck.checkText(text);
+      if (ck && !ck.ok) {
+        const n = ck.devices.reduce((s2, d) => s2 + d.issues.length, 0);
+        setTimeout(() => toast(`导出自检：${n} 处和真机写法不一致，上真机前请看 README「上真机前核对清单」`, 'bad'), 1600);
+        console.warn(E.CfgCheck.report(ck).join('\n'));
+      }
+    } catch (e) { /* 自检失败不影响导出 */ }
   }

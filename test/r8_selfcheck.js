@@ -1,0 +1,39 @@
+/* R8 配置可搬真机：33 实验 + H3C 现网 + 思科/ASA 场景导出全部过自检（结构/重复/缺省值/顺序）和逐行语法重放 */
+const { JSDOM, VirtualConsole } = require('jsdom'); const fs = require('fs');
+const dom = new JSDOM(fs.readFileSync(__dirname + '/../dist/网络设备模拟器.html', 'utf8'), { runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: new VirtualConsole(), url: 'https://x.test/' });
+setTimeout(() => {
+  const w = dom.window, NE = w.NE, C = NE.CfgCheck, R = {}, bad = [];
+  function one(name) {
+    const t = NE.Import.buildText({ time: 'T' }), res = C.checkText(t);
+    res.devices.forEach((d) => d.issues.forEach((x) => bad.push(name + ' ' + d.name + ' L' + x.line + ' [' + x.rule + '] ' + x.text)));
+    NE.UI.clearAll(); const sx = C.syntax(t); sx.forEach((x) => bad.push(name + ' 语法 ' + x.device + ' ' + x.cmd));
+    return res.ok && !sx.length;
+  }
+  let n = 0;
+  for (const lab of NE.LABS) { NE.UI.loadLab(lab.id); NE.UI.closeModal(); if (w.NEX && w.NEX.hasAnswer(lab.id)) w.NEX.applyAnswer(lab.id); if (one(lab.id)) n++; }
+  R['33 实验导出过自检（' + n + '/' + NE.LABS.length + '）'] = n === NE.LABS.length;
+  // 思科 / ASA 场景
+  NE.UI.clearAll();
+  const r = NE.Net.addDevice('ISR4331', 0, 0), s = NE.Net.addDevice('C9300', 0, 200), a = NE.Net.addDevice('ASA5506', 300, 0);
+  NE.Net.addCable(r, r.ports[0], s, s.ports[0]); NE.Net.addCable(r, r.ports[1], a, a.ports[1]);
+  const X = (d, l) => l.forEach((c) => NE.execute(d, c));
+  X(r, ['enable', 'configure terminal', 'hostname R1', 'interface GigabitEthernet0/0/0', 'ip address 192.168.1.1 255.255.255.0', 'no shutdown', 'exit', 'interface GigabitEthernet0/0/1', 'ip address 10.0.0.1 255.255.255.252', 'no shutdown', 'exit', 'router ospf 1', 'network 10.0.0.0 0.0.0.3 area 0', 'exit', 'ip route 0.0.0.0 0.0.0.0 10.0.0.2', 'access-list 10 permit 192.168.1.0 0.0.0.255', 'end']);
+  X(s, ['enable', 'configure terminal', 'hostname SW1', 'vlan 10', 'name Sales', 'exit', 'interface GigabitEthernet1/0/2', 'switchport mode access', 'switchport access vlan 10', 'exit', 'interface GigabitEthernet1/0/1', 'switchport mode trunk', 'end']);
+  X(a, ['enable', '', 'configure terminal', 'hostname FW1', 'interface GigabitEthernet1/2', 'nameif inside', 'ip address 10.0.0.2 255.255.255.252', 'no shutdown', 'exit', 'route inside 192.168.1.0 255.255.255.0 10.0.0.1', 'end']);
+  R['思科 IOS / ASA 场景导出过自检'] = one('cisco');
+  // H3C 场景
+  NE.UI.clearAll();
+  const h = NE.Net.addDevice('S5130', 0, 0), h2 = NE.Net.addDevice('S7506E', 300, 0); NE.Net.addCable(h, h.ports[0], h2, h2.ports[0]);
+  X(h, ['system-view', 'sysname H1', 'vlan 10', 'quit', 'interface Vlan-interface10', 'ip address 10.1.1.1 24', 'quit', 'interface GigabitEthernet1/0/2', 'port access vlan 10', 'quit', 'interface GigabitEthernet1/0/1', 'port link-type trunk', 'port trunk permit vlan 10', 'quit', 'ospf 1', 'area 0', 'network 10.1.1.0 0.0.0.255', 'quit', 'quit', 'acl basic 2000', 'rule permit source 10.1.1.0 0.0.0.255', 'quit', 'return']);
+  R['H3C 场景导出过自检'] = one('h3c');
+  // 反例：自检要能抓到问题
+  const neg = C.checkText('==================================================================\n设备：X（AR6121）\n==================================================================\n#\nsysname X\n#\ninterface GigabitEthernet0/0/0\n undo shutdown\n ip address 1.1.1.1 255.255.255.0\n ip address 1.1.1.1 255.255.255.0\n#\nacl number 3000\n rule 5 permit ip\n#\nstp mode mstp\n#\n');
+  const rules = new Set(neg.devices[0].issues.map((x) => x.rule));
+  R['反例能抓到：缺 return / 重复 / 缺省值 / 顺序'] = ['结构', '重复', '缺省值', '顺序'].every((k) => rules.has(k));
+  const negC = C.checkText('==================================================================\n设备：F（ASA5506-X）\n==================================================================\n: Saved\nASA Version 9.16(4)\n!\nroute inside 0.0.0.0 0.0.0.0 1.1.1.1 1\ninterface GigabitEthernet1/1\n nameif outside\n no shutdown\n!\n: end');
+  const rc = new Set(negC.devices[0].issues.map((x) => x.rule));
+  R['反例能抓到：ASA 缺 security-level / no shutdown / route 在接口前'] = ['缺省', '缺省值', '顺序'].every((k) => rc.has(k));
+  bad.slice(0, 40).forEach((b) => console.log('  ✗ ' + b));
+  console.log(JSON.stringify(R, null, 1)); const k = Object.values(R).filter(Boolean).length;
+  console.log(`R8 导出自检：${k}/${Object.keys(R).length}`); process.exit(k === Object.keys(R).length ? 0 : 1);
+}, 1500);

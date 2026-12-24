@@ -275,7 +275,10 @@
     'RIP is not enabled.': 'The RIP process does not exist.',
     'The ACL does not exist.': 'The ACL does not exist.',
     'The VLAN does not exist.': 'The VLAN does not exist.',
-    'The default VLAN cannot be deleted.': 'The default VLAN can\'t be deleted.',
+    // 知了社区 S3100V2 / S3110 实测原文
+    'The default VLAN cannot be deleted.': 'Error: Can\'t delete default VLAN.',
+    // 知了社区 Comware 7 实测原文（网络号 / 广播地址 / 掩码不对）
+    'The specified IP address is invalid.': 'Invalid IP address or subnet mask!',
     'The IP pool does not exist.': 'The DHCP address pool does not exist.',
     'IPv6 is not enabled.': 'IPv6 is not enabled on the interface.',
     'Can not connect to the remote host.': 'Failed to connect to the remote host!',

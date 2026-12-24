@@ -25,6 +25,8 @@ setTimeout(() => {
   // H3C
   ['system-view', 'interface Vlan-interface1', 'ip address 10.1.1.1 24', 'quit', 'interface Vlan-interface2'].forEach((c) => X(h3, c));
   R['H3C 同网段冲突：This subnet overlaps with another interface!'] = has(h3, 'ip address 10.1.1.2 24', 'This subnet overlaps with another interface!');
+  R['H3C 网络号：Invalid IP address or subnet mask!（R8 补核）'] = has(h3, 'ip address 10.2.2.0 24', 'Invalid IP address or subnet mask!');
+  X(h3, 'quit'); R['H3C undo vlan 1：Error: Can\'t delete default VLAN.（R8 补核）'] = has(h3, 'undo vlan 1', "Error: Can't delete default VLAN.");
   X(h3, 'return');
   R['H3C telnet 不可达原文（Trying / Press CTRL+K / Can\'t connect!）'] = X(h3, 'telnet 9.9.9.9').join('|') === "Trying 9.9.9.9 ...|Press CTRL+K to abort|Can't connect to the remote host!";
   R['H3C save 确认原文 [Y/N]'] = X(h3, 'save').join('|') === 'The current configuration will be written to the device. Are you sure? [Y/N]:';

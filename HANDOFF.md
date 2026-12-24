@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-24 20:00（北京时间）
+最后更新：2026-12-24 21:00（北京时间）
 
 ## 0. 规矩（主人定的，不要改）
 - 参考：拓扑编辑交互参考 GNS3 Web UI（GPL，只参考交互不拷代码）、eNSP 式拓扑（只看）；底座 NE_HWSIM（MIT）。
@@ -59,7 +59,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 | R5 | DHCP、VRRP、链路聚合（Eth-Trunk/Bridge-Aggregation/Port-channel，LACP 状态） | display 格式、协商规则对照手册；func_partial LACP 7 组合不回退 | 已完成 ✅（第十九批） |
 | R6 | 思科 IOS / ASA：`show running-config` 顺序与缺省行（`!` 分隔、`no shutdown` 呈现）、`show ip interface brief` / `show vlan brief` / `show ip route` 格式、ASA nameif/security-level | 输出逐行对照；思科 262/263 不回退 | 已完成 ✅（第二十批） |
 | R7 | 报错与提示原文：三家报错全面核对（A 批对照表 typical 20 格逐条按手册定稿），不自创说法 | ERRORS_TABLE 每格有依据；cw_err、a6_check、sim_check 全过 | 已完成 ✅（第二十一批；H3C 部分原文待真机核对，见 1m） |
-| R8 | 配置可搬真机：导出配置自检（按厂商语法逐行校验、默认值不重复写、视图顺序正确），出一份「上真机前核对清单」 | 33 实验导出全部过自检；清单写进 README | 未开始 |
+| R8 | 配置可搬真机：导出配置自检（按厂商语法逐行校验、默认值不重复写、视图顺序正确），出一份「上真机前核对清单」 | 33 实验导出全部过自检；清单写进 README | 已完成 ✅（第二十二批） |
 | R9 | 重启与保存：`save` / `write memory` 落盘、`reboot` / `reload` 后从已保存配置启动、未保存的改动丢失、重启前「配置已更改，是否保存」提示、`display saved-configuration` / `show startup-config`、`startup saved-configuration` 指定下次启动文件 | 改配置→不保存→重启→配置回到上次保存；保存后重启不变；三家提示原文对照手册；导出/图库存的是运行配置还是保存配置写清 | 未开始 |
 | R10 | 固件版本与 License：`display version` / `show version` 按真机格式（版本号、补丁、运行时间、型号、内存/Flash 行）随型号变化；`display license` / `show license`；未授权功能（如 AR 的部分高级特性、防火墙 IPS）给真机式受限提示 | 三家版本输出逐行对照手册样例；运行时间随模拟时间增长；受限提示原文有依据 | 未开始 |
 | R11 | 日志与告警：`display logbuffer` / `display trapbuffer` / `show logging` 格式（时间戳、模块/级别/助记符）；端口 up/down、OSPF 邻居变化、STP 拓扑变化、登录/配置变更等常见日志按真机原文生成；`info-center` / `logging` 级别过滤生效 | 拔线、改配置、邻居变化各产生一条真机格式日志；级别过滤对照手册；Syslog 服务器收到同样内容 | 未开始 |
@@ -75,6 +75,18 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 协议定时器按简化处理（收敛瞬时）；大规模表项容量不模拟；加密只模拟协商结果；SNMP/NTP/Syslog/AAA 只在拓扑内通信；版本间细小差异以基准版本为准。
 - 安排顺序理由：先做二层/三层/安全（R1–R8，配置能不能直接上真机，影响最大）；R9 重启保存紧随其后（影响「配置是否丢」）；R10–R12 是显示类，改动独立、风险小；R13 时延丢包会动 ping 回显，放最后并保证默认值下实验结果不变。
 
+## 1n. 第二十二批：真机对齐 R8（配置可搬真机：导出自检 + 上真机核对清单，2026-12-24 21:00 北京时间）
+| 改了什么 | 文件 | 依据 |
+|---|---|---|
+| 新模块 `cfg_check.js`（`NE.CfgCheck`）：按厂商查导出配置——结构（华为/H3C `#`…`return`，IOS `Building configuration`…`end`，ASA `: Saved`…`: end`，缺 sysname）、同一视图重复行、同一视图出现两次（ASA `object network` 定义+NAT 两段是真机写法，豁免）、缺省值被写出（VRP `undo shutdown`/`port default vlan 1`/`stp mode mstp`/Eth-Trunk `mode manual`；Comware `port access vlan 1`；IOS `no shutdown`/`switchport mode dynamic auto`/`switchport access vlan 1`/`duplex auto`/`speed auto`；ASA `no shutdown`）、视图顺序（sysname→vlan→acl/地址池→interface（Vlanif→Eth-Trunk→物理→LoopBack）→路由协议/静态路由；IOS hostname→interface→router→ip route→line；ASA interface→route）、ASA nameif 缺 security-level。语法逐行校验 = 导入重放，失败行由 `NE.CfgCheck.syntax()` 列出 | cfg_check.js、engine/shell.html | 各厂商 display current-configuration / show running-config 样例（R1–R7 已对齐的写法） |
+| 导出按钮接自检：有问题弹提示，详情打在控制台 | engine/ui/21_export.js | — |
+| **修导出顺序**：华为全局 `ip pool` 原来排在路由之后，改到接口之前（dhcp enable → ip pool → interface） | engine/core/15_config.js | AR display current-configuration |
+| README 新增「上真机前核对清单」10 条 | README.md | — |
+| 补 1m 节待核对两条：H3C 网络号/广播/掩码错 → `Invalid IP address or subnet mask!`；H3C `undo vlan 1` → `Error: Can't delete default VLAN.` | comware.js、test/r7_errors.js（27/27） | 知了社区实测帖（Comware 7；S3100V2/S3110） |
+- 验收：`test/r8_selfcheck.js` 5/5——33 个实验答案导出全部过自检且导入重放 0 失败行、思科 IOS/ASA 场景、H3C 场景；两个反例（华为、ASA）能抓到结构/重复/缺省值/顺序/缺 security-level。
+- 全量回归：743 条 742/743；扩展 382/382、往返 3/3；33/33、差异 0；场景 10/10；三模块 520/520、LACP/STP 一致；A 批 58/58；A6 8/8；R1–R7 14/20/17/17/16/16/27；诊断 84/84；拓扑 29/29、35/35、41/41、30/30；e2e_web 19/19、e2e_lib 21/21、e2e_cli 6/6；ACL 3/3。工作区回归脚本改为 test/reg_all.sh（不上公开仓库；playwright 若丢失按第 1 节重装）。
+- 还没做：自检规则是「真机不会这样写」的保守集合，不是完整语法表；USG 安全策略 / NAT 策略段、H3C 接口细分顺序没排；H3C `display ospf peer`（无进程）、`display saved-configuration`（无文件）原文、华为 `traffic-filter` 引用未建 ACL 的行为仍待真机核对。
+
 ## 1m. 第二十一批：真机对齐 R7（三家报错与提示原文，2026-12-24 20:00 北京时间）
 | 改了什么 | 文件 | 对照依据 |
 |---|---|---|
@@ -88,7 +100,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 | **VRRP 实验改正**：原答案 R3 两个接口同在 10.0.0.0/24，真机会报 address conflicts；改为 R2–R3 用 10.0.1.0/24（R2 10.0.1.2、R3 10.0.1.3），对照基线同步 | engine/ui/18_labs.js、labs_answers.js | 同上表 1-7 |
 - 验收：新测试 `test/r7_errors.js` 25/25（华为 9 条、H3C 6 条、思科 10 条）。nex_cli 的 ERRORS_TABLE（小哈模块）没有改，模拟器实际输出以本节为准。
 - 全量回归：743 条 742/743；扩展 382/382、往返 3/3；33/33、差异 0；场景 10/10；三模块 520/520、LACP 28/28、STP 21/21；A 批 58/58；A6 8/8；R1–R6 14/20/17/17/16/16；诊断 84/84；拓扑 C 29/29、35/35（偶发超时重跑通过）、41/41、30/30；e2e_web 19/19、e2e_lib 21/21、e2e_cli 6/6；ACL 3/3。
-- 还没对齐 / 待真机核对：H3C 网络号 / 广播地址的原文（现为 `The specified IP address is invalid.`，无依据，待核对）；H3C `undo vlan 1`、`display ospf peer`（无进程）、`display saved-configuration`（无文件）原文；华为 `traffic-filter` 引用未建 ACL 的真机行为；华为 S 系列 `save` 的文件名提示是否每次出现。
+- 还没对齐 / 待真机核对（R8 已补：H3C 网络号/广播 `Invalid IP address or subnet mask!`、`undo vlan 1` `Error: Can't delete default VLAN.`）：H3C `display ospf peer`（无进程）、`display saved-configuration`（无文件）原文；华为 `traffic-filter` 引用未建 ACL 的真机行为；华为 S 系列 `save` 的文件名提示是否每次出现。
 
 ## 1l. 第二十批：真机对齐 R6（思科 IOS / IOS XE / ASA，2026-12-24 19:45 北京时间）
 | 改了什么 | 文件 | 对照依据 |
@@ -316,6 +328,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - `test/cmd_gap.js`：H3C/ASA 前置条件补齐（和华为同口径）、记录前置失败原因、PARTIAL 按实测更新；`test/gap_table.py`、`test/func_partial.js`（新）。
 
 ## 5. 下一步先改什么（按顺序）
+0. 第二十二批已完成：真机对齐 R8（导出自检 + 上真机核对清单），见第 1n 节。下一步 R9（重启与保存：save/write memory 落盘、reboot/reload 从已保存配置启动、未保存改动丢失、重启前保存提示、display saved-configuration/show startup-config），R9 后重打 Windows 包。
 0. 第二十一批已完成：真机对齐 R7（报错原文），见第 1m 节；Windows 包重打 v0.21.0。下一步 R8（配置可搬真机：导出自检 + 上真机核对清单），先补 1m 节「待真机核对」几条。
 0. 第二十批已完成：真机对齐 R6（思科），见第 1l 节。下一步 R7（三家报错与提示原文）。
 0. 第十九批已完成：真机对齐 R5，见第 1k 节；Windows 包随本批重打 v0.19.0。下一步 R6（思科 IOS / ASA）。

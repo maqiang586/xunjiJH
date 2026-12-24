@@ -302,6 +302,17 @@
       for (const s of g.sections || []) out.push(` section ${s.index} ${s.start} ${s.end}`);
       out.push('#');
     }
+    // 全局地址池在接口之前（AR display current-configuration：dhcp enable → ip pool → aaa → interface）
+    for (const pl of dev.dhcp.pools) {
+      if (pl.ifacePool) continue; // 接口地址池的配置写在接口下（dhcp select interface）
+      out.push(`ip pool ${pl.name}`);
+      out.push(` network ${pl.network} mask ${prefixToMask(pl.mask)}`);
+      if (pl.gateway) out.push(` gateway-list ${pl.gateway}`);
+      if (pl.dns) out.push(` dns-list ${pl.dns}`);
+      for (const e of pl.excluded || []) out.push(` excluded-ip-address ${e}`);
+      if (pl.leaseDays) out.push(` lease day ${pl.leaseDays}`);
+      out.push('#');
+    }
     for (const vi of dev.vlanifs) {
       out.push(`interface Vlanif${vi.vlanId}`);
       out.push(...vlanifConfigLines(dev, vi));
@@ -356,16 +367,6 @@
     for (const r of dev.routes.filter((x) => x.proto === 'Static' && x.family !== 'v6')) {
       out.push(`ip route-static ${r.dest} ${prefixToMask(r.mask)} ${r.blackhole ? 'NULL0' : r.nextHop}` +
         (r.pre != null && r.pre !== 60 ? ` preference ${r.pre}` : '') + (r.extra ? ` ${r.extra}` : ''));
-    }
-    for (const pl of dev.dhcp.pools) {
-      if (pl.ifacePool) continue; // 接口地址池的配置写在接口下（dhcp select interface）
-      out.push(`ip pool ${pl.name}`);
-      out.push(` network ${pl.network} mask ${prefixToMask(pl.mask)}`);
-      if (pl.gateway) out.push(` gateway-list ${pl.gateway}`);
-      if (pl.dns) out.push(` dns-list ${pl.dns}`);
-      for (const e of pl.excluded || []) out.push(` excluded-ip-address ${e}`);
-      if (pl.leaseDays) out.push(` lease day ${pl.leaseDays}`);
-      out.push('#');
     }
     if (!dev.savedConfig) out.push('return');
     return out;
