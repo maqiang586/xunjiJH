@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-24 16:40（北京时间）
+最后更新：2026-12-24 17:05（北京时间）
 
 ## 0. 规矩（主人定的，不要改）
 - 参考：拓扑编辑交互参考 GNS3 Web UI（GPL，只参考交互不拷代码）、eNSP 式拓扑（只看）；底座 NE_HWSIM（MIT）。
@@ -46,6 +46,27 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 本批改动文件：`test/ui_check.js`（过滤 jsdom matchMedia 噪声）、`HANDOFF.md`。功能代码未改。
 - 额度（验收时）：周 66%（2027-01-05 16:11 重置），日 0%（2026-12-25 16:13 重置）。
 - 环境提示：playwright 装在用户目录，`sudo playwright install-deps` 要写成 `sudo env PYTHONPATH=$HOME/.local/lib/python3.12/site-packages python3 -m playwright install-deps chromium`。
+
+## 1e. 第十四批：A 批 6 条判错按真机对齐 + ping 查回程 ACL（主人 2026-12-24 16:55 定「改」，基于 1672721）
+1. **判错向真机看齐**（`nex_cli_int.js` 末尾新增一层，包装 NE.execute，只管华为/H3C，思科不变）：引擎报 Unrecognized / Wrong parameter 时用 NEX_CLI.complete 按真机规则复判——整行能唯一展开成全称就按全称执行（不报错才采用）；真机判「命令没写完」的改报该厂商 Incomplete 原文；其它保持原判。另在 `ext_cmds.js` 实现华为/H3C `display ip interface`（逐接口列状态、地址、广播地址）。
+   - 6 条改后：华为 `display ip interface` 正常列接口；华为 `vlan`、`sysnam` → `Error: Incomplete command…`；华为 `port link-type acces` 正常生效；H3C `vlan`、`port link-type` → `% Incomplete command…`。新测试 `test/a6_check.js` 8/8（含 2 条对照：xyzzy 仍 Unrecognized、vlan 5000 仍报错）。
+   - A 批 `nex_cli/test/sim_check.js` 判定补一句「模拟器与真机都认为命令正确也算一致」（原逻辑默认这几条必报错），现 13/13、已知差异 0、模拟器对照一致。
+2. **ping 查回程 ACL**（`engine/core/09_ping.js`）：去程通后，从目的设备反向 forward 一次，回程被接口 ACL 拦（含 aclDefault deny 未命中）就判不通，原因写「回程报文被拦：ACL …」。经过防火墙（有会话）或做了源 NAT（私网→公网）的路径不查回程；回程的其它问题沿用原判法。aclDefault 仍为 deny。
+   - 对照基线同步：`test/ref.html` 的 ping 打了同一段（改前备份 `test/ref_before_backacl.html`，均不上公开仓库），run.js 对照差异 0。
+   - 诊断集成：排错与引擎 ping **84/84 一致**，已知差异清空（原 acl-return 2 条已对齐）。
+
+| 项目 | 结果 |
+|---|---|
+| 743 条 | 742/743（华为 314/314、H3C 166/166、思科 262/263） |
+| 扩展清单 | 382/382，扩展往返 3/3 |
+| 33 实验往返 / 场景 | 33/33，对照差异 0（基线已同步回程 ACL），H3C ping 6/6 / 10/10 |
+| 三模块 / A 批 | 520/520 / 58/58（sim_check 13/13、缩写 15/15） |
+| A 批 6 条 | a6_check 8/8 |
+| 诊断集成 | 84/84，已知差异 0，未解释 0 |
+| 拓扑 C 包 e2e_hist | 29/29 与 28/29 交替：「新建拓扑后历史从头开始」一项靠 400ms 轮询，机器忙时偶发超时；改前的 g 版同样 28/29，非本批引起，已告知可让小哈把该用例等待时间放宽 |
+| 拓扑其它 | e2e_topo_mod 35/35、e2e_edit 41/41、e2e_dblclick 30/30 |
+| 真浏览器 | e2e_web 19/19、e2e_lib 21/21、e2e_cli 6/6、分区框通过 |
+| ui_check / ACL 默认拒绝 | 全 true / 3/3 |
 
 ## 1d. 第十三批：拓扑 C 包替换 B 包 + 扩展命令第二批 + H3C 报错（2026-12-24 16:40 北京时间，基于 d4edb37）
 1. **拓扑 C 累积包**（topo_c_pkg.zip，SHA256 0a0c40c7…395d89 已核对）替换 B 包：与 B 重叠的文件逐个比对完全一致，C 新增 `topo_history.js`（撤销/重做 Ctrl+Z/Y、Shift 框选、多台拖动/删除）、`test/e2e_hist.py`，`engine/shell.html` 按 C 加 1 行 @mod（顺序与 C 一致，另保留 A 批 6 行）。没有叠旧包。
@@ -155,6 +176,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - `test/cmd_gap.js`：H3C/ASA 前置条件补齐（和华为同口径）、记录前置失败原因、PARTIAL 按实测更新；`test/gap_table.py`、`test/func_partial.js`（新）。
 
 ## 5. 下一步先改什么（按顺序）
+0. 第十四批已完成：A 批 6 条判错按真机、ping 查回程 ACL，见第 1e 节。下一步：Windows 软件包发布。
 0. 第十三批已完成：拓扑 C 包（撤销/重做/框选）替换 B、扩展清单 382/382、H3C Ambiguous 报错，见第 1d 节。
 0. 第十二批已完成：集成 nex_diag 第七批（520）、拓扑累积包（35）、A 批命令补全（58），见第 1c 节。
 0. 第十一批已完成：分区框拖动、端口名悬停显示、拓扑图库（见第 4 节）。验收：`python3 test/e2e_lib.py` 21/21。
@@ -163,7 +185,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
    - 动态路由：引擎把 OSPF/RIP/BGP 学到的路由也写进 `dev.routes`（带 proto），包的选路本来就读它，**routesOf 不需要补**。
    - 体检 `runningConfig` 回调用 `NE.runningConfig(dev)`（和引擎 save 存的是同一份，思科不会误报未保存）。
    - 排错结果下方加「引擎实测（ping 推演）」对照。33 实验 84 对终端：一致 73；不一致 11 全部有原因并在界面上说明：防火墙安全策略 / NAT 包不覆盖（7）、公网丢私网源地址包不检查（2）、**回程 ACL**（2：包查回程接口 ACL，引擎 ping 只查去程；真机无状态过滤回程也会被拦，包更接近真机）。
-2. **待主人定**：引擎 ping 要不要也检查回程报文的接口 ACL（会改动 acl、fault-acl 两个实验的连通结果，需同步对照版基线）。
+2. 回程 ACL：主人 2026-12-24 定「改」，已在第十四批完成（见第 1e 节）。
 3. 小哈包下一步（HANDOFF 第 5 节）：防火墙安全策略 FW_POLICY_DENY、NAT、体检补 SSH/Telnet/STP/DHCP 规则——归小哈，我们不写。
 4. 743 条之外的扩展命令继续补；H3C 新报错原文继续加进 comware.js 的 CW_MSG 表。
 5. 先做网页版，手机只保证能打开、抽屉能用。每次交付前重跑第 1 节全部测试，更新第 2、3 节，提交推送，单文件 html 交给主人。

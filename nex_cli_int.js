@@ -26,3 +26,41 @@
   }
   window.NEX_CLI_INT = { tab: tab, loaded: function () { return loaded; } };
 })();
+
+/* 判错向真机看齐（主人 2026-12-24 定）：华为 / H3C 的命令报 Unrecognized / Wrong parameter 时，
+ * 用 NEX_CLI.complete 按真机规则再判一次：
+ *  - 整行能唯一展开成全称（关键字缩写，如 port link-type acces）→ 按全称执行，结果不报错就用它；
+ *  - 真机判为「命令没写完」（如 vlan、port link-type、sysnam）→ 改报该厂商的 Incomplete 原文。
+ * 其它情况（真机也报错的）保持引擎原判法。思科不变。 */
+(function () {
+  'use strict';
+  var NE = window.NE, CLI = window.NEX_CLI; if (!NE || !CLI || !CLI.complete || !NE.execute) return;
+  var prev = NE.execute, C = CLI.complete;
+  var BADRE = /^(Error: |% )(Unrecognized command|Wrong parameter)/;
+  function isErr(r) { return r && (r.lines || []).some(function (l) { return typeof l === 'string' && BADRE.test(l.trim()); }); }
+  function anyErr(r) { return r && (r.failed || (r.lines || []).some(function (l) { return typeof l === 'string' && /^(Error:|% )/.test(l.trim()); })); }
+  NE.execute = function (dev, rawLine) {
+    var r = prev.apply(this, arguments);
+    try {
+      if (!dev || !dev.cli || dev.cli.pending || dev.__vrp || (dev.fs && dev.fs.editing)) return r;
+      if (!(dev.vendor === 'Huawei' || dev.vendor === 'H3C') || dev.type === 'pc' || dev.type === 'server') return r;
+      if (!isErr(r)) return r;
+      var line = String(rawLine == null ? '' : rawLine).replace(/\s+/g, ' ').trim();
+      if (!line || /^undo\s*$/i.test(line)) return r;
+      var ctx = C.ctxOf(dev); ctx.strictIf = false;
+      var ex = C.expand(line, ctx);
+      if (ex.ok) {
+        if (ex.full && ex.full.toLowerCase() !== line.toLowerCase()) {
+          var r2 = prev.call(this, dev, ex.full);
+          if (!anyErr(r2)) return r2;
+        }
+        return r;
+      }
+      if (ex.error && ex.error.kind === 'incomplete') {
+        var lines = C.errorLines({ error: ex.error }, ctx, { line: line });
+        if (lines && lines.length) return { lines: lines, failed: true };
+      }
+    } catch (e) { /* 判错层出错时保持原结果 */ }
+    return r;
+  };
+})();

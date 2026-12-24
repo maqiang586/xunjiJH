@@ -56,10 +56,11 @@ setTimeout(() => {
     // ① 原文表核对：模拟器回显的报错行，对照表能认出是哪家哪类，且按该类生成的原文逐字相同
     R.原文[1]++;
     const regen = rc ? ER.format(rc.kind, v, { line: cmd, vars: rc.vars }).filter((l) => !/^\s*\^$/.test(l))[0] : null;
-    if (rc && rc.vendor === v && regen && regen.trim() === real.trim()) R.原文[0]++; else R.不一致.push(`原文表认不出模拟器回显：${v} "${real}"`);
+    if (!real && !mine) R.原文[0]++; // 模拟器与真机都认为命令正确（2026-12-24 判错向真机看齐后）
+    else if (rc && rc.vendor === v && regen && regen.trim() === real.trim()) R.原文[0]++; else R.不一致.push(`原文表认不出模拟器回显：${v} "${real}"`);
     // ② 判类：模块判出的原文与模拟器回显相同；不同的必须在已知差异表里
     R.报错对照[1]++;
-    if (real && mine && real.trim() === mine.trim()) R.报错对照[0]++;
+    if ((real && mine && real.trim() === mine.trim()) || (!real && !mine)) R.报错对照[0]++;
     else if (KNOWN[v + '|' + cmd]) R.已知差异.push(`${v}/${view} "${cmd}"：模拟器「${real}」，模块「${mine || '命令正确'}」——${KNOWN[v + '|' + cmd]}`);
     else R.不一致.push(`${v}/${view} "${cmd}" 模拟器=${real || '(无报错)'} 模块=${mine || '(认为正确)'}`);
   }

@@ -177,6 +177,16 @@
     }
 
     const res = forward(srcDevice, dstIp, { srcIp: src.ip, service: 'icmp' });
+    // 回程：真机接口 ACL 是无状态的，回程报文也要过沿途接口的 ACL（主人 2026-12-24 定）。
+    // 只拦 ACL；经过防火墙（有会话）或做了源 NAT（私网→公网）的路径不查，回程其它问题沿用原判法。
+    if (res.ok && res.reason !== 'local' && dstDevice && dstDevice !== srcDevice &&
+        !(isPrivateIp(src.ip) && !isPrivateIp(dstIp)) &&
+        !(res.path || []).some((id) => { const d = Net.devices.find((x) => x.id === id); return d && d.type === 'firewall'; })) {
+      const back = forward(dstDevice, src.ip, { srcIp: dstIp, service: 'icmp' });
+      if (!back.ok && back.blocked && /^ACL \S+ 拒绝/.test(String(back.reason || ''))) {
+        return { ok: false, reason: '回程报文被拦：' + back.reason, path: res.path, back: true, srcIp: src.ip, dstDevice, dstIp };
+      }
+    }
     // PC 侧失败 → 换成主机视角的解释。
     // 只在「失败发生在 PC 自己身上」时替换，别盖掉路由器给出的原因（那才是真线索）。
     if (!res.ok && isHost(srcDevice) && String(res.reason || '').startsWith(srcDevice.hostname)) {

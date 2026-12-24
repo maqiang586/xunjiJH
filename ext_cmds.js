@@ -469,6 +469,17 @@
     /* ---------- 接口视图 ---------- */
     cmd(IFV, /^ipv6 address auto (link-local|global)$/i, function (dev, m, line) { return ifl(dev, line, 'ipv6 address auto ' + m[1]); });
 
+    cmd('*', /^display ip interface$/i, function (dev) {
+      var out = [], H = isH3C(dev);
+      function one(name, up, ip, mask) {
+        var m = Number(mask) || 24, b = ip.split('.').map(Number), n = ((b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3]) >>> 0, bc = (n | (m >= 32 ? 0 : (0xffffffff >>> m))) >>> 0;
+        var bcs = [bc >>> 24, (bc >>> 16) & 255, (bc >>> 8) & 255, bc & 255].join('.');
+        out.push(name + ' current state : ' + (up ? 'UP' : 'DOWN'), 'Line protocol current state : ' + (up ? 'UP' : 'DOWN'), 'The Maximum Transmit Unit : 1500 bytes', 'input packets : 0, bytes : 0, multicasts : 0', 'output packets : 0, bytes : 0, multicasts : 0', 'Directed-broadcast packets:', ' received packets:            0, sent packets:              0', 'Internet Address is ' + ip + '/' + m, 'Broadcast address : ' + bcs, 'TTL being 1 packet number:            0', 'TTL invalid packet number:            0', 'ICMP packet input number:             0', '');
+      }
+      (dev.ports || []).forEach(function (pt) { if (pt.ip) one(pt.name, !pt.shutdown && !!pt.cableId, pt.ip, pt.mask); });
+      (dev.vlanifs || []).forEach(function (v) { if (v.ip) one((H ? 'Vlan-interface' : 'Vlanif') + v.vlanId, v.enabled !== false, v.ip, v.mask); });
+      return ok(out.length ? out : ['Info: No IP address is configured on any interface.']);
+    });
     /* ---------- 2026-12-24 第十三批补充 ---------- */
     cmd('*', /^display elabel( brief)?$/i, function (dev) {
       return ok(['[Slot_0]', '/$[Board Integration Version]', '/$BoardIntegrationVersion=3.0', '[Board Properties]', 'BoardType=' + dev.model, 'BarCode=2102' + String(dev.id).replace(/\D/g, '').padStart(8, '3'), 'Item=02350DQP', 'Description=' + dev.model + ' Mainboard', 'Manufactured=2025-06-18', 'VendorName=' + (isH3C(dev) ? 'H3C' : 'Huawei')]);
