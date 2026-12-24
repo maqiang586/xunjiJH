@@ -111,35 +111,28 @@
     if (!st.length) {
       return ['// 本设备没有配置 VRRP（在接口视图执行 vrrp vrid <组号> virtual-ip <虚拟IP>）'];
     }
+    const ifn = (s) => (s.iface ? (s.iface.kind === 'vlanif' ? `Vlanif${s.iface.vlanId}` : s.iface.name) : '-');
+    const ab = (n) => n.replace(/^GigabitEthernet/, 'GE').replace(/^XGigabitEthernet/, 'XGE');
+    const role = (r) => (r === 'Initialize' ? 'Initialize' : r);
     if (brief) {
-      const lines = [' VRID  State      Interface               Virtual IP        Priority  Preempt'];
-      for (const s of st) {
-        const name = s.iface
-          ? s.iface.kind === 'vlanif'
-            ? `Vlanif${s.iface.vlanId}`
-            : s.iface.name
-          : '-';
-        lines.push(
-          ' ' + padEnd(String(s.group.vrid), 6) + padEnd(s.role, 11) + padEnd(name, 24) +
-          padEnd(s.group.virtualIp, 18) + padEnd(String(s.priority), 10) + (s.group.preempt ? 'YES' : 'NO')
-        );
-      }
+      // 真机 display vrrp brief（VRP V200R010 样例）
+      const cnt = (r) => st.filter((s) => s.role === r).length;
+      const lines = [`Total:${padEnd(st.length, 6)}Master:${padEnd(cnt('Master'), 6)}Backup:${padEnd(cnt('Backup'), 6)}Non-active:${cnt('Initialize')}`,
+        'VRID  State        Interface                Type     Virtual IP     ', '-'.repeat(64)];
+      for (const s of st) lines.push(padEnd(String(s.group.vrid), 6) + padEnd(role(s.role), 13) + padEnd(ab(ifn(s)), 25) + padEnd('Normal', 9) + s.group.virtualIp);
       return lines;
     }
     const lines = [];
     for (const s of st) {
-      lines.push(`VRID ${s.group.vrid}`);
-      lines.push(`  State          : ${s.role}`);
-      lines.push(`  Virtual IP     : ${s.group.virtualIp}`);
-      lines.push(`  Priority       : ${s.priority}`);
-      lines.push(
-        `  Preempt        : ${s.group.preempt ? 'YES' : 'NO'}` +
-        (s.group.preemptDelay ? ` (delay ${s.group.preemptDelay}s)` : '')
-      );
-      lines.push(`  Adver interval : ${s.group.adverInterval || 1}s`);
-      if (s.master && s.master !== dev) lines.push(`  Master         : ${s.master.hostname}`);
+      const mip = s.master ? (() => { const mi = E.vrrpStatus(s.master).find((x) => x.group.vrid === s.group.vrid); return mi && mi.iface ? mi.iface.ip : '0.0.0.0'; })() : '0.0.0.0';
+      const mpri = s.master ? (E.vrrpStatus(s.master).find((x) => x.group.vrid === s.group.vrid) || {}).priority : s.priority;
+      const vmac = '0000-5e00-01' + ('0' + Number(s.group.vrid).toString(16)).slice(-2);
+      lines.push(`  ${ifn(s)} | Virtual Router ${s.group.vrid}`, `    State : ${role(s.role)}`, `    Virtual IP : ${s.group.virtualIp}`, `    Master IP : ${mip}`,
+        `    PriorityRun : ${s.priority}`, `    PriorityConfig : ${s.priority}`, `    MasterPriority : ${mpri != null ? mpri : s.priority}`,
+        `    Preempt : ${s.group.preempt ? 'YES' : 'NO'}   Delay Time : ${s.group.preemptDelay || 0} s`, `    TimerRun : ${s.group.adverInterval || 1} s`,
+        `    TimerConfig : ${s.group.adverInterval || 1} s`, '    Auth type : NONE', `    Virtual MAC : ${vmac}`, '    Check TTL : YES', '    Config type : normal-vrrp',
+        '    Backup-forward : disabled', '');
       if (!s.up) lines.push('  // 接口没有 IP 或已 down，本组处于 Initialize');
-      lines.push('');
     }
     return lines;
   }

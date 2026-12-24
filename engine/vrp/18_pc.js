@@ -120,9 +120,12 @@
     }
     const { server, pool } = found;
     server.dhcp.leases = server.dhcp.leases || [];
+    // 同一台主机（按 MAC）续租拿回原来的地址（DHCP 客户端会请求上次的地址，服务器有记录就给）
+    const mine = server.dhcp.leases.find((l) => l.mac === E.macOf(pc) && l.poolName === pool.name);
     const usedIps = server.dhcp.leases.map((l) => l.ip);
-    const ip = E.allocateFromPool(server, pool, usedIps);
+    const ip = mine ? mine.ip : E.allocateFromPool(server, pool, usedIps);
     if (!ip) return ['DHCP 请求失败：地址池中没有空闲地址。'];
+    if (mine) server.dhcp.leases = server.dhcp.leases.filter((l) => l !== mine);
     const p = pc.ports[0];
     p.ip = ip;
     p.mask = pool.mask;

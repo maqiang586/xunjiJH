@@ -108,9 +108,20 @@
     const base = ipToInt(pool.network);
     const used = new Set();
     (excludeIps || []).forEach((i) => used.add(i));
-    (pool.excluded || []).forEach((i) => used.add(i));
+    // excluded-ip-address 支持「起 止」范围（VRP 命令参考）
+    (pool.excluded || []).forEach((e) => {
+      const [a, b] = String(e).split(/\s+/);
+      if (!b) { used.add(a); return; }
+      for (let v = ipToInt(a); v <= ipToInt(b) && v - ipToInt(a) < 65536; v++) used.add(intToIp(v >>> 0));
+    });
     if (pool.gateway) used.add(pool.gateway);
-    for (let i = 1; i < Math.min(size - 1, 254); i++) {
+    // 真机分配前会探测地址冲突：网络里已被设备占用的地址不发
+    for (const d of Net.devices) {
+      for (const p of d.ports || []) if (p.ip && !p.dhcp) used.add(p.ip); // DHCP 客户端的地址归租约管，不算冲突
+      for (const vi of d.vlanifs || []) if (vi.ip) used.add(vi.ip);
+    }
+    // VRP 地址池从高地址往低分配（eNSP / 真机常见第一台拿到 .254）
+    for (let i = Math.min(size - 2, 254); i >= 1; i--) {
       const ip = intToIp((base + i) >>> 0);
       if (used.has(ip)) continue;
       return ip;

@@ -79,22 +79,42 @@
     return out;
   }
 
+  /** display ip pool [name 池名] —— 真机格式（VRP V200R010 样例）。地址统计：Total 不含网络号/广播，Disabled = 排除地址 + 网关 */
   function cmdDisplayIpPool(dev, name) {
-    if (!dev.dhcp.pools.length) return ['Error: The IP pool does not exist.'];
-    const out = [];
-    for (const pl of dev.dhcp.pools) {
-      if (name && pl.name !== name) continue;
+    const pools = dev.dhcp.pools.filter((pl) => !name || pl.name === name);
+    if (!pools.length) return [name ? `Error: The pool ${name} does not exist.` : 'Error: The IP pool does not exist.'];
+    const stat = (pl) => {
       const total = pl.mask >= 31 ? 2 : Math.pow(2, 32 - pl.mask) - 2;
       const used = (dev.dhcp.leases || []).filter((l) => l.poolName === pl.name).length;
-      out.push(`  Pool-name        : ${pl.name}`);
-      out.push(`  Network          : ${pl.network}  Mask: ${E.prefixToMask(pl.mask)}`);
-      out.push(`  Gateway          : ${pl.gateway || '--'}`);
-      out.push(`  DNS              : ${pl.dns || '--'}`);
-      for (const e of pl.excluded || []) out.push(`  Excluded-IP      : ${e}`);
-      out.push(`  Total-IP         : ${total}   Used: ${used}   Idle: ${Math.max(0, total - used)}`);
-      if (!pl.gateway) out.push('  // 注意：没有 gateway-list —— 从这个池拿到地址的 PC 没有默认网关，跨网段 ping 不通。');
-      out.push('');
+      let dis = 0;
+      for (const e of pl.excluded || []) { const [a, b] = String(e).split(/\s+/); dis += b ? E.ipToInt(b) - E.ipToInt(a) + 1 : 1; }
+      if (pl.gateway) dis += 1;
+      return { total, used, dis, idle: Math.max(0, total - used - dis) };
+    };
+    const lease = (pl) => `${pl.leaseDays != null ? pl.leaseDays : 1} Days 0 Hours 0 Minutes`;
+    const out = [];
+    if (!name) {
+      pools.forEach((pl, k) => {
+        const s = stat(pl);
+        out.push('  ' + '-'.repeat(77), `  Pool-name      : ${pl.name}`, `  Pool-No        : ${k}`, '  Position       : Local           Status           : Unlocked',
+          `  Gateway-0      : ${pl.gateway || '-'}`, `  Network        : ${pl.network}`, `  Mask           : ${E.prefixToMask(pl.mask)}`, '  VPN instance   : --',
+          '  IP address Statistic', `    Total       :${s.total}`, `    Used        :${padEnd(s.used, 11)}Idle        :${s.idle}`,
+          `    Expired     :0          Conflict    :0          Disable   :${s.dis}`, '');
+        if (!pl.gateway) out.push('  // 注意：没有 gateway-list —— 从这个池拿到地址的 PC 没有默认网关，跨网段 ping 不通。');
+      });
+      return out;
     }
+    const pl = pools[0], s = stat(pl), k = dev.dhcp.pools.indexOf(pl);
+    const first = E.intToIp((E.ipToInt(pl.network) + 1) >>> 0), last = E.intToIp((E.ipToInt(pl.network) + s.total) >>> 0);
+    out.push(`  Pool-name      : ${pl.name}`, `  Pool-No        : ${k}`, `  Lease          : ${lease(pl)}`, '  Domain-name    : -',
+      `  DNS-server0    : ${padEnd(pl.dns || '-', 16)}`, '  NBNS-server0   : -               ', '  Netbios-type   : -               ',
+      '  Position       : Local           Status           : Unlocked', `  Gateway-0      : ${padEnd(pl.gateway || '-', 16)}`,
+      `  Network        : ${pl.network}`, `  Mask           : ${E.prefixToMask(pl.mask)}`, '  VPN instance   : --', '  Logging        : Disable',
+      '  Conflicted address recycle interval: -', `  Address Statistic: Total       :${padEnd(s.total, 10)}Used        :${s.used}`,
+      `                     Idle        :${padEnd(s.idle, 10)}Expired     :0`, `                     Conflict    :0         Disabled    :${s.dis}`, '',
+      ' ' + '-'.repeat(79), '  Network section ', '  Start           End             Total  Used Idle(Expired) Conflict Disabled', ' ' + '-'.repeat(79),
+      '  ' + padEnd(first, 16) + padEnd(last, 16) + padEnd(s.total, 7) + padEnd(s.used, 9) + padEnd(`${s.idle}(0)`, 12) + padEnd(0, 9) + s.dis, ' ' + '-'.repeat(79));
+    if (!pl.gateway) out.push('  // 注意：没有 gateway-list —— 从这个池拿到地址的 PC 没有默认网关，跨网段 ping 不通。');
     return out;
   }
 

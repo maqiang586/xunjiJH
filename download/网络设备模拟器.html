@@ -4334,9 +4334,20 @@
     const base = ipToInt(pool.network);
     const used = new Set();
     (excludeIps || []).forEach((i) => used.add(i));
-    (pool.excluded || []).forEach((i) => used.add(i));
+    // excluded-ip-address 支持「起 止」范围（VRP 命令参考）
+    (pool.excluded || []).forEach((e) => {
+      const [a, b] = String(e).split(/\s+/);
+      if (!b) { used.add(a); return; }
+      for (let v = ipToInt(a); v <= ipToInt(b) && v - ipToInt(a) < 65536; v++) used.add(intToIp(v >>> 0));
+    });
     if (pool.gateway) used.add(pool.gateway);
-    for (let i = 1; i < Math.min(size - 1, 254); i++) {
+    // 真机分配前会探测地址冲突：网络里已被设备占用的地址不发
+    for (const d of Net.devices) {
+      for (const p of d.ports || []) if (p.ip && !p.dhcp) used.add(p.ip); // DHCP 客户端的地址归租约管，不算冲突
+      for (const vi of d.vlanifs || []) if (vi.ip) used.add(vi.ip);
+    }
+    // VRP 地址池从高地址往低分配（eNSP / 真机常见第一台拿到 .254）
+    for (let i = Math.min(size - 2, 254); i >= 1; i--) {
       const ip = intToIp((base + i) >>> 0);
       if (used.has(ip)) continue;
       return ip;
@@ -4658,6 +4669,13 @@
       out.push(...subifConfigLines(dev, s));
       out.push('#');
     }
+    // Eth-Trunk 段放在物理口之前（真机顺序；粘到真机时成员口的 eth-trunk 1 要求聚合口已存在）
+    for (const t of ethTrunks(dev)) {
+      out.push(`interface Eth-Trunk${t.id}`);
+      // 缺省 manual 不显示；LACP 写 mode lacp（VRP V200R005 起的写法）
+      if (t.mode === 'lacp') out.push(' mode lacp');
+      out.push('#');
+    }
     for (const p of dev.ports) {
       const lines = portConfigLines(dev, p);
       if (lines.length) {
@@ -4672,11 +4690,6 @@
         const p = dev.ports.find((x) => x.id === id);
         if (p) out.push(` group-member ${p.name}`);
       }
-      out.push('#');
-    }
-    for (const t of ethTrunks(dev)) {
-      out.push(`interface Eth-Trunk${t.id}`);
-      out.push(` mode ${t.mode === 'lacp' ? 'lacp-static' : 'manual load-balance'}`);
       out.push('#');
     }
     if (dev.ospf.enabled) {
@@ -5831,15 +5844,33 @@
     ];
   }
 
-  function cmdDisplayEthTrunk(dev) {
-    const trunks = E.ethTrunks(dev);
-    if (!trunks.length) return ['Eth-Trunk 信息为空。'];
+  /** display eth-trunk [编号] —— 真机格式（VRP V200R010：LACP 模式列 Local/Partner，手工模式列成员 Up/Down） */
+  function cmdDisplayEthTrunk(dev, idArg) {
+    const trunks = E.ethTrunks(dev).filter((t) => idArg == null || String(t.id) === String(idArg));
+    if (!trunks.length) return idArg != null ? [`Error: The Eth-Trunk${idArg} does not exist.`] : [];
+    const sysId = (d) => E.macOf(d).replace(/:/g, '').replace(/(.{4})(.{4})(.{4})/, '$1-$2-$3').toLowerCase();
+    const upOf = (m) => !!(m.cableId && !m.shutdown);
     const out = [];
     for (const t of trunks) {
-      out.push(`Eth-Trunk${t.id} 的成员端口：`);
-      for (const m of t.members) out.push(`  ${m.name}    ${m.cableId && !m.shutdown ? 'Up' : 'Down'}    ${t.mode === 'lacp' ? 'Selected' : 'Unselected'}`);
-      out.push('-' .repeat(60));
-      out.push('Status: ' + (t.members.some((m) => m.cableId && !m.shutdown) ? 'Up' : 'Down'));
+      const ups = t.members.filter(upOf).length, bar = '-'.repeat(80);
+      out.push(`Eth-Trunk${t.id}'s state information is:`);
+      if (t.mode === 'lacp') {
+        out.push('Local:', `LAG ID: ${padEnd(t.id, 20)}WorkingMode: LACP`, 'Preempt Delay: Disabled     Hash arithmetic: According to SIP-XOR-DIP',
+          `System Priority: 32768      System ID: ${sysId(dev)}`, 'Least Active-linknumber: 1  Max Active-linknumber: 8',
+          `Operate status: ${padEnd(ups ? 'up' : 'down', 12)}Number Of Up Port In Trunk: ${ups}`, bar,
+          'ActorPortName          Status   PortType PortPri PortNo PortKey PortState Weight');
+        t.members.forEach((m, k) => out.push(padEnd(m.name, 23) + padEnd(upOf(m) ? 'Selected' : 'Unselect', 9) + padEnd('1GE', 9) + padEnd(32768, 8) + padEnd(dev.ports.indexOf(m) + 1, 7) + padEnd(305 + t.id * 256 - 256, 8) + padEnd(upOf(m) ? '10111100' : '10100000', 10) + '1'));
+        out.push('', 'Partner:', bar, 'ActorPortName          SysPri   SystemID        PortPri PortNo PortKey PortState');
+        t.members.forEach((m) => {
+          const pr = m.cableId ? E.Net.peerOf(dev, m) : null;
+          if (!pr || !upOf(m)) { out.push(padEnd(m.name, 23) + padEnd(0, 9) + padEnd('0000-0000-0000', 16) + padEnd(0, 8) + padEnd(0, 7) + padEnd(0, 8) + '10100011'); return; }
+          out.push(padEnd(m.name, 23) + padEnd(32768, 9) + padEnd(sysId(pr.device), 16) + padEnd(32768, 8) + padEnd(pr.device.ports.indexOf(pr.port) + 1, 7) + padEnd(305 + t.id * 256 - 256, 8) + '10111100');
+        });
+      } else {
+        out.push('WorkingMode: NORMAL           Hash arithmetic: According to SIP-XOR-DIP', 'Least Active-linknumber: 1    Max Bandwidth-affected-linknumber: 8',
+          `Operate status: ${padEnd(ups ? 'up' : 'down', 14)}Number Of Up Port In Trunk: ${ups}`, bar, 'PortName                      Status      Weight');
+        t.members.forEach((m) => out.push(padEnd(m.name, 30) + padEnd(upOf(m) ? 'Up' : 'Down', 12) + '1'));
+      }
       out.push('');
     }
     return out;
@@ -6055,22 +6086,42 @@
     return out;
   }
 
+  /** display ip pool [name 池名] —— 真机格式（VRP V200R010 样例）。地址统计：Total 不含网络号/广播，Disabled = 排除地址 + 网关 */
   function cmdDisplayIpPool(dev, name) {
-    if (!dev.dhcp.pools.length) return ['Error: The IP pool does not exist.'];
-    const out = [];
-    for (const pl of dev.dhcp.pools) {
-      if (name && pl.name !== name) continue;
+    const pools = dev.dhcp.pools.filter((pl) => !name || pl.name === name);
+    if (!pools.length) return [name ? `Error: The pool ${name} does not exist.` : 'Error: The IP pool does not exist.'];
+    const stat = (pl) => {
       const total = pl.mask >= 31 ? 2 : Math.pow(2, 32 - pl.mask) - 2;
       const used = (dev.dhcp.leases || []).filter((l) => l.poolName === pl.name).length;
-      out.push(`  Pool-name        : ${pl.name}`);
-      out.push(`  Network          : ${pl.network}  Mask: ${E.prefixToMask(pl.mask)}`);
-      out.push(`  Gateway          : ${pl.gateway || '--'}`);
-      out.push(`  DNS              : ${pl.dns || '--'}`);
-      for (const e of pl.excluded || []) out.push(`  Excluded-IP      : ${e}`);
-      out.push(`  Total-IP         : ${total}   Used: ${used}   Idle: ${Math.max(0, total - used)}`);
-      if (!pl.gateway) out.push('  // 注意：没有 gateway-list —— 从这个池拿到地址的 PC 没有默认网关，跨网段 ping 不通。');
-      out.push('');
+      let dis = 0;
+      for (const e of pl.excluded || []) { const [a, b] = String(e).split(/\s+/); dis += b ? E.ipToInt(b) - E.ipToInt(a) + 1 : 1; }
+      if (pl.gateway) dis += 1;
+      return { total, used, dis, idle: Math.max(0, total - used - dis) };
+    };
+    const lease = (pl) => `${pl.leaseDays != null ? pl.leaseDays : 1} Days 0 Hours 0 Minutes`;
+    const out = [];
+    if (!name) {
+      pools.forEach((pl, k) => {
+        const s = stat(pl);
+        out.push('  ' + '-'.repeat(77), `  Pool-name      : ${pl.name}`, `  Pool-No        : ${k}`, '  Position       : Local           Status           : Unlocked',
+          `  Gateway-0      : ${pl.gateway || '-'}`, `  Network        : ${pl.network}`, `  Mask           : ${E.prefixToMask(pl.mask)}`, '  VPN instance   : --',
+          '  IP address Statistic', `    Total       :${s.total}`, `    Used        :${padEnd(s.used, 11)}Idle        :${s.idle}`,
+          `    Expired     :0          Conflict    :0          Disable   :${s.dis}`, '');
+        if (!pl.gateway) out.push('  // 注意：没有 gateway-list —— 从这个池拿到地址的 PC 没有默认网关，跨网段 ping 不通。');
+      });
+      return out;
     }
+    const pl = pools[0], s = stat(pl), k = dev.dhcp.pools.indexOf(pl);
+    const first = E.intToIp((E.ipToInt(pl.network) + 1) >>> 0), last = E.intToIp((E.ipToInt(pl.network) + s.total) >>> 0);
+    out.push(`  Pool-name      : ${pl.name}`, `  Pool-No        : ${k}`, `  Lease          : ${lease(pl)}`, '  Domain-name    : -',
+      `  DNS-server0    : ${padEnd(pl.dns || '-', 16)}`, '  NBNS-server0   : -               ', '  Netbios-type   : -               ',
+      '  Position       : Local           Status           : Unlocked', `  Gateway-0      : ${padEnd(pl.gateway || '-', 16)}`,
+      `  Network        : ${pl.network}`, `  Mask           : ${E.prefixToMask(pl.mask)}`, '  VPN instance   : --', '  Logging        : Disable',
+      '  Conflicted address recycle interval: -', `  Address Statistic: Total       :${padEnd(s.total, 10)}Used        :${s.used}`,
+      `                     Idle        :${padEnd(s.idle, 10)}Expired     :0`, `                     Conflict    :0         Disabled    :${s.dis}`, '',
+      ' ' + '-'.repeat(79), '  Network section ', '  Start           End             Total  Used Idle(Expired) Conflict Disabled', ' ' + '-'.repeat(79),
+      '  ' + padEnd(first, 16) + padEnd(last, 16) + padEnd(s.total, 7) + padEnd(s.used, 9) + padEnd(`${s.idle}(0)`, 12) + padEnd(0, 9) + s.dis, ' ' + '-'.repeat(79));
+    if (!pl.gateway) out.push('  // 注意：没有 gateway-list —— 从这个池拿到地址的 PC 没有默认网关，跨网段 ping 不通。');
     return out;
   }
 
@@ -7776,35 +7827,28 @@
     if (!st.length) {
       return ['// 本设备没有配置 VRRP（在接口视图执行 vrrp vrid <组号> virtual-ip <虚拟IP>）'];
     }
+    const ifn = (s) => (s.iface ? (s.iface.kind === 'vlanif' ? `Vlanif${s.iface.vlanId}` : s.iface.name) : '-');
+    const ab = (n) => n.replace(/^GigabitEthernet/, 'GE').replace(/^XGigabitEthernet/, 'XGE');
+    const role = (r) => (r === 'Initialize' ? 'Initialize' : r);
     if (brief) {
-      const lines = [' VRID  State      Interface               Virtual IP        Priority  Preempt'];
-      for (const s of st) {
-        const name = s.iface
-          ? s.iface.kind === 'vlanif'
-            ? `Vlanif${s.iface.vlanId}`
-            : s.iface.name
-          : '-';
-        lines.push(
-          ' ' + padEnd(String(s.group.vrid), 6) + padEnd(s.role, 11) + padEnd(name, 24) +
-          padEnd(s.group.virtualIp, 18) + padEnd(String(s.priority), 10) + (s.group.preempt ? 'YES' : 'NO')
-        );
-      }
+      // 真机 display vrrp brief（VRP V200R010 样例）
+      const cnt = (r) => st.filter((s) => s.role === r).length;
+      const lines = [`Total:${padEnd(st.length, 6)}Master:${padEnd(cnt('Master'), 6)}Backup:${padEnd(cnt('Backup'), 6)}Non-active:${cnt('Initialize')}`,
+        'VRID  State        Interface                Type     Virtual IP     ', '-'.repeat(64)];
+      for (const s of st) lines.push(padEnd(String(s.group.vrid), 6) + padEnd(role(s.role), 13) + padEnd(ab(ifn(s)), 25) + padEnd('Normal', 9) + s.group.virtualIp);
       return lines;
     }
     const lines = [];
     for (const s of st) {
-      lines.push(`VRID ${s.group.vrid}`);
-      lines.push(`  State          : ${s.role}`);
-      lines.push(`  Virtual IP     : ${s.group.virtualIp}`);
-      lines.push(`  Priority       : ${s.priority}`);
-      lines.push(
-        `  Preempt        : ${s.group.preempt ? 'YES' : 'NO'}` +
-        (s.group.preemptDelay ? ` (delay ${s.group.preemptDelay}s)` : '')
-      );
-      lines.push(`  Adver interval : ${s.group.adverInterval || 1}s`);
-      if (s.master && s.master !== dev) lines.push(`  Master         : ${s.master.hostname}`);
+      const mip = s.master ? (() => { const mi = E.vrrpStatus(s.master).find((x) => x.group.vrid === s.group.vrid); return mi && mi.iface ? mi.iface.ip : '0.0.0.0'; })() : '0.0.0.0';
+      const mpri = s.master ? (E.vrrpStatus(s.master).find((x) => x.group.vrid === s.group.vrid) || {}).priority : s.priority;
+      const vmac = '0000-5e00-01' + ('0' + Number(s.group.vrid).toString(16)).slice(-2);
+      lines.push(`  ${ifn(s)} | Virtual Router ${s.group.vrid}`, `    State : ${role(s.role)}`, `    Virtual IP : ${s.group.virtualIp}`, `    Master IP : ${mip}`,
+        `    PriorityRun : ${s.priority}`, `    PriorityConfig : ${s.priority}`, `    MasterPriority : ${mpri != null ? mpri : s.priority}`,
+        `    Preempt : ${s.group.preempt ? 'YES' : 'NO'}   Delay Time : ${s.group.preemptDelay || 0} s`, `    TimerRun : ${s.group.adverInterval || 1} s`,
+        `    TimerConfig : ${s.group.adverInterval || 1} s`, '    Auth type : NONE', `    Virtual MAC : ${vmac}`, '    Check TTL : YES', '    Config type : normal-vrrp',
+        '    Backup-forward : disabled', '');
       if (!s.up) lines.push('  // 接口没有 IP 或已 down，本组处于 Initialize');
-      lines.push('');
     }
     return lines;
   }
@@ -8047,7 +8091,7 @@
       case 'ip':
         if (a[2] === 'interface' && a[3] === 'brief') return cmdDisplayIpInterfaceBrief(dev);
         if (a[2] === 'routing-table') return cmdDisplayIpRoutingTable(dev);
-        if (a[2] === 'pool') return cmdDisplayIpPool(dev, rest[2]);
+        if (a[2] === 'pool') return cmdDisplayIpPool(dev, String(rest[2] || '').toLowerCase() === 'name' ? rest[3] : rest[2]);
         return errUnrecognized('display ip');
       case 'interface':
         if (a[2] === 'brief') return cmdDisplayInterfaceBrief(dev);
@@ -8065,7 +8109,7 @@
         if (a[2] === 'brief') return cmdDisplayStpBrief(dev);
         return cmdDisplayStp(dev);
       case 'eth-trunk':
-        return cmdDisplayEthTrunk(dev);
+        return cmdDisplayEthTrunk(dev, a[2] != null && /^\d+$/.test(a[2]) ? a[2] : null);
       case 'ospf':
         if (a[2] === 'peer') return cmdDisplayOspfPeer(dev, a[3] === 'brief');
         if (a[2] === 'routing') return cmdDisplayOspfRouting(dev);
@@ -8326,9 +8370,12 @@
     }
     const { server, pool } = found;
     server.dhcp.leases = server.dhcp.leases || [];
+    // 同一台主机（按 MAC）续租拿回原来的地址（DHCP 客户端会请求上次的地址，服务器有记录就给）
+    const mine = server.dhcp.leases.find((l) => l.mac === E.macOf(pc) && l.poolName === pool.name);
     const usedIps = server.dhcp.leases.map((l) => l.ip);
-    const ip = E.allocateFromPool(server, pool, usedIps);
+    const ip = mine ? mine.ip : E.allocateFromPool(server, pool, usedIps);
     if (!ip) return ['DHCP 请求失败：地址池中没有空闲地址。'];
+    if (mine) server.dhcp.leases = server.dhcp.leases.filter((l) => l !== mine);
     const p = pc.ports[0];
     p.ip = ip;
     p.mask = pool.mask;
@@ -9315,7 +9362,8 @@
         if (isNaN(n)) return errWrong(args[1]);
         ports.forEach((p) => {
           p.trunkId = n;
-          if (p.trunkMode == null) p.trunkMode = 'lacp';
+          // 真机 Eth-Trunk 缺省是手工负载分担（manual），配了 mode lacp 才是 LACP
+          if (p.trunkMode == null) p.trunkMode = (dev.xcfg && dev.xcfg.trunks && dev.xcfg.trunks[n] && dev.xcfg.trunks[n].mode) || 'manual';
         });
         return { lines: [] };
       }
@@ -9850,8 +9898,10 @@
       }
       if (cmd === 'excluded-ip-address') {
         if (!E.isValidIp(args[1])) return errWrong(args[1]);
+        if (args[2] && (!E.isValidIp(args[2]) || E.ipToInt(args[2]) < E.ipToInt(args[1]))) return errWrong(args[2]);
         pool.excluded = pool.excluded || [];
-        pool.excluded.push(args[1]);
+        // 真机写法 excluded-ip-address 起 [止]，范围整体记一条（原来只记起始地址）
+        pool.excluded.push(args[2] ? `${args[1]} ${args[2]}` : args[1]);
         return { lines: [] };
       }
       if (cmd === 'lease') {
@@ -14680,12 +14730,14 @@
   cmd(['trunk'], /^mode (lacp|lacp-static|lacp-dynamic|manual( load-balance)?)$/i, function (dev, m) {
     var id = dev.cli.trunkId, x = X(dev); x.trunks = x.trunks || {}; var t = x.trunks[id] || (x.trunks[id] = {});
     t.mode = /lacp/i.test(m[1]) ? 'lacp' : 'manual';
-    NE.__vrpPlusInner(dev, 'mode ' + (t.mode === 'lacp' ? 'lacp-static' : 'manual load-balance'));
+    // 还没有成员口时只记模式（引擎的 Eth-Trunk 视图没成员会退出视图，后面的 trunkport 就报错了）；成员加入时按这里的模式
+    if (trunkMembers(dev, id).length) NE.__vrpPlusInner(dev, 'mode ' + (t.mode === 'lacp' ? 'lacp-static' : 'manual load-balance'));
     putIf(dev, 'Eth-Trunk' + id, 'mode', 'mode ' + (t.mode === 'lacp' ? 'lacp' : 'manual load-balance'));
     return ok([]);
   });
-  cmd(['trunk'], /^trunkport (\S+)( to (\S+))?$/i, function (dev, m) {
-    var ps = portRange(dev, m[1], m[3]); if (!ps) return err('wrong');
+  // 真机写法 trunkport GigabitEthernet 0/0/10 [to 0/0/11]（类型和编号之间有空格），也收连写 trunkport GigabitEthernet0/0/10
+  cmd(['trunk'], /^trunkport ([A-Za-z-]+) ?(\d[\d\/]*)( to (\S+))?$/i, function (dev, m) {
+    var ps = portRange(dev, m[1] + m[2], m[4]); if (!ps) return err('wrong');
     var id = dev.cli.trunkId, errs = [];
     ps.forEach(function (p) {
       var save = { view: dev.cli.view, trunkId: dev.cli.trunkId, stack: dev.cli.stack.slice() };

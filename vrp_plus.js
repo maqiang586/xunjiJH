@@ -855,12 +855,14 @@
   cmd(['trunk'], /^mode (lacp|lacp-static|lacp-dynamic|manual( load-balance)?)$/i, function (dev, m) {
     var id = dev.cli.trunkId, x = X(dev); x.trunks = x.trunks || {}; var t = x.trunks[id] || (x.trunks[id] = {});
     t.mode = /lacp/i.test(m[1]) ? 'lacp' : 'manual';
-    NE.__vrpPlusInner(dev, 'mode ' + (t.mode === 'lacp' ? 'lacp-static' : 'manual load-balance'));
+    // 还没有成员口时只记模式（引擎的 Eth-Trunk 视图没成员会退出视图，后面的 trunkport 就报错了）；成员加入时按这里的模式
+    if (trunkMembers(dev, id).length) NE.__vrpPlusInner(dev, 'mode ' + (t.mode === 'lacp' ? 'lacp-static' : 'manual load-balance'));
     putIf(dev, 'Eth-Trunk' + id, 'mode', 'mode ' + (t.mode === 'lacp' ? 'lacp' : 'manual load-balance'));
     return ok([]);
   });
-  cmd(['trunk'], /^trunkport (\S+)( to (\S+))?$/i, function (dev, m) {
-    var ps = portRange(dev, m[1], m[3]); if (!ps) return err('wrong');
+  // 真机写法 trunkport GigabitEthernet 0/0/10 [to 0/0/11]（类型和编号之间有空格），也收连写 trunkport GigabitEthernet0/0/10
+  cmd(['trunk'], /^trunkport ([A-Za-z-]+) ?(\d[\d\/]*)( to (\S+))?$/i, function (dev, m) {
+    var ps = portRange(dev, m[1] + m[2], m[4]); if (!ps) return err('wrong');
     var id = dev.cli.trunkId, errs = [];
     ps.forEach(function (p) {
       var save = { view: dev.cli.view, trunkId: dev.cli.trunkId, stack: dev.cli.stack.slice() };

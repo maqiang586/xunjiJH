@@ -484,15 +484,33 @@
     ];
   }
 
-  function cmdDisplayEthTrunk(dev) {
-    const trunks = E.ethTrunks(dev);
-    if (!trunks.length) return ['Eth-Trunk 信息为空。'];
+  /** display eth-trunk [编号] —— 真机格式（VRP V200R010：LACP 模式列 Local/Partner，手工模式列成员 Up/Down） */
+  function cmdDisplayEthTrunk(dev, idArg) {
+    const trunks = E.ethTrunks(dev).filter((t) => idArg == null || String(t.id) === String(idArg));
+    if (!trunks.length) return idArg != null ? [`Error: The Eth-Trunk${idArg} does not exist.`] : [];
+    const sysId = (d) => E.macOf(d).replace(/:/g, '').replace(/(.{4})(.{4})(.{4})/, '$1-$2-$3').toLowerCase();
+    const upOf = (m) => !!(m.cableId && !m.shutdown);
     const out = [];
     for (const t of trunks) {
-      out.push(`Eth-Trunk${t.id} 的成员端口：`);
-      for (const m of t.members) out.push(`  ${m.name}    ${m.cableId && !m.shutdown ? 'Up' : 'Down'}    ${t.mode === 'lacp' ? 'Selected' : 'Unselected'}`);
-      out.push('-' .repeat(60));
-      out.push('Status: ' + (t.members.some((m) => m.cableId && !m.shutdown) ? 'Up' : 'Down'));
+      const ups = t.members.filter(upOf).length, bar = '-'.repeat(80);
+      out.push(`Eth-Trunk${t.id}'s state information is:`);
+      if (t.mode === 'lacp') {
+        out.push('Local:', `LAG ID: ${padEnd(t.id, 20)}WorkingMode: LACP`, 'Preempt Delay: Disabled     Hash arithmetic: According to SIP-XOR-DIP',
+          `System Priority: 32768      System ID: ${sysId(dev)}`, 'Least Active-linknumber: 1  Max Active-linknumber: 8',
+          `Operate status: ${padEnd(ups ? 'up' : 'down', 12)}Number Of Up Port In Trunk: ${ups}`, bar,
+          'ActorPortName          Status   PortType PortPri PortNo PortKey PortState Weight');
+        t.members.forEach((m, k) => out.push(padEnd(m.name, 23) + padEnd(upOf(m) ? 'Selected' : 'Unselect', 9) + padEnd('1GE', 9) + padEnd(32768, 8) + padEnd(dev.ports.indexOf(m) + 1, 7) + padEnd(305 + t.id * 256 - 256, 8) + padEnd(upOf(m) ? '10111100' : '10100000', 10) + '1'));
+        out.push('', 'Partner:', bar, 'ActorPortName          SysPri   SystemID        PortPri PortNo PortKey PortState');
+        t.members.forEach((m) => {
+          const pr = m.cableId ? E.Net.peerOf(dev, m) : null;
+          if (!pr || !upOf(m)) { out.push(padEnd(m.name, 23) + padEnd(0, 9) + padEnd('0000-0000-0000', 16) + padEnd(0, 8) + padEnd(0, 7) + padEnd(0, 8) + '10100011'); return; }
+          out.push(padEnd(m.name, 23) + padEnd(32768, 9) + padEnd(sysId(pr.device), 16) + padEnd(32768, 8) + padEnd(pr.device.ports.indexOf(pr.port) + 1, 7) + padEnd(305 + t.id * 256 - 256, 8) + '10111100');
+        });
+      } else {
+        out.push('WorkingMode: NORMAL           Hash arithmetic: According to SIP-XOR-DIP', 'Least Active-linknumber: 1    Max Bandwidth-affected-linknumber: 8',
+          `Operate status: ${padEnd(ups ? 'up' : 'down', 14)}Number Of Up Port In Trunk: ${ups}`, bar, 'PortName                      Status      Weight');
+        t.members.forEach((m) => out.push(padEnd(m.name, 30) + padEnd(upOf(m) ? 'Up' : 'Down', 12) + '1'));
+      }
       out.push('');
     }
     return out;

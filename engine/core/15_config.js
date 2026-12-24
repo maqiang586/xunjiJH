@@ -312,6 +312,13 @@
       out.push(...subifConfigLines(dev, s));
       out.push('#');
     }
+    // Eth-Trunk 段放在物理口之前（真机顺序；粘到真机时成员口的 eth-trunk 1 要求聚合口已存在）
+    for (const t of ethTrunks(dev)) {
+      out.push(`interface Eth-Trunk${t.id}`);
+      // 缺省 manual 不显示；LACP 写 mode lacp（VRP V200R005 起的写法）
+      if (t.mode === 'lacp') out.push(' mode lacp');
+      out.push('#');
+    }
     for (const p of dev.ports) {
       const lines = portConfigLines(dev, p);
       if (lines.length) {
@@ -326,11 +333,6 @@
         const p = dev.ports.find((x) => x.id === id);
         if (p) out.push(` group-member ${p.name}`);
       }
-      out.push('#');
-    }
-    for (const t of ethTrunks(dev)) {
-      out.push(`interface Eth-Trunk${t.id}`);
-      out.push(` mode ${t.mode === 'lacp' ? 'lacp-static' : 'manual load-balance'}`);
       out.push('#');
     }
     if (dev.ospf.enabled) {

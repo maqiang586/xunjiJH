@@ -236,7 +236,7 @@
       case 'ip':
         if (a[2] === 'interface' && a[3] === 'brief') return cmdDisplayIpInterfaceBrief(dev);
         if (a[2] === 'routing-table') return cmdDisplayIpRoutingTable(dev);
-        if (a[2] === 'pool') return cmdDisplayIpPool(dev, rest[2]);
+        if (a[2] === 'pool') return cmdDisplayIpPool(dev, String(rest[2] || '').toLowerCase() === 'name' ? rest[3] : rest[2]);
         return errUnrecognized('display ip');
       case 'interface':
         if (a[2] === 'brief') return cmdDisplayInterfaceBrief(dev);
@@ -254,7 +254,7 @@
         if (a[2] === 'brief') return cmdDisplayStpBrief(dev);
         return cmdDisplayStp(dev);
       case 'eth-trunk':
-        return cmdDisplayEthTrunk(dev);
+        return cmdDisplayEthTrunk(dev, a[2] != null && /^\d+$/.test(a[2]) ? a[2] : null);
       case 'ospf':
         if (a[2] === 'peer') return cmdDisplayOspfPeer(dev, a[3] === 'brief');
         if (a[2] === 'routing') return cmdDisplayOspfRouting(dev);

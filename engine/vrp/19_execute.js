@@ -953,7 +953,8 @@
         if (isNaN(n)) return errWrong(args[1]);
         ports.forEach((p) => {
           p.trunkId = n;
-          if (p.trunkMode == null) p.trunkMode = 'lacp';
+          // 真机 Eth-Trunk 缺省是手工负载分担（manual），配了 mode lacp 才是 LACP
+          if (p.trunkMode == null) p.trunkMode = (dev.xcfg && dev.xcfg.trunks && dev.xcfg.trunks[n] && dev.xcfg.trunks[n].mode) || 'manual';
         });
         return { lines: [] };
       }
@@ -1488,8 +1489,10 @@
       }
       if (cmd === 'excluded-ip-address') {
         if (!E.isValidIp(args[1])) return errWrong(args[1]);
+        if (args[2] && (!E.isValidIp(args[2]) || E.ipToInt(args[2]) < E.ipToInt(args[1]))) return errWrong(args[2]);
         pool.excluded = pool.excluded || [];
-        pool.excluded.push(args[1]);
+        // 真机写法 excluded-ip-address 起 [止]，范围整体记一条（原来只记起始地址）
+        pool.excluded.push(args[2] ? `${args[1]} ${args[2]}` : args[1]);
         return { lines: [] };
       }
       if (cmd === 'lease') {
