@@ -122,7 +122,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - R1 里还没对齐、移到 R2：Trunk 缺省放行 VLAN 1（真机 `port trunk allow-pass vlan` 是在 VLAN 1 基础上追加）、STP 缺省模式 MSTP 及 `stp mode` 导出、`display stp brief` 端口角色/状态。
 
 ## 1f. Windows 软件包 v0.14.0 与下载入口（2026-12-24 17:12 北京时间，内容同第十四批 1b538fb）
-- 下载入口：仓库首页 README「⬇ 下载」一节，指向 `download/NetSim-win64-v0.14.0.zip`（Windows 软件，约 98 MB，SHA256 97fe8975…3249）、`download/网络设备模拟器.html`（单文件网页版）、`download/使用说明.txt`；另建 Release `v0.14.0`（发布说明，GitHub 上传附件接口本环境无权限，所以包放在 download/ 目录）。
+- 下载入口：仓库首页 README「⬇ 下载」一节，指向 `download/NetSim-win64-v0.17.0.zip`（Windows 软件，约 98 MB；v0.14.0 已被 v0.17.0 替换）、`download/网络设备模拟器.html`（单文件网页版）、`download/使用说明.txt`；另建 Release `v0.14.0`（发布说明，GitHub 上传附件接口本环境无权限，所以包放在 download/ 目录）。
 - 打包方式：Electron 33.2.1 win32-x64 官方包，`electron.exe` 改名 `NetSim.exe`，`resources/app/` 放 `index.html`（= dist 单文件）、`main.js`（窗口、外链走系统浏览器、F5/F12/缩放、单实例）、`package.json`。userData 固定 `%APPDATA%\NetSim`，IndexedDB / localStorage 都在那里，关掉再开还在。为压到 GitHub 单文件 100 MB 以内，删了 locales（只留 zh-CN、en-US）和 vk_swiftshader / vulkan-1（软件渲染备用）。打包目录在工作区 `/workspace/work/winpkg/`（不进仓库）。
 - 更新做法：`python3 build.py` → 复制 dist 到 `winpkg/NetSim/resources/app/index.html` → 改 package.json 版本 → 重新 zip → 覆盖 `download/` 里的包和 html，README 表格改版本号。
 - 已知问题：未签名（SmartScreen 提示）、默认 Electron 图标（无 rcedit）、**未在真 Windows 上实测**（本环境是 Linux，只做了 main.js 语法检查）；拿到第一位用户反馈后优先修。

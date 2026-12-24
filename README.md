@@ -7,10 +7,10 @@
 ## ⬇ 下载（先用起来）
 | 版本 | 文件 | 怎么用 |
 |---|---|---|
-| **Windows 软件 v0.14.0**（2026-12-24） | [download/NetSim-win64-v0.14.0.zip](download/NetSim-win64-v0.14.0.zip)（约 98 MB） | 解压整个文件夹 → 双击 `NetSim.exe` |
+| **Windows 软件 v0.17.0**（2026-12-24，含真机对齐 R1–R3） | [download/NetSim-win64-v0.17.0.zip](download/NetSim-win64-v0.17.0.zip)（约 98 MB） | 解压整个文件夹 → 双击 `NetSim.exe` |
 | 单文件网页版（同一版本） | [download/网络设备模拟器.html](download/网络设备模拟器.html)（约 1.8 MB，随每批更新） | 下载后用 Edge / Chrome 打开 |
 
-- 打开 GitHub 上的文件页后点右侧「Download raw file」（下载图标）即可下载。也可以到 [Releases v0.14.0](https://github.com/maqiang586/xunjiJH/releases/tag/v0.14.0) 看发布说明。
+- 打开 GitHub 上的文件页后点右侧「Download raw file」（下载图标）即可下载。旧版发布说明见 [Releases v0.14.0](https://github.com/maqiang586/xunjiJH/releases/tag/v0.14.0)。
 - 首次运行 Windows 可能提示「Windows 已保护你的电脑」（软件未做数字签名）：点「更多信息 → 仍要运行」。要求 Windows 10/11 64 位。
 - **本地存档**：Windows 软件存在 `%APPDATA%\NetSim`（拓扑图库、分区框、设置，关掉再开还在）；网页版存在浏览器里（换浏览器或清缓存会丢）。换电脑用「拓扑图库 → 导出 / 导入」。
 - 快捷键：F5 刷新、F12 调试、Ctrl +/- 缩放、Ctrl+Z / Ctrl+Y 撤销重做。
