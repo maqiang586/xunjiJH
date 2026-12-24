@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-24 17:12（北京时间）
+最后更新：2026-12-24 17:15（北京时间）
 
 ## 0. 规矩（主人定的，不要改）
 - 参考：拓扑编辑交互参考 GNS3 Web UI（GPL，只参考交互不拷代码）、eNSP 式拓扑（只看）；底座 NE_HWSIM（MIT）。
@@ -46,6 +46,22 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 本批改动文件：`test/ui_check.js`（过滤 jsdom matchMedia 噪声）、`HANDOFF.md`。功能代码未改。
 - 额度（验收时）：周 66%（2027-01-05 16:11 重置），日 0%（2026-12-25 16:13 重置）。
 - 环境提示：playwright 装在用户目录，`sudo playwright install-deps` 要写成 `sudo env PYTHONPATH=$HOME/.local/lib/python3.12/site-packages python3 -m playwright install-deps chromium`。
+
+## 真机对齐计划表（主人 2026-12-24 定「超真机去做」）
+对照基准：华为 S5700/AR 系列 VRP V200R010、H3C S5130 Comware 7（R31xx）、思科 IOS 15 / IOS-XE 16、ASA 9.x 的官方命令参考与配置手册；改一处在「依据」栏写明手册章节或命令原文。
+
+| 批次 | 内容 | 验收标准 | 状态 |
+|---|---|---|---|
+| R1 | 华为/H3C 二层：VLAN、Access、Trunk、STP 的配置导出与显示。① `vlan batch` / trunk 放行列表连续号写成 `10 to 20`；② trunk `port trunk pvid vlan` 导出不丢；③ Access 口导出带 `port link-type access`；④ H3C 导出文件用 Comware 写法（`vlan 10` 分段、`port access vlan`、`port trunk permit vlan`、`Vlan-interface`），不再混华为写法；⑤ 去掉开头重复的 `#`；⑥ `display port vlan`、H3C `display port trunk` 按真机格式 | 新测试 r1_l2.js：导出文本逐行对照手册样例；导出→清空→导入→再导出一致；743 条 742/743 不回退；33/33、场景 10/10、e2e 全过 | 进行中 |
+| R2 | 华为/H3C 二层协议行为：Trunk 默认放行 VLAN 1（`undo port trunk allow-pass vlan 1`）、STP 默认模式 MSTP（真机缺省）及导出、`display stp brief` 端口角色/状态、边缘口与 BPDU 保护 | 连通性按真机（VLAN 1 走 trunk）；33 实验对照基线同步说明；STP 根桥/阻塞口与三模块 stpView 一致 | 未开始 |
+| R3 | 三层：接口 IP、静态路由、OSPF、RIP。`display ip routing-table` 格式与优先级/开销、OSPF 邻居状态（Down/Init/2-Way/ExStart/Exchange/Loading/Full）与 DR/BDR、默认值（cost、hello/dead）与导出顺序 | display 输出逐字段对照手册样例；路由表优先级（直连 0、OSPF 10、静态 60、RIP 100）一致；OSPF 实验往返一致 | 未开始 |
+| R4 | ACL / NAT / 防火墙：规则号缺省步长 5、`display acl` 计数格式、NAT Easy IP/地址池/NAT Server 导出与 `display nat session`、安全策略缺省动作 | ACL/NAT 实验对照；导出语法逐行对照手册 | 未开始 |
+| R5 | DHCP、VRRP、链路聚合（Eth-Trunk/Bridge-Aggregation/Port-channel，LACP 状态） | display 格式、协商规则对照手册；func_partial LACP 7 组合不回退 | 未开始 |
+| R6 | 思科 IOS / ASA：`show running-config` 顺序与缺省行（`!` 分隔、`no shutdown` 呈现）、`show ip interface brief` / `show vlan brief` / `show ip route` 格式、ASA nameif/security-level | 输出逐行对照；思科 262/263 不回退 | 未开始 |
+| R7 | 报错与提示原文：三家报错全面核对（A 批对照表 typical 20 格逐条按手册定稿），不自创说法 | ERRORS_TABLE 每格有依据；cw_err、a6_check、sim_check 全过 | 未开始 |
+| R8 | 配置可搬真机：导出配置自检（按厂商语法逐行校验、默认值不重复写、视图顺序正确），出一份「上真机前核对清单」 | 33 实验导出全部过自检；清单写进 README | 未开始 |
+
+**不对齐（不承诺和真机一致）**：硬件（板卡、光模块 DDM、电源风扇温度只是示意）；性能（转发速率、带宽、丢包、时延、抖动、CPU/内存数值）；协议定时器的真实时间（收敛按瞬时或简化处理，不模拟 hello/dead 真实计时）；大规模表项（MAC/路由/会话容量）；加密的真实运算（IPsec/SSH 只模拟协商结果）；对外真实通信（SNMP、NTP、Syslog、AAA 服务器只在拓扑内模拟）；不同软件版本之间的细小差异（以上面的基准版本为准）。
 
 ## 1f. Windows 软件包 v0.14.0 与下载入口（2026-12-24 17:12 北京时间，内容同第十四批 1b538fb）
 - 下载入口：仓库首页 README「⬇ 下载」一节，指向 `download/NetSim-win64-v0.14.0.zip`（Windows 软件，约 98 MB，SHA256 97fe8975…3249）、`download/网络设备模拟器.html`（单文件网页版）、`download/使用说明.txt`；另建 Release `v0.14.0`（发布说明，GitHub 上传附件接口本环境无权限，所以包放在 download/ 目录）。
