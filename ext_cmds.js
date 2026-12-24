@@ -160,6 +160,22 @@
     cmd('ios', IFM, 'mls qos trust <w>', '信任报文的 QoS 标记', function (dev, a, t, line) { return ifl(dev, line, 'mls qos'); });
     cmd('ios', 'if,range,subif', 'service-policy <w> <w>', '在接口上应用 QoS 策略', function (dev, a, t, line) { return ifl(dev, line, 'service-policy ' + a[1]); });
 
+
+    /* ---------- 2026-12-24 第十三批补充 ---------- */
+    cmd('all', EX, 'show environment all', '查看电源、风扇、温度（全部）', function () {
+      return ok(['FAN PS-1 is OK', 'FAN PS-2 is NOT PRESENT', 'Switch 1 FAN 1 is OK', 'Switch 1 FAN 2 is OK', 'Switch 1 FAN 3 is OK', 'Switch 1: SYSTEM TEMPERATURE is OK', 'Inlet Temperature Value: 30 Degree Celsius', 'Temperature State: GREEN', 'SW  PID                 Serial#     Status           Sys Pwr  PoE Pwr  Watts', '--  ------------------  ----------  ---------------  -------  -------  -----', '1A  PWR-C1-715WAC       DCB2101G0AB  OK              Good     Good     715', '1B  Not Present']);
+    });
+    cmd('ios', EX, 'show switch', '查看堆叠成员', function (dev) {
+      return ok(['Switch/Stack Mac Address : ' + (dev._mac || '0011.2233.4400') + ' - Local Mac Address', 'Mac persistency wait time: Indefinite', '                                             H/W   Current', 'Switch#   Role    Mac Address     Priority Version  State', '-------------------------------------------------------------', '*1       Active   ' + (dev._mac || '0011.2233.4400') + '     1      V02     Ready', '// 模拟器单机运行，堆叠只显示本机']);
+    });
+    cmd('ios', EX, 'show boot', '查看启动文件', function () {
+      return ok(['BOOT variable = flash:packages.conf;', 'CONFIG_FILE variable does not exist', 'BAUD variable = 9600', 'ENABLE_BREAK variable = yes', 'MANUAL_BOOT variable = no']);
+    });
+    cmd('all', EX, 'terminal length <n>', '一屏显示行数（0 为不分页）', function () { return ok([]); });
+    cmd('all', EX, 'terminal width <n>', '一行显示宽度', function () { return ok([]); });
+    cmd('ios', IFM, 'lldp <w>', '端口 LLDP 收发（transmit / receive）', function (dev, a, t, line) { return ifl(dev, line, line); });
+    cmd('ios', IFM, 'cdp enable', '端口开启 CDP', function (dev, a, t, line) { return ifl(dev, line, 'cdp enable'); });
+
     /* ---------- 路由器：配置 ---------- */
     var OSPF6 = [['router-id <ip>', 'Router ID', function () { return 'router-id'; }], ['area <rest>', '区域参数'], ['passive-interface <rest>', '静默接口'], ['default-information originate <rest>', '下发默认路由'], ['redistribute <rest>', '引入路由'], ['address-family ipv6 unicast', '进入 IPv6 地址族']];
     sub('ios', CFG, 'ipv6 router ospf <n>', 'o6', '(config-rtr)', 'OSPFv3（老写法）', null, OSPF6);
@@ -452,6 +468,40 @@
 
     /* ---------- 接口视图 ---------- */
     cmd(IFV, /^ipv6 address auto (link-local|global)$/i, function (dev, m, line) { return ifl(dev, line, 'ipv6 address auto ' + m[1]); });
+
+    /* ---------- 2026-12-24 第十三批补充 ---------- */
+    cmd('*', /^display elabel( brief)?$/i, function (dev) {
+      return ok(['[Slot_0]', '/$[Board Integration Version]', '/$BoardIntegrationVersion=3.0', '[Board Properties]', 'BoardType=' + dev.model, 'BarCode=2102' + String(dev.id).replace(/\D/g, '').padStart(8, '3'), 'Item=02350DQP', 'Description=' + dev.model + ' Mainboard', 'Manufactured=2025-06-18', 'VendorName=' + (isH3C(dev) ? 'H3C' : 'Huawei')]);
+    });
+    cmd('*', /^display alarm (active|history)( .*)?$/i, function () { return ok(['A/B/C/D/E/F/G/H/I/J', 'A=Sequence, B=RootKindFlag(Independent|RootCause|nonRootCause)', 'C=Generating time, D=Clearing time', '---------------------------------------------------------------------', 'Info: No alarm is found.']); });
+    cmd('*', /^display trapbuffer( size \d+)?$/i, function () { return ok(['Trapping buffer configuration and contents : enabled', 'Allowed max buffer size : 1024', 'Actual buffer size : 256', 'Channel number : 3 , Channel name : trapbuffer', 'Dropped messages : 0', 'Overwritten messages : 0', 'Current messages : 0']); });
+    cmd('*', /^display interface description$/i, function (dev) {
+      var out = ['PHY: Physical', '*down: administratively down', '(l): loopback', '(s): spoofing', 'Interface                     PHY     Protocol Description'];
+      (dev.ports || []).forEach(function (pt) { var nm = pt.name || pt.id; if (!nm) return; out.push(pad(nm, 30) + pad(pt.shutdown ? '*down' : (pt.peer || pt.cable ? 'up' : 'down'), 8) + pad(pt.shutdown ? 'down' : (pt.peer || pt.cable ? 'up' : 'down'), 9) + (pt.desc || pt.description || '')); });
+      return ok(out);
+    });
+    cmd('*', /^display tcp status$/i, function (dev) {
+      var on = rcfg(dev).some(function (l) { return /telnet server enable/.test(l); });
+      return ok(['TCPCB    Tid/Soid  Local Add:port        Foreign Add:port      VPNID  State'].concat(on ? ['3a0a8e64 6  /1     0.0.0.0:23            0.0.0.0:0             23553  Listening'] : []));
+    });
+    cmd('*', /^display ssh server session$/i, function () { return ok(['Info: No SSH server session is established.']); });
+    cmd(SYS, /^port-isolate mode (all|l2)$/i, function (dev, m, line) { return g(dev, line, 'port-isolate mode'); });
+    cmd(SYS, /^arp anti-attack rate-limit enable$/i, function (dev, m, line) { return g(dev, line, line); });
+    cmd(IFV, /^flow-control$/i, function (dev, m, line) { return ifl(dev, line, 'flow-control'); });
+    cmd('*', /^display irf( configuration| topology)?$/i, function (dev) {
+      if (!isH3C(dev)) return err('text', 'Unrecognized command');
+      return ok(['MemberID    Role    Priority  CPU-Mac         Description', ' *+1        Master  1         ' + (dev._mac || '00e0-fc00-0001') + '  ---', '--------------------------------------------------', ' * indicates the device is the master.', ' + indicates the device through which the user logs in.', '', ' The bridge MAC of the IRF is: ' + (dev._mac || '00e0-fc00-0001'), ' Auto upgrade                : yes', ' Mac persistent              : 6 min', ' Domain ID                   : 0']);
+    });
+    cmd('*', /^display boot-loader$/i, function (dev) {
+      var f = isH3C(dev) ? 'S5130EI-CMW710-R3208P08.ipe' : dev.model.replace(/\W/g, '') + '-V200R010C10SPC500.cc';
+      return ok(['Software images on slot 1:', 'Current software images:', '  flash:/' + f, 'Main startup software images:', '  flash:/' + f, 'Backup startup software images:', '  None']);
+    });
+    cmd('*', /^display dhcp server free-ip( pool \S+)?$/i, function (dev) {
+      var out = [];
+      rcfg(dev).forEach(function (l) { var m = /^ ?network (\d+\.\d+\.\d+)\.\d+ mask (\S+)/.exec(l); if (m) out.push(' IP range from ' + m[1] + '.1 to ' + m[1] + '.254'); });
+      return ok(out.length ? out : [' No free IP address.']);
+    });
+    cmd(SYS, /^header (motd|login|shell|incoming) (.+)$/i, function (dev, m, line) { return g(dev, line, 'header ' + m[1].toLowerCase()); });
     cmd(IFV, /^ospfv3 (\d+) area (\S+)( instance \d+)?$/i, function (dev, m, line) { return ifl(dev, line, 'ospfv3'); });
     cmd(IFV, /^qos car (inbound|outbound) cir \d+( .*)?$/i, function (dev, m, line) { return ifl(dev, line, 'qos car ' + m[1]); });
     cmd(IFV, /^traffic-policy (\S+) (inbound|outbound)$/i, function (dev, m, line) { return ifl(dev, line, 'traffic-policy ' + m[2]); });

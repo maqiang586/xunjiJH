@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-24 16:32（北京时间）
+最后更新：2026-12-24 16:40（北京时间）
 
 ## 0. 规矩（主人定的，不要改）
 - 参考：拓扑编辑交互参考 GNS3 Web UI（GPL，只参考交互不拷代码）、eNSP 式拓扑（只看）；底座 NE_HWSIM（MIT）。
@@ -46,6 +46,22 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 本批改动文件：`test/ui_check.js`（过滤 jsdom matchMedia 噪声）、`HANDOFF.md`。功能代码未改。
 - 额度（验收时）：周 66%（2027-01-05 16:11 重置），日 0%（2026-12-25 16:13 重置）。
 - 环境提示：playwright 装在用户目录，`sudo playwright install-deps` 要写成 `sudo env PYTHONPATH=$HOME/.local/lib/python3.12/site-packages python3 -m playwright install-deps chromium`。
+
+## 1d. 第十三批：拓扑 C 包替换 B 包 + 扩展命令第二批 + H3C 报错（2026-12-24 16:40 北京时间，基于 d4edb37）
+1. **拓扑 C 累积包**（topo_c_pkg.zip，SHA256 0a0c40c7…395d89 已核对）替换 B 包：与 B 重叠的文件逐个比对完全一致，C 新增 `topo_history.js`（撤销/重做 Ctrl+Z/Y、Shift 框选、多台拖动/删除）、`test/e2e_hist.py`，`engine/shell.html` 按 C 加 1 行 @mod（顺序与 C 一致，另保留 A 批 6 行）。没有叠旧包。
+2. **扩展命令第二批**（`ext_cmds.js`）：新增 186 条候选（运维查看、二层防护、基础管理，三家），先真敲 166 条已支持，补齐 20 条：华为 `display elabel / alarm active / trapbuffer / interface description / tcp status / ssh server session`、`port-isolate mode all`、`arp anti-attack rate-limit enable`、接口 `flow-control`；H3C `display irf / boot-loader / dhcp server free-ip`、`header motd`、`flow-control`；思科 `show environment all / switch / boot`、`terminal length|width`、接口 `lldp transmit|receive`、`cdp enable`。去重后 146 条并入 `test/cmd_ext.js` 扩展清单。
+3. **H3C 报错**（`comware.js`）：`Error: Ambiguous command…` 转成 Comware 的 `% Ambiguous command found at '^' position.`（A 批对照表标 real）。A 批 typical 原文与现有 CW_MSG 不同的条目没改，待真机核对；A 批 6 条判错差异待主人定，未改。
+
+| 项目 | 结果 |
+|---|---|
+| 743 条 | 742/743（华为 314/314、H3C 166/166、思科 262/263） |
+| 扩展清单 | 382/382（华为 123、H3C 84、思科 175；原 236 + 新 146），扩展往返 3/3 |
+| 33 实验往返 / 场景 | 33/33，对照差异 0，H3C ping 6/6 / 10/10 |
+| 三模块 / A 批 | 520/520 / 58/58（743 缩写还原 100%） |
+| 拓扑 C 包 e2e_hist | 29/29（另 e2e_topo_mod 35/35、e2e_edit 41/41、e2e_dblclick 30/30） |
+| 真浏览器 | e2e_web 19/19、e2e_lib 21/21、e2e_cli 6/6、分区框通过 |
+| ui_check / ACL 默认拒绝 / 诊断集成 | 全 true / 3/3 / 通过（82/84，差 2 = 回程 ACL，未改） |
+- 额度（16:40）：周 68%（2027-01-05 16:11 重置），日约 10%（2026-12-25 16:13 重置）。
 
 ## 1c. 第十二批：集成小哈三个包（2026-12-24 16:32 北京时间，基于 139d537）
 集成内容（只集成这三个，拓扑只用累积包）：
@@ -139,6 +155,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - `test/cmd_gap.js`：H3C/ASA 前置条件补齐（和华为同口径）、记录前置失败原因、PARTIAL 按实测更新；`test/gap_table.py`、`test/func_partial.js`（新）。
 
 ## 5. 下一步先改什么（按顺序）
+0. 第十三批已完成：拓扑 C 包（撤销/重做/框选）替换 B、扩展清单 382/382、H3C Ambiguous 报错，见第 1d 节。
 0. 第十二批已完成：集成 nex_diag 第七批（520）、拓扑累积包（35）、A 批命令补全（58），见第 1c 节。
 0. 第十一批已完成：分区框拖动、端口名悬停显示、拓扑图库（见第 4 节）。验收：`python3 test/e2e_lib.py` 21/21。
 1. **三模块已集成（2026-12-24 第十批）**：小哈的 nex_diag 包（SHA256 f2afd793…d6c3，主人核对过）原样放在 `nex_diag/`，**算法文件不改**；集成层只有 `diag_ui.js`（三个弹窗 + 画布动画 + 故障点红框），用 `NEX_SIDE.register` 接到左栏，「待集成」已消失。

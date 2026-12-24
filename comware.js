@@ -284,6 +284,7 @@
         .replace(/^Error: Wrong parameter found at '\^' position\.$/, '% Wrong parameter found at \'^\' position.')
         .replace(/^Error: Incomplete command found at '\^' position\.$/, '% Incomplete command found at \'^\' position.')
         .replace(/^Error: Too many parameters found at '\^' position\.$/, '% Too many parameters found at \'^\' position.')
+        .replace(/^Error: Ambiguous command found at '\^' position\.$/, '% Ambiguous command found at \'^\' position.')
         .replace(CW_RE, function (all, msg) { return CW_MSG[msg] || cwText(msg); });
     });
   }
