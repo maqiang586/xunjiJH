@@ -223,6 +223,10 @@
       }
       // Comware 缺省就是 access 口，真机配置里不显示 port link-type access
       if (l === ' port link-type access') return;
+      // Trunk：Comware 配置里放行列表带上缺省的 VLAN 1（port trunk permit vlan 1 10 20）；去掉 VLAN 1 时写 undo port trunk permit vlan 1
+      if (l === ' undo port trunk allow-pass vlan 1') { out.push(' undo port trunk permit vlan 1'); out.__noV1 = true; return; }
+      if ((m = /^ port trunk (?:allow-pass|permit) vlan (.+)$/.exec(l))) { out.push(' port trunk permit vlan ' + (m[1] === '2 to 4094' && !out.__noV1 ? 'all' : (out.__noV1 ? '' : '1 ') + m[1])); out.__noV1 = false; return; }
+      if (/^interface /.test(l)) out.__noV1 = false;
       l = l.replace(/\bVlanif(\d+)/g, 'Vlan-interface$1').replace(/\bEth-Trunk(\d+)/g, 'Bridge-Aggregation$1')
         .replace(/^ port default vlan (\d+)$/, ' port access vlan $1').replace(/^ eth-trunk (\d+)$/, ' port link-aggregation group $1')
         .replace(/^ undo portswitch$/, ' port link-mode route').replace(/^ stp edged-port enable$/, ' stp edged-port')
@@ -343,7 +347,8 @@
     var NX = root.NEX;
     if (NX && NX.notesOn && NX.noteFor && line && !res.failed && !/\?$/.test(line) && !/^(y|n|yes|no)$/i.test(line) && !(dev.cli && dev.cli.pending)
       && !(res.lines || []).some(function (l) { return typeof l === 'string' && (/^# 备注/.test(l) || /^%/.test(l)); })) {
-      var nt = NX.noteFor(line, prevView) || (vrpFirst && vrpFirst !== line ? NX.noteFor(vrpFirst, prevView) : '');
+      // 先按落地的华为写法找（语义准确），再按 H3C 原写法找：H3C 原写法常被前缀误配到别的命令（如 port trunk permit 配成 port-group）
+      var nt = (vrpFirst && vrpFirst !== line ? NX.noteFor(vrpFirst, prevView) : '') || NX.noteFor(line, prevView);
       if (nt) res.lines = (res.lines || []).concat(['# 备注：' + nt]);
     }
     if (pipe) {

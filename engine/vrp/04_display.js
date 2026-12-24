@@ -445,20 +445,15 @@
       if (!role || role === 'disabled') continue;
       const roleStr = role === 'root' ? 'ROOT' : role === 'designated' ? 'DESI' : 'ALTE';
       const stateStr = role === 'alternate' ? 'DISCARDING' : 'FORWARDING';
-      rows.push({ vlan: E.portVlan(p), port: p.name, role: roleStr, state: stateStr });
+      // 保护列：BPDU 保护（边缘口）/ 根保护 / 环路保护，没有写 NONE（VRP display stp brief 样例）
+      const xl = ((dev.xcfg && dev.xcfg.ifc && dev.xcfg.ifc[p.name]) || []).map((e) => e.t).join('|');
+      const prot = p.stpEdged && ((dev.stp && dev.stp.bpduProtection) || p.bpduProtect) ? 'BPDU' : /root-protection/.test(xl) ? 'ROOT' : /loop-protection/.test(xl) ? 'LOOP' : 'NONE';
+      rows.push({ port: p.name, role: roleStr, state: stateStr, prot });
     }
-    const out = [
-      `CIST Bridge         :${String(dev.stp.priority)} .${E.macOf(dev).replace(/:/g, '-').toLowerCase()}`,
-      `Bridge Times        : Hello 2s MaxAge 20s FwDly 15s MaxHop 20`,
-      '',
-      'MSTID  Port                        Role  STP State    Protection'
-    ];
-    if (!rows.length) {
-      out.push('(no STP enabled ports)');
-      return out;
-    }
+    // 真机 display stp brief 只有表格：MSTID 是生成树实例号（CIST 为 0），端口写全称
+    const out = [' MSTID  Port                        Role  STP State     Protection'];
     for (const r of rows) {
-      out.push(padStart(r.vlan, 5) + '  ' + padEnd(r.port.replace('GigabitEthernet', 'GE'), 28) + padEnd(r.role, 6) + padEnd(r.state, 13) + 'NONE');
+      out.push('   0    ' + padEnd(r.port, 28) + padEnd(r.role, 6) + padEnd(r.state, 16) + r.prot);
     }
     return out;
   }
@@ -467,7 +462,7 @@
     E.recomputeStp();
     const st = dev.stpState || {};
     return [
-      `-------[CIST Global Info][Mode RSTP]-------`,
+      `-------[CIST Global Info][Mode ${String((dev.stp && dev.stp.mode) || 'mstp').toUpperCase()}]-------`,
       `CIST Bridge         :${String(dev.stp.priority)} .${E.macOf(dev).replace(/:/g, '-').toLowerCase()}`,
       `Config Times        : Hello 2s MaxAge 20s FwDly 15s MaxHop 20`,
       `Active Times        : Hello 2s MaxAge 20s FwDly 15s MaxHop 20`,

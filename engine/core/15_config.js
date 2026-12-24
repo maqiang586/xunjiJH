@@ -29,10 +29,13 @@
     if (p.desc) lines.push(` description ${p.desc}`);
     if (p.mode === 'trunk') {
       lines.push(' port link-type trunk');
+      // 真机 display current-configuration：VLAN 1 是缺省放行的不写；去掉了才写 undo port trunk allow-pass vlan 1；全放行写 2 to 4094
       if (p.allowedVlans === 'all') {
-        lines.push(' port trunk allow-pass vlan all');
-      } else if (Array.isArray(p.allowedVlans) && p.allowedVlans.length) {
-        lines.push(` port trunk allow-pass vlan ${vlanListCfg(p.allowedVlans)}`);
+        lines.push(' port trunk allow-pass vlan 2 to 4094');
+      } else if (Array.isArray(p.allowedVlans)) {
+        if (!p.allowedVlans.includes(1)) lines.push(' undo port trunk allow-pass vlan 1');
+        const rest = p.allowedVlans.filter((v) => v !== 1);
+        if (rest.length) lines.push(` port trunk allow-pass vlan ${vlanListCfg(rest)}`);
       }
     }
     if (p.mode === 'hybrid') {
@@ -230,7 +233,7 @@
     }
     // STP 全局参数：非缺省才写，缺省不写（导入时缺省值由设备模板给）
     const stpLines = [];
-    if (dev.stp && dev.stp.mode && dev.stp.mode !== 'rstp') stpLines.push(`stp mode ${dev.stp.mode}`);
+    if (dev.stp && dev.stp.mode && dev.stp.mode !== 'mstp') stpLines.push(`stp mode ${dev.stp.mode}`);
     if (dev.stp && dev.stp.priority != null && dev.stp.priority !== 32768) stpLines.push(`stp priority ${dev.stp.priority}`);
     if (stpLines.length) {
       out.push(...stpLines);

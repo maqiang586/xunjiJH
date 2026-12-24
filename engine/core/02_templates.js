@@ -156,7 +156,7 @@
       ospf: { enabled: false, pid: null, routerId: null, areas: [], ifaces: [] },
       // RIP：version 只影响回显（本模拟器两种版本都按「有类网络 + 跳数」收敛）
       rip: { enabled: false, pid: null, version: 1, networks: [], silent: [] },
-      stp: { mode: 'rstp', priority: 32768 },
+      stp: { mode: 'mstp', priority: 32768 }, // 真机缺省 MSTP（VRP / Comware 手册 stp mode 缺省值）
       ipv6Enabled: false, // 系统视图执行 ipv6 之后才为 true（与真机一致）
       // 设备管理：Telnet/SSH 登录 + AAA 本地用户 + VTY 认证
       telnetServer: false,
@@ -264,7 +264,7 @@
     if (!Array.isArray(dev.rip.networks)) dev.rip.networks = [];
     if (!Array.isArray(dev.rip.silent)) dev.rip.silent = [];
     if (dev.rip.version == null) dev.rip.version = 1;
-    if (!dev.stp) dev.stp = { mode: 'rstp', priority: 32768 };
+    if (!dev.stp) dev.stp = { mode: 'mstp', priority: 32768 };
     if (!dev.aaa) dev.aaa = { enabled: false, users: [] };
     if (!Array.isArray(dev.aaa.users)) dev.aaa.users = [];
     if (!dev.vty) dev.vty = { authMode: 'none', protocol: 'all', idleTimeout: 10, password: null };

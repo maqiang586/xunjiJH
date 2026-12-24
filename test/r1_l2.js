@@ -16,12 +16,12 @@ setTimeout(() => {
   R['华为 access 口带 link-type'] = /interface GigabitEthernet0\/0\/1\n port link-type access\n port default vlan 10/.test(cc);
   R['H3C vlan 分段（含 vlan 1）'] = /vlan 1\n#\nvlan 10\n#\nvlan 20\n#/.test(c3);
   R['H3C access 只写 port access vlan'] = /interface GigabitEthernet1\/0\/1\n port access vlan 10\n#/.test(c3);
-  R['H3C trunk 写 port trunk permit vlan'] = c3.includes(' port trunk permit vlan 10 20');
+  R['H3C trunk 写 port trunk permit vlan'] = c3.includes(' port trunk permit vlan 1 10 20');
   R['H3C 三层口写 Vlan-interface'] = c3.includes('interface Vlan-interface10') && !/Vlanif|allow-pass|port default vlan|vlan batch/.test(c3);
   const pv = X(hw, 'display port vlan').join('\n');
-  R['华为 display port vlan 放行列表 10 20 30-33'] = /GigabitEthernet0\/0\/2\s+trunk\s+10\s+10 20 30-33/.test(pv);
+  R['华为 display port vlan 放行列表 1 10 20 30-33'] = /GigabitEthernet0\/0\/2\s+trunk\s+10\s+1 10 20 30-33/.test(pv);
   const pt = X(h3, 'display port trunk').join('\n');
-  R['H3C display port trunk'] = /GE1\/0\/2\s+1\s+10, 20/.test(pt);
+  R['H3C display port trunk'] = /GE1\/0\/2\s+1\s+1, 10, 20/.test(pt);
   // 导出文件：H3C 段用 Comware 写法；导出 → 清空 → 导入 → 再导出一致
   const t1 = NE.Import.buildText({ time: 'T' });
   const seg = t1.split('设备：SW2')[1] || '';

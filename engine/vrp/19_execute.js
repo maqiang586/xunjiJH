@@ -866,8 +866,10 @@
           const t = args[2];
           if (!['access', 'trunk', 'hybrid'].includes(t)) return errWrong(t);
           ports.forEach((p) => {
+            // 真机（VRP 手册 port link-type）：改成 trunk 后缺省只放行 VLAN 1，其余 VLAN 要 port trunk allow-pass vlan 追加
+            if (t === 'trunk' && p.mode !== 'trunk') p.allowedVlans = [1];
+            else if (t === 'access') p.allowedVlans = 'all';
             p.mode = t;
-            if (t === 'trunk' || t === 'access') p.allowedVlans = 'all';
           });
           return { lines: [] };
         }
@@ -882,7 +884,11 @@
           const list = vlanList(args.slice(4).join(' '));
           if (!list) return errWrong('port trunk allow-pass vlan');
           if (list !== 'all') list.forEach((v) => { if (!dev.vlans.includes(v)) dev.vlans.push(v); });
-          ports.forEach((p) => { p.allowedVlans = list; });
+          // 真机：allow-pass 是在已放行列表上追加，不是替换
+          ports.forEach((p) => {
+            if (list === 'all' || p.allowedVlans === 'all') { p.allowedVlans = 'all'; return; }
+            p.allowedVlans = [...new Set([...(p.allowedVlans || []), ...list])].sort((a, b) => a - b);
+          });
           return { lines: [] };
         }
         if (args[1] === 'hybrid') {
@@ -896,7 +902,14 @@
       }
       if (cmd === 'undo' && args[1] === 'port') {
         if (args[2] === 'trunk' && args[3] === 'allow-pass') {
-          ports.forEach((p) => { p.allowedVlans = []; });
+          // undo port trunk allow-pass vlan <列表> 只去掉列出的 VLAN；all 或不带列表时全部去掉
+          const rm = args[4] === 'vlan' && args[5] ? vlanList(args.slice(5).join(' ')) : 'all';
+          if (!rm) return errWrong('undo port trunk allow-pass vlan');
+          ports.forEach((p) => {
+            if (rm === 'all') { p.allowedVlans = []; return; }
+            const cur = p.allowedVlans === 'all' ? Array.from({ length: 4094 }, (_, i) => i + 1) : (p.allowedVlans || []);
+            p.allowedVlans = cur.filter((v) => !rm.includes(v));
+          });
           return { lines: [] };
         }
         if (args[2] === 'default') {

@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-24 17:25（北京时间）
+最后更新：2026-12-24 17:45（北京时间）
 
 ## 0. 规矩（主人定的，不要改）
 - 参考：拓扑编辑交互参考 GNS3 Web UI（GPL，只参考交互不拷代码）、eNSP 式拓扑（只看）；底座 NE_HWSIM（MIT）。
@@ -53,7 +53,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 | 批次 | 内容 | 验收标准 | 状态 |
 |---|---|---|---|
 | R1 | 华为/H3C 二层：VLAN、Access、Trunk、STP 的配置导出与显示。① `vlan batch` / trunk 放行列表连续号写成 `10 to 20`；② trunk `port trunk pvid vlan` 导出不丢；③ Access 口导出带 `port link-type access`；④ H3C 导出文件用 Comware 写法（`vlan 10` 分段、`port access vlan`、`port trunk permit vlan`、`Vlan-interface`），不再混华为写法；⑤ 去掉开头重复的 `#`；⑥ `display port vlan`、H3C `display port trunk` 按真机格式 | 新测试 r1_l2.js：导出文本逐行对照手册样例；导出→清空→导入→再导出一致；743 条 742/743 不回退；33/33、场景 10/10、e2e 全过 | 已完成 ✅（第十五批） |
-| R2 | 华为/H3C 二层协议行为：Trunk 默认放行 VLAN 1（`undo port trunk allow-pass vlan 1`）、STP 默认模式 MSTP（真机缺省）及导出、`display stp brief` 端口角色/状态、边缘口与 BPDU 保护 | 连通性按真机（VLAN 1 走 trunk）；33 实验对照基线同步说明；STP 根桥/阻塞口与三模块 stpView 一致 | 未开始 |
+| R2 | 华为/H3C 二层协议行为：Trunk 默认放行 VLAN 1（`undo port trunk allow-pass vlan 1`）、STP 默认模式 MSTP（真机缺省）及导出、`display stp brief` 端口角色/状态、边缘口与 BPDU 保护 | 连通性按真机（VLAN 1 走 trunk）；33 实验对照基线同步说明；STP 根桥/阻塞口与三模块 stpView 一致 | 已完成 ✅（第十六批） |
 | R3 | 三层：接口 IP、静态路由、OSPF、RIP。`display ip routing-table` 格式与优先级/开销、OSPF 邻居状态（Down/Init/2-Way/ExStart/Exchange/Loading/Full）与 DR/BDR、默认值（cost、hello/dead）与导出顺序 | display 输出逐字段对照手册样例；路由表优先级（直连 0、OSPF 10、静态 60、RIP 100）一致；OSPF 实验往返一致 | 未开始 |
 | R4 | ACL / NAT / 防火墙：规则号缺省步长 5、`display acl` 计数格式、NAT Easy IP/地址池/NAT Server 导出与 `display nat session`、安全策略缺省动作 | ACL/NAT 实验对照；导出语法逐行对照手册 | 未开始 |
 | R5 | DHCP、VRRP、链路聚合（Eth-Trunk/Bridge-Aggregation/Port-channel，LACP 状态） | display 格式、协商规则对照手册；func_partial LACP 7 组合不回退 | 未开始 |
@@ -74,6 +74,22 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 重启保存：保存/重启/丢失行为按真机（R9）；重启按瞬时完成，不模拟启动耗时与 BootROM 交互。
 - 协议定时器按简化处理（收敛瞬时）；大规模表项容量不模拟；加密只模拟协商结果；SNMP/NTP/Syslog/AAA 只在拓扑内通信；版本间细小差异以基准版本为准。
 - 安排顺序理由：先做二层/三层/安全（R1–R8，配置能不能直接上真机，影响最大）；R9 重启保存紧随其后（影响「配置是否丢」）；R10–R12 是显示类，改动独立、风险小；R13 时延丢包会动 ping 回显，放最后并保证默认值下实验结果不变。
+
+## 1h. 第十六批：真机对齐 R2（华为/H3C 二层协议行为，2026-12-24 17:45 北京时间）
+| 改了什么 | 文件 | 对照依据 |
+|---|---|---|
+| Trunk 缺省只放行 VLAN 1（原来改成 trunk 就放行全部）；`port trunk allow-pass vlan` 改为追加；`undo port trunk allow-pass vlan <列表>` 只删列出的 | engine/vrp/19_execute.js | VRP 命令参考 port link-type / port trunk allow-pass vlan（缺省 VLAN 1 放行，命令为追加） |
+| 导出：VLAN 1 不写；去掉 VLAN 1 写 `undo port trunk allow-pass vlan 1`；全放行写 `2 to 4094` | engine/core/15_config.js | VRP display current-configuration 样例 |
+| H3C：配置写 `port trunk permit vlan 1 10 …`，去掉 VLAN 1 写 `undo port trunk permit vlan 1`；`display port trunk` 列表含 1 | comware.js | Comware 7 display current-configuration / display port trunk 样例（**H3C 列表含 VLAN 1 的写法待真机核对**） |
+| STP 缺省模式改 MSTP，`stp mode` 非缺省才导出；`display stp` 显示实际模式 | 02_templates.js、15_config.js、04_display.js | VRP / Comware 手册 stp mode 缺省值 MSTP |
+| `display stp brief` 改真机格式：只有表格、MSTID 为实例号 0、端口全称、保护列 BPDU/ROOT/LOOP/NONE | engine/vrp/04_display.js | VRP display stp brief 输出样例 |
+| **STP 端口角色按 802.1D/802.1w 标准算**：根路径开销（GE 20000、10GE 2000、FE 200000）、根端口、每条链路一端指定口一端替代口（原来环路两端都阻塞） | engine/core/13_stp.js | IEEE 802.1D/802.1w；VRP 缺省 dot1t 开销 |
+| 边缘口 + BPDU 保护：边缘口收到交换机 BPDU 即 error-down（运行态，不改配置），日志 `MSTP/4/BPDU_PROTECTION` | 13_stp.js、04_l2l3.js、03_net.js | VRP stp bpdu-protection 说明与日志原文 |
+| H3C 中文备注先按落地的华为写法找（`port trunk permit vlan` 原来被误配成 port-group 的备注） | comware.js | — |
+- 验收：新测试 `test/r2_l2.js` 20/20（VLAN 1 走 trunk、未放行不通、追加与 undo、导出、H3C 写法、导出→导入→再导出、MSTP 缺省、stp brief 格式、根桥与阻塞口和三模块 stpView 一致、BPDU 保护）。三模块 engine_compare STP 根桥 21/21。
+- 33 实验：对照基线 `test/ref.html` 打了同样的 19_execute/15_config/02_templates 改动（备份 `ref_before_r2.html`）；另用改前基线对照，33 个实验成品配置与连通性**无变化**（实验答案都显式写了 allow-pass，且没用 stp mode）。
+- 全量回归：743 条 742/743；扩展 382/382、往返 3/3；33/33、对照差异 0；场景 10/10；三模块 520/520；A 批 58/58；A 批 6 条 8/8；R1 14/14；诊断集成 84/84；拓扑 C 29/29、35/35、41/41（偶发一次超时，重跑通过）、30/30；e2e_web 19/19、e2e_lib 21/21、e2e_cli 6/6；ACL 默认拒绝 3/3。
+- 还没对齐：MSTP 多实例（instance 映射只记配置，按 VLAN 各算一棵）、STP 定时器与收敛过程、根保护/环路保护的实际动作、端口 priority 参与选举（目前用端口序号）。
 
 ## 1g. 第十五批：真机对齐 R1（华为/H3C 二层导出与显示，2026-12-24 17:25 北京时间）
 | 改了什么 | 文件 | 对照依据 |
@@ -226,6 +242,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - `test/cmd_gap.js`：H3C/ASA 前置条件补齐（和华为同口径）、记录前置失败原因、PARTIAL 按实测更新；`test/gap_table.py`、`test/func_partial.js`（新）。
 
 ## 5. 下一步先改什么（按顺序）
+0. 第十六批已完成：真机对齐 R2，见第 1h 节。下一步 R3（三层）。
 0. 第十五批已完成：真机对齐 R1，见第 1g 节。下一步 R2（二层协议行为）。
 0. 第十四批已完成：A 批 6 条判错按真机、ping 查回程 ACL，见第 1e 节。下一步：Windows 软件包发布。
 0. 第十三批已完成：拓扑 C 包（撤销/重做/框选）替换 B、扩展清单 382/382、H3C Ambiguous 报错，见第 1d 节。

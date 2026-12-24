@@ -7,7 +7,7 @@
 
   /** 判断某端口在给定 VLAN 域下能否通行（作为二层口） */
   function portPassesVlan(port, vlanId) {
-    if (!port || port.shutdown) return false;
+    if (!port || port.shutdown || port.errDown) return false;
     if (port.mode === 'routed') return false;
     if (port.mode === 'access') return port.vlan === vlanId;
     if (port.mode === 'trunk' || port.mode === 'hybrid') {

@@ -1690,7 +1690,7 @@
       ospf: { enabled: false, pid: null, routerId: null, areas: [], ifaces: [] },
       // RIP：version 只影响回显（本模拟器两种版本都按「有类网络 + 跳数」收敛）
       rip: { enabled: false, pid: null, version: 1, networks: [], silent: [] },
-      stp: { mode: 'rstp', priority: 32768 },
+      stp: { mode: 'mstp', priority: 32768 }, // 真机缺省 MSTP（VRP / Comware 手册 stp mode 缺省值）
       ipv6Enabled: false, // 系统视图执行 ipv6 之后才为 true（与真机一致）
       // 设备管理：Telnet/SSH 登录 + AAA 本地用户 + VTY 认证
       telnetServer: false,
@@ -1798,7 +1798,7 @@
     if (!Array.isArray(dev.rip.networks)) dev.rip.networks = [];
     if (!Array.isArray(dev.rip.silent)) dev.rip.silent = [];
     if (dev.rip.version == null) dev.rip.version = 1;
-    if (!dev.stp) dev.stp = { mode: 'rstp', priority: 32768 };
+    if (!dev.stp) dev.stp = { mode: 'mstp', priority: 32768 };
     if (!dev.aaa) dev.aaa = { enabled: false, users: [] };
     if (!Array.isArray(dev.aaa.users)) dev.aaa.users = [];
     if (!dev.vty) dev.vty = { authMode: 'none', protocol: 'all', idleTimeout: 10, password: null };
@@ -1951,7 +1951,7 @@
     /** 端口是否 up（没被 shutdown 且（已连线 或 是 Vlanif 承载口）） */
     portUp(device, port) {
       if (!port) return false;
-      if (port.shutdown) return false;
+      if (port.shutdown || port.errDown) return false; // errDown：BPDU 保护等运行态关闭
       if (isHost(device)) return !!port.cableId;
       return !!port.cableId;
     }
@@ -1966,7 +1966,7 @@
 
   /** 判断某端口在给定 VLAN 域下能否通行（作为二层口） */
   function portPassesVlan(port, vlanId) {
-    if (!port || port.shutdown) return false;
+    if (!port || port.shutdown || port.errDown) return false;
     if (port.mode === 'routed') return false;
     if (port.mode === 'access') return port.vlan === vlanId;
     if (port.mode === 'trunk' || port.mode === 'hybrid') {
@@ -4118,13 +4118,27 @@
     const switches = Net.devices.filter((d) => d.type === 'switch');
     if (!switches.length) return;
 
+    // BPDU 保护（VRP 手册 stp bpdu-protection）：边缘口收到对端交换机的 BPDU 就被 error-down，不再转发；
+    // 对端是终端（PC/服务器/路由器）不发 BPDU，不受影响。只置运行态标记，不改配置。
+    for (const sw of switches) {
+      for (const p of sw.ports) {
+        const prot = (sw.stp && sw.stp.bpduProtection) || p.bpduProtect;
+        const peer = p.cableId && !p.shutdown ? Net.peerOf(sw, p) : null;
+        const was = !!p.errDown;
+        p.errDown = !!(prot && p.stpEdged && peer && peer.device && peer.device.type === 'switch' && peer.port && peer.port.mode !== 'routed');
+        if (p.errDown && !was && Array.isArray(sw.logs)) {
+          sw.logs.push({ t: `%${new Date().toISOString().slice(0, 10)} ${sw.hostname} MSTP/4/BPDU_PROTECTION: This edged-port ${p.name} that enabled BPDU-Protection will be shutdown, because it received BPDU packet!`, c: 'warn' });
+        }
+      }
+    }
+
     // 收集所有 VLAN 域
     const vlans = new Set();
     for (const sw of switches) for (const p of sw.ports) if (p.mode !== 'routed') vlans.add(portVlan(p));
     for (const sw of switches) for (const vi of sw.vlanifs) vlans.add(vi.vlanId);
 
     for (const vlan of vlans) {
-      const members = switches.filter((sw) => sw.ports.some((p) => !p.shutdown && p.cableId && portPassesVlan(p, vlan)));
+      const members = switches.filter((sw) => sw.ports.some((p) => !p.shutdown && !p.errDown && p.cableId && portPassesVlan(p, vlan)));
       if (members.length < 1) continue;
 
       // 每台交换机在该 VLAN 的角色
@@ -4137,7 +4151,7 @@
       for (const m of members) adjL.set(m.id, []);
       for (const m of members) {
         for (const p of m.ports) {
-          if (p.shutdown || !p.cableId || !portPassesVlan(p, vlan)) continue;
+          if (p.shutdown || p.errDown || !p.cableId || !portPassesVlan(p, vlan)) continue;
           const peer = Net.peerOf(m, p);
           if (!peer || !peer.device || peer.device.type !== 'switch') continue;
           if (!portPassesVlan(peer.port, vlan)) continue;
@@ -4145,19 +4159,40 @@
         }
       }
 
-      // 从根做 BFS 生成树
-      const inTree = new Set(); // "devId:portId"
-      const visited = new Set([root.id]);
-      const q = [root.id];
-      while (q.length) {
-        const cur = q.shift();
-        for (const e of adjL.get(cur) || []) {
-          if (visited.has(e.peerId)) continue;
-          visited.add(e.peerId);
-          inTree.add(`${cur}:${e.portId}`);
-          inTree.add(`${e.peerId}:${e.peerPortId}`);
-          q.push(e.peerId);
+      // 按 802.1D/802.1w 标准算端口角色（VRP / Comware 一致）：
+      // 根路径开销用端口缺省开销（dot1t：GE 20000、10GE 2000、FE 200000）；
+      // 根端口 = (到根开销, 对端桥 ID, 对端端口号) 最小的口；每条链路上 (到根开销, 桥 ID, 端口号) 小的一端为指定口，另一端不是根端口就是替代口（阻塞）。
+      const pcost = (p) => /^(XGigabit|10GE|Ten-Gigabit)/i.test(p.name) ? 2000 : /^(GigabitEthernet|GE)/i.test(p.name) ? 20000 : /^(Eth-Trunk|Bridge-Aggregation)/i.test(p.name) ? 10000 : 200000;
+      const pidx = (d, pid) => d.ports.findIndex((x) => x.id === pid);
+      const dist = new Map([[root.id, 0]]);
+      for (let changed = true, guard = 0; changed && guard < 64; guard++) {
+        changed = false;
+        for (const m of members) for (const e of adjL.get(m.id) || []) {
+          if (!dist.has(e.peerId)) continue;
+          const c = dist.get(e.peerId) + pcost(m.ports.find((x) => x.id === e.portId));
+          if (m.id !== root.id && (!dist.has(m.id) || c < dist.get(m.id))) { dist.set(m.id, c); changed = true; }
         }
+      }
+      const rootPort = new Map();
+      for (const m of members) {
+        if (m.id === root.id || !dist.has(m.id)) continue;
+        let best = null;
+        for (const e of adjL.get(m.id) || []) {
+          const pd = swOf.get(e.peerId); if (!pd || !dist.has(e.peerId)) continue;
+          const key = [dist.get(e.peerId) + pcost(m.ports.find((x) => x.id === e.portId)), bridgeId(pd), pidx(pd, e.peerPortId), pidx(m, e.portId)];
+          if (!best || key[0] < best.key[0] || (key[0] === best.key[0] && (key[1] < best.key[1] || (key[1] === best.key[1] && (key[2] < best.key[2] || (key[2] === best.key[2] && key[3] < best.key[3])))))) best = { key, portId: e.portId };
+        }
+        if (best) rootPort.set(m.id, best.portId);
+      }
+      const better = (x, y) => x[0] < y[0] || (x[0] === y[0] && (x[1] < y[1] || (x[1] === y[1] && x[2] < y[2])));
+      const segRole = new Map(); // "devId:portId" → 'designated' | 'root' | 'alternate'
+      for (const m of members) for (const e of adjL.get(m.id) || []) {
+        const pd = swOf.get(e.peerId); if (!pd) continue;
+        const me = [dist.has(m.id) ? dist.get(m.id) : Infinity, bridgeId(m), pidx(m, e.portId)];
+        const him = [dist.has(pd.id) ? dist.get(pd.id) : Infinity, bridgeId(pd), pidx(pd, e.peerPortId)];
+        const k = `${m.id}:${e.portId}`;
+        if (better(me, him)) segRole.set(k, 'designated');
+        else segRole.set(k, rootPort.get(m.id) === e.portId ? 'root' : 'alternate');
       }
 
       for (const m of members) {
@@ -4173,11 +4208,8 @@
             m.stpState.portRole[p.id] = 'disabled';
             continue;
           }
-          m.stpState.portRole[p.id] = inTree.has(`${m.id}:${p.id}`) ? (m.stpState.isRoot ? 'designated' : 'root') : 'alternate';
-        }
-        // 根桥端口统一为 designated
-        if (m.stpState.isRoot) {
-          for (const p of m.ports) if (m.stpState.portRole[p.id] === 'root') m.stpState.portRole[p.id] = 'designated';
+          // 接终端 / 路由器的口：没有对端 BPDU，就是指定口
+          m.stpState.portRole[p.id] = segRole.get(`${m.id}:${p.id}`) || 'designated';
         }
       }
     }
@@ -4339,10 +4371,13 @@
     if (p.desc) lines.push(` description ${p.desc}`);
     if (p.mode === 'trunk') {
       lines.push(' port link-type trunk');
+      // 真机 display current-configuration：VLAN 1 是缺省放行的不写；去掉了才写 undo port trunk allow-pass vlan 1；全放行写 2 to 4094
       if (p.allowedVlans === 'all') {
-        lines.push(' port trunk allow-pass vlan all');
-      } else if (Array.isArray(p.allowedVlans) && p.allowedVlans.length) {
-        lines.push(` port trunk allow-pass vlan ${vlanListCfg(p.allowedVlans)}`);
+        lines.push(' port trunk allow-pass vlan 2 to 4094');
+      } else if (Array.isArray(p.allowedVlans)) {
+        if (!p.allowedVlans.includes(1)) lines.push(' undo port trunk allow-pass vlan 1');
+        const rest = p.allowedVlans.filter((v) => v !== 1);
+        if (rest.length) lines.push(` port trunk allow-pass vlan ${vlanListCfg(rest)}`);
       }
     }
     if (p.mode === 'hybrid') {
@@ -4540,7 +4575,7 @@
     }
     // STP 全局参数：非缺省才写，缺省不写（导入时缺省值由设备模板给）
     const stpLines = [];
-    if (dev.stp && dev.stp.mode && dev.stp.mode !== 'rstp') stpLines.push(`stp mode ${dev.stp.mode}`);
+    if (dev.stp && dev.stp.mode && dev.stp.mode !== 'mstp') stpLines.push(`stp mode ${dev.stp.mode}`);
     if (dev.stp && dev.stp.priority != null && dev.stp.priority !== 32768) stpLines.push(`stp priority ${dev.stp.priority}`);
     if (stpLines.length) {
       out.push(...stpLines);
@@ -5748,20 +5783,15 @@
       if (!role || role === 'disabled') continue;
       const roleStr = role === 'root' ? 'ROOT' : role === 'designated' ? 'DESI' : 'ALTE';
       const stateStr = role === 'alternate' ? 'DISCARDING' : 'FORWARDING';
-      rows.push({ vlan: E.portVlan(p), port: p.name, role: roleStr, state: stateStr });
+      // 保护列：BPDU 保护（边缘口）/ 根保护 / 环路保护，没有写 NONE（VRP display stp brief 样例）
+      const xl = ((dev.xcfg && dev.xcfg.ifc && dev.xcfg.ifc[p.name]) || []).map((e) => e.t).join('|');
+      const prot = p.stpEdged && ((dev.stp && dev.stp.bpduProtection) || p.bpduProtect) ? 'BPDU' : /root-protection/.test(xl) ? 'ROOT' : /loop-protection/.test(xl) ? 'LOOP' : 'NONE';
+      rows.push({ port: p.name, role: roleStr, state: stateStr, prot });
     }
-    const out = [
-      `CIST Bridge         :${String(dev.stp.priority)} .${E.macOf(dev).replace(/:/g, '-').toLowerCase()}`,
-      `Bridge Times        : Hello 2s MaxAge 20s FwDly 15s MaxHop 20`,
-      '',
-      'MSTID  Port                        Role  STP State    Protection'
-    ];
-    if (!rows.length) {
-      out.push('(no STP enabled ports)');
-      return out;
-    }
+    // 真机 display stp brief 只有表格：MSTID 是生成树实例号（CIST 为 0），端口写全称
+    const out = [' MSTID  Port                        Role  STP State     Protection'];
     for (const r of rows) {
-      out.push(padStart(r.vlan, 5) + '  ' + padEnd(r.port.replace('GigabitEthernet', 'GE'), 28) + padEnd(r.role, 6) + padEnd(r.state, 13) + 'NONE');
+      out.push('   0    ' + padEnd(r.port, 28) + padEnd(r.role, 6) + padEnd(r.state, 16) + r.prot);
     }
     return out;
   }
@@ -5770,7 +5800,7 @@
     E.recomputeStp();
     const st = dev.stpState || {};
     return [
-      `-------[CIST Global Info][Mode RSTP]-------`,
+      `-------[CIST Global Info][Mode ${String((dev.stp && dev.stp.mode) || 'mstp').toUpperCase()}]-------`,
       `CIST Bridge         :${String(dev.stp.priority)} .${E.macOf(dev).replace(/:/g, '-').toLowerCase()}`,
       `Config Times        : Hello 2s MaxAge 20s FwDly 15s MaxHop 20`,
       `Active Times        : Hello 2s MaxAge 20s FwDly 15s MaxHop 20`,
@@ -9102,8 +9132,10 @@
           const t = args[2];
           if (!['access', 'trunk', 'hybrid'].includes(t)) return errWrong(t);
           ports.forEach((p) => {
+            // 真机（VRP 手册 port link-type）：改成 trunk 后缺省只放行 VLAN 1，其余 VLAN 要 port trunk allow-pass vlan 追加
+            if (t === 'trunk' && p.mode !== 'trunk') p.allowedVlans = [1];
+            else if (t === 'access') p.allowedVlans = 'all';
             p.mode = t;
-            if (t === 'trunk' || t === 'access') p.allowedVlans = 'all';
           });
           return { lines: [] };
         }
@@ -9118,7 +9150,11 @@
           const list = vlanList(args.slice(4).join(' '));
           if (!list) return errWrong('port trunk allow-pass vlan');
           if (list !== 'all') list.forEach((v) => { if (!dev.vlans.includes(v)) dev.vlans.push(v); });
-          ports.forEach((p) => { p.allowedVlans = list; });
+          // 真机：allow-pass 是在已放行列表上追加，不是替换
+          ports.forEach((p) => {
+            if (list === 'all' || p.allowedVlans === 'all') { p.allowedVlans = 'all'; return; }
+            p.allowedVlans = [...new Set([...(p.allowedVlans || []), ...list])].sort((a, b) => a - b);
+          });
           return { lines: [] };
         }
         if (args[1] === 'hybrid') {
@@ -9132,7 +9168,14 @@
       }
       if (cmd === 'undo' && args[1] === 'port') {
         if (args[2] === 'trunk' && args[3] === 'allow-pass') {
-          ports.forEach((p) => { p.allowedVlans = []; });
+          // undo port trunk allow-pass vlan <列表> 只去掉列出的 VLAN；all 或不带列表时全部去掉
+          const rm = args[4] === 'vlan' && args[5] ? vlanList(args.slice(5).join(' ')) : 'all';
+          if (!rm) return errWrong('undo port trunk allow-pass vlan');
+          ports.forEach((p) => {
+            if (rm === 'all') { p.allowedVlans = []; return; }
+            const cur = p.allowedVlans === 'all' ? Array.from({ length: 4094 }, (_, i) => i + 1) : (p.allowedVlans || []);
+            p.allowedVlans = cur.filter((v) => !rm.includes(v));
+          });
           return { lines: [] };
         }
         if (args[2] === 'default') {
@@ -16313,6 +16356,10 @@
       }
       // Comware 缺省就是 access 口，真机配置里不显示 port link-type access
       if (l === ' port link-type access') return;
+      // Trunk：Comware 配置里放行列表带上缺省的 VLAN 1（port trunk permit vlan 1 10 20）；去掉 VLAN 1 时写 undo port trunk permit vlan 1
+      if (l === ' undo port trunk allow-pass vlan 1') { out.push(' undo port trunk permit vlan 1'); out.__noV1 = true; return; }
+      if ((m = /^ port trunk (?:allow-pass|permit) vlan (.+)$/.exec(l))) { out.push(' port trunk permit vlan ' + (m[1] === '2 to 4094' && !out.__noV1 ? 'all' : (out.__noV1 ? '' : '1 ') + m[1])); out.__noV1 = false; return; }
+      if (/^interface /.test(l)) out.__noV1 = false;
       l = l.replace(/\bVlanif(\d+)/g, 'Vlan-interface$1').replace(/\bEth-Trunk(\d+)/g, 'Bridge-Aggregation$1')
         .replace(/^ port default vlan (\d+)$/, ' port access vlan $1').replace(/^ eth-trunk (\d+)$/, ' port link-aggregation group $1')
         .replace(/^ undo portswitch$/, ' port link-mode route').replace(/^ stp edged-port enable$/, ' stp edged-port')
@@ -16433,7 +16480,8 @@
     var NX = root.NEX;
     if (NX && NX.notesOn && NX.noteFor && line && !res.failed && !/\?$/.test(line) && !/^(y|n|yes|no)$/i.test(line) && !(dev.cli && dev.cli.pending)
       && !(res.lines || []).some(function (l) { return typeof l === 'string' && (/^# 备注/.test(l) || /^%/.test(l)); })) {
-      var nt = NX.noteFor(line, prevView) || (vrpFirst && vrpFirst !== line ? NX.noteFor(vrpFirst, prevView) : '');
+      // 先按落地的华为写法找（语义准确），再按 H3C 原写法找：H3C 原写法常被前缀误配到别的命令（如 port trunk permit 配成 port-group）
+      var nt = (vrpFirst && vrpFirst !== line ? NX.noteFor(vrpFirst, prevView) : '') || NX.noteFor(line, prevView);
       if (nt) res.lines = (res.lines || []).concat(['# 备注：' + nt]);
     }
     if (pipe) {

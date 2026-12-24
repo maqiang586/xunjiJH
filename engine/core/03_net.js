@@ -119,7 +119,7 @@
     /** 端口是否 up（没被 shutdown 且（已连线 或 是 Vlanif 承载口）） */
     portUp(device, port) {
       if (!port) return false;
-      if (port.shutdown) return false;
+      if (port.shutdown || port.errDown) return false; // errDown：BPDU 保护等运行态关闭
       if (isHost(device)) return !!port.cableId;
       return !!port.cableId;
     }

@@ -26,8 +26,8 @@
 | 批次 | 内容 | 状态 |
 |---|---|---|
 | R1 | 华为/H3C 二层 VLAN·Access·Trunk 的配置导出与显示 | 已完成 ✅ |
-| R2 | 二层协议行为：Trunk 默认放行 VLAN 1、STP 缺省 MSTP、端口角色 | 进行中 |
-| R3 | 三层：接口 IP、静态路由、OSPF、RIP 的显示、状态与默认值 | 未开始 |
+| R2 | 二层协议行为：Trunk 默认放行 VLAN 1、STP 缺省 MSTP、端口角色 | 已完成 ✅ |
+| R3 | 三层：接口 IP、静态路由、OSPF、RIP 的显示、状态与默认值 | 进行中 |
 | R4 | ACL / NAT / 防火墙 | 未开始 |
 | R5 | DHCP、VRRP、链路聚合 LACP | 未开始 |
 | R6 | 思科 IOS / ASA 输出与配置顺序 | 未开始 |
