@@ -103,7 +103,9 @@
     for (const d of Net.devices) {
       const list = [];
       for (const i of d.ospfActiveIfaces || []) {
-        list.push({ network: networkOf(i.ip, i.mask), mask: i.mask, area: i.area });
+        // 末梢开销 = 通告该网段那台设备在这个接口上的开销（RFC 2328 stub link metric）；LoopBack 华为 0、思科 1
+        const stub = /^(LoopBack|Loopback)/.test(String(i.name || '')) ? (d.cisco ? 1 : 0) : ospfIfCost(d, i);
+        list.push({ network: networkOf(i.ip, i.mask), mask: i.mask, area: i.area, stub });
       }
       subnets.set(d.id, list);
     }
@@ -143,14 +145,15 @@
             if (mine.some((x) => x.network === s.network && x.mask === s.mask)) continue;
             const key = `${s.network}/${s.mask}`;
             const old = learned.get(key);
-            if (old && old.cost <= cur.cost) continue;
+            const tot = cur.cost + (s.stub || 0);
+            if (old && old.cost <= tot) continue;
             learned.set(key, {
               dest: s.network,
               mask: s.mask,
               nextHop: cur.nextHop,
               proto: 'OSPF',
               pre: 10,
-              cost: cur.cost,
+              cost: tot,
               ifaceName: cur.firstIface ? cur.firstIface.name : null,
               area: s.area
             });

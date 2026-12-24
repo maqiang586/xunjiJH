@@ -620,7 +620,10 @@
   R.show_ipib = function (dev) {
     var asa = fam(dev) === 'asa';
     var out = [pad('Interface', asa ? 27 : 23) + pad('IP-Address', 16) + 'OK? Method Status                Protocol'];
-    l3Rows(dev).forEach(function (r) { out.push(pad(r.n, asa ? 27 : 22) + ' ' + pad(r.ip, 15) + ' ' + 'YES ' + pad(asa && r.m === 'manual' ? 'CONFIG' : r.m, 7) + pad(r.st, 22) + r.pr); });
+    var rr = l3Rows(dev);
+    // ASA 列表里有管理口 Management1/1（缺省关）
+    if (asa && !rr.some(function (r) { return /^Management/.test(r.n); })) rr.push({ n: 'Management1/1', ip: 'unassigned', m: 'unset', st: 'administratively down', pr: 'down' });
+    rr.forEach(function (r) { out.push(pad(r.n, asa ? 26 : 22) + ' ' + pad(r.ip, 15) + ' ' + 'YES ' + pad(asa && r.m === 'manual' ? 'CONFIG' : r.m, 7) + pad(r.st, 22) + r.pr); });
     return ok(out);
   };
   R.show_ifst = function (dev) {
@@ -711,33 +714,68 @@
   function parseRoutes(dev) {
     var r = vrp(dev, ['display ip routing-table'], true), rows = [];
     r.out.forEach(function (l) {
-      var m = l.match(/^(\d+\.\d+\.\d+\.\d+)\/(\d+)\s+(\w+)\s+(\d+)\s+(\d+)\s+\S*\s+(\d+\.\d+\.\d+\.\d+)\s+(\S+)/);
+      // 华为路由表 R3 起目的地址右对齐（行首有空格），这里放宽行首
+      var m = l.match(/^\s*(\d+\.\d+\.\d+\.\d+)\/(\d+)\s+(\w+)\s+(\d+)\s+(\d+)\s+\S*\s+(\d+\.\d+\.\d+\.\d+)\s+(\S+)/);
       if (m) rows.push({ dest: m[1], len: +m[2], proto: m[3], pre: +m[4], cost: +m[5], nh: m[6], ifn: m[7] });
     });
-    return rows;
+    // 华为特有的 InLoopBack0 四条与子网广播 /32 不是思科路由表里的东西：只留本机接口地址的 /32（思科 L 路由）
+    var own = {};
+    dev.ports.forEach(function (p) { if (p.ip) own[p.ip] = 1; });
+    (dev.vlanifs || []).forEach(function (v) { if (v.ip) own[v.ip] = 1; });
+    (dev.subifs || []).forEach(function (v) { if (v.ip) own[v.ip] = 1; });
+    (dev.loopbacks || []).forEach(function (v) { if (v.ip) own[v.ip] = 1; });
+    return rows.filter(function (x) {
+      if (/^InLoopBack/i.test(x.ifn) || /^127\./.test(x.dest)) return false;
+      if (x.proto === 'Direct' && x.len === 32 && x.nh === '127.0.0.1' && !own[x.dest]) return false;
+      return true;
+    });
   }
   R.show_route = function (dev) {
     var asa = fam(dev) === 'asa', rows = parseRoutes(dev);
-    var out = ['Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP', '       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area',
+    var out = asa
+      // ASA 9.x 的 Codes 表头（多了 V - VPN、P、+、SI 几行），Gateway 行前没有空行
+      ? ['Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP', '       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area',
+        '       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2', '       E1 - OSPF external type 1, E2 - OSPF external type 2, V - VPN',
+        '       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2', '       ia - IS-IS inter area, * - candidate default, U - per-user static route',
+        '       o - ODR, P - periodic downloaded static route, + - replicated route', '       SI - Static InterArea']
+      : ['Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP', '       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area',
       '       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2', '       E1 - OSPF external type 1, E2 - OSPF external type 2',
       '       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2', '       * - candidate default, U - per-user static route, o - ODR', ''];
     var def = rows.find(function (x) { return x.dest === '0.0.0.0' && x.len === 0; });
     out.push(def ? 'Gateway of last resort is ' + def.nh + ' to network 0.0.0.0' : 'Gateway of last resort is not set', '');
     function ifn(n) { return asa ? (dev.cisco.asa.nameif[n] || cName(dev, n)) : cName(dev, n); }
     var order = rows.slice().sort(function (a, b) { return NE.ipToInt(a.dest) - NE.ipToInt(b.dest) || a.len - b.len; });
+    // IOS 按主类网络分组：同一主类下掩码都一样且不等于主类掩码 → "x/len is subnetted, N subnets"；掩码不一 → "x/8 is variably subnetted, N subnets, M masks"
+    function classLen(ip) { var o = +ip.split('.')[0]; return o < 128 ? 8 : o < 192 ? 16 : o < 224 ? 24 : 32; }
+    function major(ip, l) { return NE.intToIp((NE.ipToInt(ip) & (l === 0 ? 0 : (0xffffffff << (32 - l)) >>> 0)) >>> 0); }
+    var groups = {};
+    if (!asa) order.forEach(function (x) { var cl = classLen(x.dest); if (x.len < cl) return; var k = major(x.dest, cl); (groups[k] = groups[k] || { cl: cl, rows: [] }).rows.push(x); });
+    var shown = {};
     order.forEach(function (x) {
+      if (!asa) {
+        var cl = classLen(x.dest), k = major(x.dest, cl), g = x.len >= cl ? groups[k] : null;
+        if (g && !shown[k]) {
+          shown[k] = 1;
+          var masks = {}; g.rows.forEach(function (y) { masks[y.len] = 1; });
+          var mk = Object.keys(masks);
+          if (mk.length > 1) out.push('      ' + k + '/' + cl + ' is variably subnetted, ' + g.rows.length + ' subnets, ' + mk.length + ' masks');
+          else if (+mk[0] !== cl) out.push('      ' + k + '/' + mk[0] + ' is subnetted, ' + g.rows.length + ' subnet' + (g.rows.length > 1 ? 's' : ''));
+          else g.flat = true;
+        }
+        x._in = !!(g && !g.flat);
+      }
       var code, txt;
       if (x.proto === 'Direct') {
-        if (x.len === 32 && x.nh === '127.0.0.1') { if (asa) return; code = 'L'; } else code = 'C';
+        if (x.len === 32 && x.nh === '127.0.0.1') code = 'L'; else code = 'C';
         txt = x.dest + '/' + x.len + ' is directly connected, ' + ifn(x.ifn);
         if (asa) txt = x.dest + ' ' + lenToMask(x.len) + ' is directly connected, ' + ifn(x.ifn);
       } else {
         code = x.proto === 'Static' ? 'S' : x.proto === 'OSPF' ? 'O' : x.proto === 'RIP' ? 'R' : '?';
         if (x.dest === '0.0.0.0' && x.len === 0) code += '*';
         var ad = x.proto === 'Static' ? 1 : x.proto === 'OSPF' ? 110 : x.proto === 'RIP' ? 120 : x.pre;
-        txt = (asa ? x.dest + ' ' + lenToMask(x.len) : x.dest + '/' + x.len) + ' [' + ad + '/' + x.cost + '] via ' + x.nh + (x.proto === 'Static' ? '' : ', 00:00:12') + ', ' + ifn(x.ifn);
+        txt = (asa ? x.dest + ' ' + lenToMask(x.len) : x.dest + '/' + x.len) + ' [' + ad + '/' + x.cost + '] via ' + x.nh + (x.proto === 'Static' ? (asa ? ', ' + ifn(x.ifn) : '') : ', 00:00:12, ' + ifn(x.ifn));
       }
-      out.push(pad(code, asa ? 4 : 9) + txt);
+      out.push(pad(code, asa ? 9 : (x._in ? 9 : 6)) + txt);
     });
     return ok(out);
   };
@@ -1062,6 +1100,7 @@
     if (dev.ospf) dev.ospf.routerId = a[1];
     vrp(dev, ['ospf ' + pid + ' router-id ' + a[1], 'quit']);
     if (dev.ospf) dev.ospf.routerId = a[1];
+    dev.cisco.ospfRidSet = true;
     return ok([]);
   };
   R.ospf_net = function (dev, a) {
@@ -1481,7 +1520,8 @@
     }
     if (dev.ospf && dev.ospf.enabled) {
       L('router ospf ' + dev.ospf.pid);
-      if (dev.ospf.routerId) L(' router-id ' + dev.ospf.routerId);
+      // 只有手工配过 router-id 才写（真机自动选出的 Router ID 不进配置）
+      if (dev.ospf.routerId && c.ospfRidSet) L(' router-id ' + dev.ospf.routerId);
       if (c.ospfDef) L(' default-information originate');
       (dev.ospf.areas || []).forEach(function (ar) { ar.networks.forEach(function (n) { L(' network ' + n.ip + ' ' + n.wildcard + ' area ' + areaNum(ar.areaId)); }); });
       L('!');
@@ -1512,6 +1552,8 @@
     });
     (c.v6routes || []).forEach(function (r) { L('ipv6 route ' + r); });
     L('!');
+    // IOS 配置里固定有 control-plane 段（在 banner / line 之前）
+    L('control-plane'); L('!');
     if (c.banner) { L('banner motd ' + c.banner); L('!'); }
     L('line con 0'); if (c.con.pw) L(' password ' + enc(c, c.con.pw)); if (c.con.login) L(c.con.login === 'local' ? ' login local' : ' login'); L(' stopbits 1');
     L('line vty 0 4');

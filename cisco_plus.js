@@ -205,6 +205,7 @@
   cmd('ios', 'if,subif', 'tunnel <rest>', '隧道参数', function () { return bad('invalid', 0); });
 
   /* ======================= 全局：STP / VTP / LLDP / Snooping ======================= */
+  cmd('ios', CFG, 'control-plane', '控制平面（真机配置里固定有这一段，这里只收下不做处理）', function () { return ok([]); });
   cmd('ios', CFG, 'spanning-tree portfast default', '所有接入口默认开 PortFast', function (dev) { vrp(dev, ['stp edged-port default']); dev.ports.forEach(function (p) { if (p.mode === 'access') p.stpEdged = true; }); putG(dev, 'pfdef', 'spanning-tree portfast default'); return ok(['%Warning: this command enables portfast by default on all interfaces. You', ' should now disable portfast explicitly on switched ports leading to hubs,', ' switches and bridges as they may create temporary bridging loops.']); });
   cmd('ios', CFG, 'spanning-tree portfast bpduguard default', 'PortFast 口默认开 BPDU 保护', function (dev) { vrp(dev, ['stp bpdu-protection']); putG(dev, 'bgdef', 'spanning-tree portfast bpduguard default'); return ok([]); });
   cmd('ios', CFG, 'errdisable recovery cause <w>', '端口被 err-disable 后自动恢复', function (dev, a) { putG(dev, 'errrec|' + a[3], 'errdisable recovery cause ' + a[3]); C(dev).errRecover = true; return ok([]); });

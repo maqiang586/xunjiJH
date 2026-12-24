@@ -106,6 +106,7 @@
   c('ios', CFG, 'no ip route <ip> <mask> <ip>', 'noroute', '删除静态路由');
   c('ios', CFG, 'ip default-gateway <ip>', 'defgw', '二层交换机的管理网关');
   c('asa', CFG, 'route <w> <ip> <mask> <ip>', 'route_asa', '配置路由：route 接口名 目的 掩码 下一跳');
+  c('asa', CFG, 'route <w> <ip> <mask> <ip> <n>', 'route_asa', '配置路由（带距离/度量，真机 show run 里总会写出 1）');
   c('asa', CFG, 'no route <w> <ip> <mask> <ip>', 'noroute_asa', '删除路由');
   c('ios', CFG, 'router ospf <n>', 'ospf', '开启 OSPF 并进入路由协议模式');
   c('ios', CFG, 'no router ospf <n>', 'noospf', '删除 OSPF 进程');

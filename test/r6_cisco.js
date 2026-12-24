@@ -1,0 +1,47 @@
+/* R6 真机对齐：思科 IOS / IOS XE / ASA 输出格式与配置顺序（对照 IOS XE 17.x、ASA 9.16 命令参考与输出样例） */
+const { JSDOM, VirtualConsole } = require('jsdom'); const fs = require('fs'); const ok = require('./ping_ok');
+const dom = new JSDOM(fs.readFileSync(__dirname + '/../dist/网络设备模拟器.html', 'utf8'), { runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: new VirtualConsole(), url: 'https://x.test/' });
+setTimeout(() => {
+  const NE = dom.window.NE, N = NE.Net, R = {};
+  const X = (d, c) => (NE.execute(d, c).lines || []).map(String);
+  const run = (d, l) => l.forEach((c) => { X(d, c); NE.recomputeOspf(); NE.recomputeRip(); NE.recomputeStp(); });
+  NE.UI.clearAll();
+  const r1 = N.addDevice('ISR4331', 0, 0), r2 = N.addDevice('ISR4331', 300, 0), sw = N.addDevice('C9300', 0, 200), asa = N.addDevice('ASA5506', 600, 0), pc = N.addDevice('PC', 0, 400);
+  N.addCable(r1, r1.ports[0], sw, sw.ports[0]); N.addCable(r1, r1.ports[1], r2, r2.ports[1]); N.addCable(r2, r2.ports[0], asa, asa.ports[1]); N.addCable(sw, sw.ports[1], pc, pc.ports[0]);
+  Object.assign(pc.ports[0], { ip: '192.168.1.10', mask: 24, gateway: '192.168.1.1' });
+  const ios = (n, ifs, extra) => ['enable', 'configure terminal', 'hostname ' + n, ...ifs.flatMap(([i, a]) => ['interface ' + i, 'ip address ' + a, 'no shutdown', 'exit']), ...extra, 'end'];
+  run(r1, ios('R1', [[r1.ports[0].name, '192.168.1.1 255.255.255.0'], [r1.ports[1].name, '10.0.0.1 255.255.255.252']], ['router ospf 1', 'network 192.168.1.0 0.0.0.255 area 0', 'network 10.0.0.0 0.0.0.3 area 0', 'exit', 'ip route 0.0.0.0 0.0.0.0 10.0.0.2']));
+  run(r2, ios('R2', [[r2.ports[1].name, '10.0.0.2 255.255.255.252'], [r2.ports[0].name, '172.16.0.1 255.255.255.0']], ['router ospf 1', 'router-id 2.2.2.2', 'network 10.0.0.0 0.0.0.3 area 0', 'network 172.16.0.0 0.0.0.255 area 0', 'exit']));
+  run(sw, ['enable', 'configure terminal', 'hostname SW1', 'vlan 10', 'name Sales', 'exit', 'interface ' + sw.ports[2].name, 'switchport mode access', 'switchport access vlan 10', 'end']);
+  const nmi = X(asa, 'enable').concat(X(asa, ''), X(asa, 'configure terminal'), X(asa, 'hostname FW1'), X(asa, 'interface ' + asa.ports[1].name), X(asa, 'nameif inside')).join('\n');
+  run(asa, ['security-level 100', 'ip address 172.16.0.2 255.255.255.0', 'no shutdown', 'exit', 'route inside 0.0.0.0 0.0.0.0 172.16.0.1', 'end']);
+  const rc = X(r1, 'show running-config').join('\n');
+  R['IOS show run：自动选出的 router-id 不写进配置'] = /router ospf 1\n network 192\.168\.1\.0/.test(rc) && !/router-id/.test(rc);
+  R['IOS show run：手工 router-id 才写'] = /router ospf 1\n router-id 2\.2\.2\.2/.test(X(r2, 'show running-config').join('\n'));
+  R['IOS show run 顺序：hostname→接口→router→ip route→control-plane→line'] = (() => { const k = ['hostname R1', 'interface GigabitEthernet0/0/0', 'router ospf 1', 'ip forward-protocol nd', 'ip route 0.0.0.0', 'control-plane', 'line con 0', '\nend']; const ix = k.map((t) => rc.indexOf(t)); return ix.every((v, i) => v >= 0 && (i === 0 || v > ix[i - 1])); })();
+  R['IOS 未用接口缺省行 no ip address / shutdown / negotiation auto'] = /interface GigabitEthernet0\/0\/2\n no ip address\n shutdown\n negotiation auto/.test(rc);
+  const ib = X(r1, 'show ip interface brief');
+  R['show ip interface brief 列对齐'] = ib[0] === 'Interface              IP-Address      OK? Method Status                Protocol' && ib[1] === 'GigabitEthernet0/0/0   192.168.1.1     YES manual up                    up' && /^GigabitEthernet0\/0\/2   unassigned      YES unset  administratively down down$/.test(ib[3]);
+  const rt = X(r1, 'show ip route').join('\n');
+  R['show ip route：缺省路由与静态写法（下一跳不带接口）'] = /Gateway of last resort is 10\.0\.0\.2 to network 0\.0\.0\.0\n\nS\*    0\.0\.0\.0\/0 \[1\/0\] via 10\.0\.0\.2\n/.test(rt);
+  R['show ip route：主类分组 variably subnetted / subnetted'] = /      10\.0\.0\.0\/8 is variably subnetted, 2 subnets, 2 masks\nC        10\.0\.0\.0\/30 is directly connected, GigabitEthernet0\/0\/1\nL        10\.0\.0\.1\/32 is directly connected, GigabitEthernet0\/0\/1/.test(rt) && /      172\.16\.0\.0\/24 is subnetted, 1 subnets?\nO        172\.16\.0\.0 ?\/24 \[110\/2\] via 10\.0\.0\.2, 00:00:12, GigabitEthernet0\/0\/1/.test(rt);
+  R['show ip route：没有华为 InLoopBack0 / 广播 /32'] = !/InLoopBack|127\.|\.255\/32|10\.0\.0\.3\/32/.test(rt);
+  const vb = X(sw, 'show vlan brief').join('\n');
+  R['show vlan brief 真机格式（含 1002–1005）'] = /VLAN Name                             Status    Ports\n---- -------------------------------- --------- -------------------------------/.test(vb) && /\n10   Sales                            active    Gi1\/0\/3\n/.test(vb) && /1005 trnet-default                    act\/unsup/.test(vb);
+  R['ASA nameif inside 自动安全级别 100 提示原文'] = /INFO: Security level for "inside" set to 100 by default\./.test(nmi);
+  const ab = X(asa, 'show interface ip brief');
+  R['ASA show interface ip brief 列对齐、CONFIG、含 Management1/1'] = ab[0].indexOf('IP-Address') === 27 && ab.some((l) => l.indexOf('172.16.0.2') === 27 && / YES CONFIG up/.test(l)) && ab.some((l) => /^Management1\/1\s+unassigned/.test(l));
+  const an = X(asa, 'show nameif').join('\n');
+  R['ASA show nameif'] = /Interface                Name                     Security\nGigabitEthernet1\/2       inside                   100/.test(an);
+  const ar = X(asa, 'show route').join('\n');
+  R['ASA show route：9.x 表头、掩码写法、L 路由、nameif'] = /SI - Static InterArea\nGateway of last resort is 172\.16\.0\.1 to network 0\.0\.0\.0\n\nS\*       0\.0\.0\.0 0\.0\.0\.0 \[1\/0\] via 172\.16\.0\.1, inside/.test(ar) && /C        172\.16\.0\.0 255\.255\.255\.0 is directly connected, inside\nL        172\.16\.0\.2 255\.255\.255\.255 is directly connected, inside/.test(ar);
+  const as = X(asa, 'show running-config').join('\n');
+  R['ASA show run：nameif / security-level / route 写法'] = /interface GigabitEthernet1\/2\n nameif inside\n security-level 100\n ip address 172\.16\.0\.2 255\.255\.255\.0/.test(as) && /route inside 0\.0\.0\.0 0\.0\.0\.0 172\.16\.0\.1 1/.test(as);
+  R['PC 经 IOS 到远端 OSPF 网段通'] = ok(X(pc, 'ping 172.16.0.2'));
+  const t1 = NE.Import.buildText({ time: 'T' }); NE.UI.clearAll(); const ri = NE.Import.applyConfigText(t1, {}); const t2 = NE.Import.buildText({ time: 'T' });
+  R['思科导出→导入→再导出一致'] = t1 === t2 && !(ri.results || []).some((x) => x.failed.length);
+  if (t1 !== t2) { const A = t1.split('\n'), B = t2.split('\n'); A.forEach((l, i) => { if (l !== B[i]) console.log('DIFF', i, JSON.stringify(l), JSON.stringify(B[i])); }); }
+  if ((ri.results || []).some((x) => x.failed.length)) console.log(JSON.stringify(ri.results.map((x) => x.failed)));
+  console.log(JSON.stringify(R, null, 1)); const n = Object.values(R).filter(Boolean).length;
+  console.log(`R6 思科真机对齐：${n}/${Object.keys(R).length}`); process.exit(n === Object.keys(R).length ? 0 : 1);
+}, 1500);

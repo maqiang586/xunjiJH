@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-24 18:50（北京时间）
+最后更新：2026-12-24 19:45（北京时间）
 
 ## 0. 规矩（主人定的，不要改）
 - 参考：拓扑编辑交互参考 GNS3 Web UI（GPL，只参考交互不拷代码）、eNSP 式拓扑（只看）；底座 NE_HWSIM（MIT）。
@@ -57,7 +57,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 | R3 | 三层：接口 IP、静态路由、OSPF、RIP。`display ip routing-table` 格式与优先级/开销、OSPF 邻居状态（Down/Init/2-Way/ExStart/Exchange/Loading/Full）与 DR/BDR、默认值（cost、hello/dead）与导出顺序 | display 输出逐字段对照手册样例；路由表优先级（直连 0、OSPF 10、静态 60、RIP 100）一致；OSPF 实验往返一致 | 已完成 ✅（第十七批，华为；H3C 显示格式留到 R7 前补） |
 | R4 | ACL / NAT / 防火墙：规则号缺省步长 5、`display acl` 计数格式、NAT Easy IP/地址池/NAT Server 导出与 `display nat session`、安全策略缺省动作 | ACL/NAT 实验对照；导出语法逐行对照手册 | 已完成 ✅（第十八批） |
 | R5 | DHCP、VRRP、链路聚合（Eth-Trunk/Bridge-Aggregation/Port-channel，LACP 状态） | display 格式、协商规则对照手册；func_partial LACP 7 组合不回退 | 已完成 ✅（第十九批） |
-| R6 | 思科 IOS / ASA：`show running-config` 顺序与缺省行（`!` 分隔、`no shutdown` 呈现）、`show ip interface brief` / `show vlan brief` / `show ip route` 格式、ASA nameif/security-level | 输出逐行对照；思科 262/263 不回退 | 未开始 |
+| R6 | 思科 IOS / ASA：`show running-config` 顺序与缺省行（`!` 分隔、`no shutdown` 呈现）、`show ip interface brief` / `show vlan brief` / `show ip route` 格式、ASA nameif/security-level | 输出逐行对照；思科 262/263 不回退 | 已完成 ✅（第二十批） |
 | R7 | 报错与提示原文：三家报错全面核对（A 批对照表 typical 20 格逐条按手册定稿），不自创说法 | ERRORS_TABLE 每格有依据；cw_err、a6_check、sim_check 全过 | 未开始 |
 | R8 | 配置可搬真机：导出配置自检（按厂商语法逐行校验、默认值不重复写、视图顺序正确），出一份「上真机前核对清单」 | 33 实验导出全部过自检；清单写进 README | 未开始 |
 | R9 | 重启与保存：`save` / `write memory` 落盘、`reboot` / `reload` 后从已保存配置启动、未保存的改动丢失、重启前「配置已更改，是否保存」提示、`display saved-configuration` / `show startup-config`、`startup saved-configuration` 指定下次启动文件 | 改配置→不保存→重启→配置回到上次保存；保存后重启不变；三家提示原文对照手册；导出/图库存的是运行配置还是保存配置写清 | 未开始 |
@@ -74,6 +74,20 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 重启保存：保存/重启/丢失行为按真机（R9）；重启按瞬时完成，不模拟启动耗时与 BootROM 交互。
 - 协议定时器按简化处理（收敛瞬时）；大规模表项容量不模拟；加密只模拟协商结果；SNMP/NTP/Syslog/AAA 只在拓扑内通信；版本间细小差异以基准版本为准。
 - 安排顺序理由：先做二层/三层/安全（R1–R8，配置能不能直接上真机，影响最大）；R9 重启保存紧随其后（影响「配置是否丢」）；R10–R12 是显示类，改动独立、风险小；R13 时延丢包会动 ping 回显，放最后并保证默认值下实验结果不变。
+
+## 1l. 第二十批：真机对齐 R6（思科 IOS / IOS XE / ASA，2026-12-24 19:45 北京时间）
+| 改了什么 | 文件 | 对照依据 |
+|---|---|---|
+| **修 R3 引入的思科路由表回退**：华为路由表右对齐后思科 `show ip route` 解析不到行（只剩 InLoopBack 两条），现放宽解析并滤掉华为特有的 InLoopBack0 / 127.x / 子网广播 /32 | hark_cisco.js | IOS show ip route 样例 |
+| `show ip route` 按主类网络分组（`x/len is subnetted, N subnets`、`x/8 is variably subnetted, N subnets, M masks`），组内缩进 9 列、组外 6 列；静态路由只写下一跳不带接口 | hark_cisco.js | IOS XE 17.x 输出样例 |
+| ASA `show route`：9.x 表头（V - VPN、P、+、SI 行，Gateway 前无空行）、掩码写法、显示 L 路由、代码列 9 宽 | hark_cisco.js | ASA 9.16 输出样例 |
+| **OSPF 开销加末梢开销**（华为、思科共用引擎）：远端网段开销 = 到通告路由器的开销 + 该路由器在网段接口上的开销（GE 1；LoopBack 华为 0、思科 1）。原来少加一段，IOS 两跳网段显示 [110/1]，真机 [110/2] | engine/core/11_ospf.js | RFC 2328 stub link；IOS / VRP 实际开销 |
+| IOS `show running-config`：自动选出的 router-id 不写进配置，只有手工 `router-id` 才写；`ip route` 后加 `control-plane` 段（真机固定有），导入接受 `control-plane` | hark_cisco.js、cisco_plus.js | IOS XE show running-config 样例 |
+| ASA 导入接受 `route inside … 1`（真机 show run 总带距离），原来导出→导入这一行报 Invalid input | cmdlib_cisco.js | ASA 9.16 show running-config |
+| ASA `show interface ip brief` 列对齐（原来多 1 空格）、补 Management1/1 行 | hark_cisco.js | ASA 输出样例 |
+- 验收：新测试 `test/r6_cisco.js` 16/16（router-id 写法、show run 顺序与缺省行、ip int brief 对齐、show ip route 缺省/静态/分组/无 InLoopBack、OSPF [110/2]、show vlan brief、ASA nameif 提示原文、ASA brief/nameif/route/show run、跨 OSPF 连通、思科导出→导入→再导出一致）。对照基线同步 11_ospf 改动（基线无 ospf cost，按 1 计）。
+- 全量回归：743 条 742/743；扩展 382/382、往返 3/3；33/33、差异 0；场景 10/10；三模块 520/520、LACP 28/28、STP 21/21；A 批 58/58；A6 8/8；R1 14/14、R2 20/20、R3 17/17、R4 17/17、R5 16/16；诊断 84/84；拓扑 C 29/29（e2e_hist 偶发 28/29，重跑通过）、35/35、41/41、30/30；e2e_web 19/19、e2e_lib 21/21、e2e_cli 6/6；ACL 3/3。
+- 还没对齐：IOS `Current configuration : N bytes` 只是本文长度；C9300 管理口 GigabitEthernet0/0（Mgmt-vrf）未建；`show ip ospf neighbor` 的 FULL/DR 角色固定；ASA 唯一不支持的 `nat (inside,outside) dynamic interface` 仍未做。
 
 ## 1k. 第十九批：真机对齐 R5（DHCP / VRRP / 链路聚合，2026-12-24 18:50 北京时间）
 | 改了什么 | 文件 | 对照依据 |
@@ -287,6 +301,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - `test/cmd_gap.js`：H3C/ASA 前置条件补齐（和华为同口径）、记录前置失败原因、PARTIAL 按实测更新；`test/gap_table.py`、`test/func_partial.js`（新）。
 
 ## 5. 下一步先改什么（按顺序）
+0. 第二十批已完成：真机对齐 R6（思科），见第 1l 节。下一步 R7（三家报错与提示原文）。
 0. 第十九批已完成：真机对齐 R5，见第 1k 节；Windows 包随本批重打 v0.19.0。下一步 R6（思科 IOS / ASA）。
 0. 第十八批已完成：真机对齐 R4，见第 1j 节。下一步 R5（DHCP / VRRP / 链路聚合）。
 0. 第十七批已完成：真机对齐 R3，见第 1i 节。下一步 R4（ACL / NAT / 防火墙）；Windows 包已随本批重打 v0.17.0。
