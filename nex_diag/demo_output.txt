@@ -1,0 +1,59 @@
+======== 排错模式 ========
+
+# 正常：PC1 → Server
+PC1 → 192.168.1.10 去程回程都通（3 跳三层）
+
+# 接口 down（SW1 上联 shutdown）
+接口 down：SW1 GE0/0/24 被 shutdown
+  位置：SW1 GE0/0/24
+  建议：在对应接口下执行 undo shutdown；没接线的先连线；确认对端接口也已 undo shutdown。
+
+# VLAN 不一致（PC2 接入口划到 VLAN 30）
+VLAN 不一致：SW1 GE0/0/2 属于 VLAN 30，而 10.0.20.1 在 SW2 的 Vlanif20（VLAN 20）
+  位置：SW1 GE0/0/2
+  建议：核对两端 VLAN：access 口用 port default vlan <id> 划进同一 VLAN；Trunk 口用 port trunk allow-pass vlan <id> 放行；先 vlan <id> 创建 VLAN。
+
+# 网关缺失（PC1 没配网关）
+网关缺失：目的不在本网段，且主机没有配置网关
+  位置：PC1 Eth0/0/1
+  建议：主机配置同网段的默认网关（如 PC：ip <地址> <掩码> <网关>），并确认网关地址确实配在三层接口上。
+
+# 路由缺失（SW2 没缺省路由）
+路由缺失：SW2 没有去往 192.168.1.10 的路由（也没有缺省路由）
+  位置：SW2 
+  建议：在该设备上补路由：ip route-static <目的网段> <掩码> <下一跳>，或配置缺省路由 / 动态路由；确认下一跳在直连网段且接口 up。
+
+# ACL 拦截（R1 入方向 deny 10.0.10.0/24）
+ACL 拦截：R1 GE0/0/0 入方向 ACL 3000 rule 5 deny
+  位置：R1 GE0/0/0
+  建议：检查命中的 ACL 规则：调整为 permit、在 deny 之前加放行规则，或取消接口上的 traffic-filter 绑定。
+
+# 异常输入：null 拓扑
+错误：BAD_INPUT 拓扑为空或不是对象
+
+======== 配置体检 ========
+评分 30；{"error":4,"warn":2,"info":0}；{"地址冲突":2,"弱口令":1,"VLAN 冲突":1,"接口未描述":1,"配置未保存":1}
+  [error] 地址冲突 · PC1 Eth0/0/1：地址 10.0.10.10 冲突：PC1 Eth0/0/1、PC3 Eth0/0/1
+  [error] 地址冲突 · PC3 Eth0/0/1：地址 10.0.10.10 冲突：PC1 Eth0/0/1、PC3 Eth0/0/1
+  [error] 弱口令 · SW1 local-user admin：本地用户 admin 弱口令：常见弱口令
+  [error] VLAN 冲突 · SW1 GE0/0/3：GE0/0/3 划在 VLAN 99，但这台设备没有创建 VLAN 99
+  [warn] 接口未描述 · R1 GE0/0/0：GE0/0/0 在用但没有描述
+  [warn] 配置未保存 · SW2 ：从没保存过配置，重启后会丢失
+
+======== 数据包动画 ========
+# 正常转发 {"result":"delivered","durationMs":3000,"hops":3}
+  t=0ms  emit@PC1
+  t=600ms  route@PC1  move@SW1
+  t=1200ms  move@SW2
+  t=1800ms  route@SW2  move@R1
+  t=2400ms  route@R1  move@Server
+  t=3000ms  arrive@Server
+# 某跳丢弃 {"result":"dropped","dropCode":"NO_ROUTE","at":"SW2"}
+  t=0ms  emit@PC1
+  t=600ms  route@PC1  move@SW1
+  t=1200ms  move@SW2
+  t=1800ms  drop@SW2
+# 广播扩散 {"vlan":10,"reached":["PC3","SW2"],"copies":3}
+  t=0ms  emit@PC1
+  t=600ms  move@SW1
+  t=1200ms  move@PC3  receive@PC3  move@SW2  receive@SW2
