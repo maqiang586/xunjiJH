@@ -125,6 +125,16 @@
 
   function autocomplete(d, inp) {
     const cur = inp.value;
+    // A 批：逐词补全（认缩写、接口名缩写、连按 Tab 轮换），仅网络设备；失败或无结果走原逻辑
+    const ax = window.NEX_CLI_INT && cur.trim() ? window.NEX_CLI_INT.tab(d, inp) : false;
+    if (ax && ax.list) {
+      d.logs.push({ t: '', c: '' });
+      d.logs.push({ t: '  匹配到的关键字：', c: 'dim' });
+      for (const x of ax.list) d.logs.push({ t: '    ' + x.word + (x.desc ? '    ' + x.desc : ''), c: 'hl' });
+      renderConsole();
+      return;
+    }
+    if (ax) { refreshCands(); return; }
     const list = candidatesFor(d);
 
     if (!cur.trim()) {

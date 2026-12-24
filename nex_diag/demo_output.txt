@@ -41,7 +41,7 @@ ACL 拦截：R1 GE0/0/0 入方向 ACL 3000 rule 5 deny
   [warn] 配置未保存 · SW2 ：从没保存过配置，重启后会丢失
 
 ======== 数据包动画 ========
-# 正常转发 {"result":"delivered","durationMs":3000,"hops":3}
+# 正常转发 {"result":"delivered","durationMs":3000,"hops":3,"nat":[],"tunnels":[],"qos":[],"vxlans":[],"mpls":[],"lossPct":0}
   t=0ms  emit@PC1
   t=600ms  route@PC1  move@SW1
   t=1200ms  move@SW2
@@ -57,3 +57,220 @@ ACL 拦截：R1 GE0/0/0 入方向 ACL 3000 rule 5 deny
   t=0ms  emit@PC1
   t=600ms  move@SW1
   t=1200ms  move@PC3  receive@PC3  move@SW2  receive@SW2
+
+======== 第二批：防火墙 / NAT / 体检新规则 ========
+
+# 防火墙放行：PCA → SrvB（trust→untrust）
+PCA → 10.1.1.10 去程回程都通（2 跳三层）
+
+# 防火墙拒绝：PCA ping Web（trust→dmz 只放 http）
+防火墙安全策略拒绝：FW 上没有匹配的安全策略，按缺省 deny 丢弃：trust(192.168.10.10) → dmz(172.16.0.10) icmp
+  fw={"reason":"DEFAULT_DENY","srcZone":"trust","dstZone":"dmz","policy":null,"detail":"FW 上没有匹配的安全策略，按缺省 deny 丢弃：trust(192.168.10.10) → dmz(172.16.0.10) icmp"}  位置：FW GE1/0/3
+
+# NAT Easy IP：PC → 8.8.8.8
+PC → 8.8.8.8 去程回程都通（3 跳三层）
+  snat @R1：192.168.1.10→8.8.8.8 变为 202.100.1.1→8.8.8.8
+  un-snat @R1：8.8.8.8→202.100.1.1 变为 8.8.8.8→192.168.1.10
+
+# NAT Server：Inet → 202.100.1.5
+Inet → 202.100.1.5 去程回程都通（3 跳三层）
+  dnat @R1：202.100.1.5 → 192.168.1.100
+
+# NAT 缺失：出口没配 nat outbound
+NAT 未转换：私网源地址 192.168.1.10 去往公网 8.8.8.8，出口 GE0/0/1 没有配置 nat outbound，报文被丢弃
+  nat={"reason":"NO_NAT_CONFIG","iface":"GE0/0/1"}
+
+# 体检新规则：评分 33；{"STP":3,"DHCP":4,"Telnet":2}
+  [error] STP · SW1 GE0/0/24：GE0/0/24 配成了边缘端口，但对端是交换机 SW2
+  [error] DHCP · SW2 dhcp：配置了 DHCP 地址池/接口，但没执行 dhcp enable，DHCP 不会生效
+  [error] DHCP · SW2 ip pool v10：地址池 v10 的网关 10.0.20.1 不在 10.0.10.0/24 内
+  [warn] Telnet · R1 telnet server：Telnet 已开启，账号密码明文传输
+  [warn] Telnet · R1 aaa：Telnet 走 AAA 认证，但没有 service-type 含 telnet 的本地用户，登不上
+  [warn] STP · SW1 stp：关闭了 STP，以后一旦接出环路就会广播风暴
+  [warn] DHCP · SW2 ip pool v10：地址池 v10（10.0.10.0/24）没有对应网段的接口开 dhcp select global，不会分配
+  [info] STP · SW1 GE0/0/24：有 1 个边缘端口没开 BPDU 保护
+  [info] DHCP · SW2 ip pool v10：地址池 v10 没有配置 DNS
+# 动画（NAT） [{"kind":"snat","deviceId":"r1","hostname":"R1","before":{"src":"192.168.1.10","dst":"8.8.8.8"},"after":{"src":"202.100.1.1","dst":"8.8.8.8"}}]
+  t=0ms  emit@PC
+  t=600ms  route@PC  move@SW
+  t=1200ms  move@R1  nat@R1
+  t=1800ms  route@R1  move@R2
+  t=2400ms  route@R2  move@Inet
+  t=3000ms  arrive@Inet
+
+======== 第三批：VRRP / 动态路由 / IPv6 / LACP / STP ========
+
+# VRRP：网关为虚拟地址 10.0.1.254
+PC → 10.9.9.9 去程回程都通（3 跳三层）
+  路径 PC(gateway) → R1(static) → R3(connected)
+
+# VRRP：R1 LAN 口 down，R2 接管（只看去程）
+PC → 10.9.9.9 去程回程都通（3 跳三层）
+  路径 PC(gateway) → R2(static) → R3(connected)
+
+# OSPF 路由
+PC1 → 192.168.1.10 去程回程都通（3 跳三层）
+  路径 PC1(gateway) → SW2(ospf) → R1(connected)
+
+# IPv6：PA → PB
+PA → 2001:db8:2::10 去程回程都通（3 跳三层）
+  路径 PA(gateway) → R6(static) → R7(connected)
+
+# LACP：一端 manual 一端 lacp
+链路聚合协商失败：SW1 GE0/0/24（Eth-Trunk 1）聚合协商失败：一端手工聚合（manual/on）、一端动态协商，模式配不上
+  lacp={"up":false,"local":"on","peer":"active","reason":"一端手工聚合（manual/on）、一端动态协商，模式配不上"}
+
+# STP 三角环（VLAN 1）：根桥 SW2，阻塞 SW3 GE0/0/3，风暴 false
+  SW1 GE0/0/2 root forwarding
+  SW2 GE0/0/2 designated forwarding
+  SW2 GE0/0/3 designated forwarding
+  SW3 GE0/0/2 root forwarding
+  SW1 GE0/0/3 designated forwarding
+  SW3 GE0/0/3 alternate discarding
+# 动画（STP 广播）
+  t=0ms  emit@PC1
+  t=600ms  move@SW1
+  t=1200ms  move@SW2  drop@SW3
+  t=1800ms  move@SW3
+  t=2400ms  move@PC3  receive@PC3
+
+======== 第四批：三类故障 / 管理面体检 / 风暴防护示意 ========
+
+# BFD：主链路断，撤销主路由走备份
+PA → 10.10.2.10 去程回程都通（3 跳三层）
+  [提醒] BFD_ROUTE_WITHDRAWN R1 的路由 10.10.2.0/24（下一跳 10.1.12.2）因 BFD 会话 b12 down 被撤销（到 peer-ip 不通）
+  [提醒] BFD_ROUTE_WITHDRAWN R2 的路由 10.10.1.0/24（下一跳 10.1.12.1）因 BFD 会话 b21 down 被撤销（到 peer-ip 不通）
+
+# BFD：没有备份路由
+BFD 会话 down：R1 去往 10.10.2.10 的路由 10.10.2.0/24 绑定的 BFD 会话 b12 down（到 peer-ip 不通），路由已撤销，也没有其它可用路由
+
+# 聚合口：两个成员都 down
+聚合口成员 down：SW1 Eth-Trunk 1 的 2 个成员全部 down：GE0/0/24 光模块无光、GE0/0/23 shutdown
+
+# DHCP 中继：服务器没有回程路由
+DHCP 服务器回不到中继：R1 回不到中继 SW2 10.0.10.1：R1 没有去往 10.0.10.1 的路由（也没有缺省路由）
+
+# 体检（第四批规则）：评分 75
+  [error] SNMP R1：SNMP 读写（write/RW）团体字「private」太弱：常见默认团体字，拿到就能改配置
+  [warn] NTP SW1：没有配置 NTP，设备时间不准，日志和告警时间对不上
+  [warn] Syslog SW1：没有配置日志服务器，出故障后没有留存的日志可查
+
+# 风暴防护示意：guarded
+  t=0ms  emit@PC1  mark:stp-blocked@SW3  mark:stp-root@SW2
+  t=600ms  move@SW1
+  t=1200ms  move@SW2  guard:stp@SW3
+  t=1800ms  move@SW3
+  t=2400ms  move@PC3  receive@PC3
+  t=3000ms  ghost@SW3  guard:stp@-
+
+======== 第五批：QoS / VRF / IPSec / 无线 / 地址池 / 接口错误 / VPN·QoS 帧 ========
+
+# QoS：出方向 CIR 2000，流量 5000 kbps
+PC1 → 192.168.1.10 去程回程都通（3 跳三层），但 QoS 限速丢包约 60%
+
+# VRF：网关绑到 VPN 实例 A
+VRF 路由隔离：SW2 上报文在 VPN 实例 A，而 192.168.1.10 只在全局路由表的路由表里（0.0.0.0/0），VRF 之间路由隔离
+
+# IPSec：正常
+PA → 192.168.2.10 去程回程都通（3 跳三层）
+
+# IPSec：预共享密钥不一致
+IPSec 隧道未建立：RA GE0/0/1 的 IPSec 策略 vpn 命中感兴趣流，但隧道建不起来：两端预共享密钥不一致，IKE 认证失败
+
+# 体检（第五批规则）：评分 63
+  [error] 无线 AP1：AP 未上线：AC 用 MAC 认证，但白名单里没有这台 AP（00e0-fc12-0001）
+  [error] 接口错误 R1：GE0/0/0 错包率 2.2%（220/10000），链路质量很差，业务会明显丢包
+  [warn] DHCP SW2：地址池 ap 使用率 87.4%（221/253），只剩 32 个
+
+# 动画：VPN 封装/解封装
+  t=0ms  emit@PA
+  t=600ms  route@PA  move(l2)@RA
+  t=1200ms  encap@RA
+  t=1800ms  move(tunnel)@ISP
+  t=2400ms  move(tunnel)@RB
+  t=3000ms  decap@RB
+  t=3600ms  route@RB  move(l2)@PB
+  t=4200ms  arrive@PB
+
+# 动画：QoS 队列丢弃
+  t=0ms  emit@PC1
+  t=600ms  route@PC1  move@SW1
+  t=1200ms  move@SW2
+  t=1800ms  route@SW2  move@R1
+  t=2400ms  queue[EF 60%]@R1  qdrop[EF 60%]@R1
+  t=3000ms  route@R1  move@Server
+  t=3600ms  arrive@Server
+
+======== 第六批：BGP / MPLS / 802.1X / 端口安全 / 风暴控制 / 光模块 / MPLS·BGP 帧 ========
+
+# BGP：对端 peer 里写错本端 AS
+BGP 邻居未建立：R1 没有去往 10.2.2.10 的路由：BGP 邻居 12.0.0.2（R2） 停在 Idle，对端 peer 里写的本端 AS 不对，学不到路由
+
+# MPLS：正常（lsp-trigger all）
+PA → 10.2.2.10 去程回程都通（4 跳三层）
+  LSP：PE1→P→PE2 push@PE1(16778) pop@P(16778)；PE2→P→PE1 push@PE2(7836) pop@P(7836)
+
+# MPLS：P 接口没开 mpls ldp（mpls=required）
+MPLS LDP 会话未建立：P GE0/0/1 与 PE2 之间 LDP 起不来：接口下没开 mpls ldp
+
+# 802.1X：RADIUS 共享密钥不一致
+802.1X 认证失败：SW1 GE0/0/1 开了 802.1X，PC1 认证失败：交换机与 RADIUS 服务器的共享密钥不一致，端口未授权
+
+# 体检（第六批规则）：评分 74
+  [error] 光模块 SW1：GE0/0/24 收光 -16.5 dBm，低于下限 -14.4 dBm，会大量误码甚至断链
+  [warn] 端口安全 SW1：接入口 GE0/0/2（接 PC2）没开端口安全，同交换机已有 1 个接入口开了，私接交换机 / 仿冒 MAC 不受限制
+  [warn] 端口安全 SW1：接入口 GE0/0/3（接 PC3）没开端口安全，同交换机已有 1 个接入口开了，私接交换机 / 仿冒 MAC 不受限制
+
+# 动画：MPLS 标签压入 / 弹出
+  t=0ms  emit@PA
+  t=600ms  route@PA  move@PE1
+  t=1200ms  route@PE1  label:push(16778)@PE1
+  t=1800ms  move@P
+  t=2400ms  route@P  label:pop(16778)@P
+  t=3000ms  move@PE2
+  t=3600ms  route@PE2  move@PB
+  t=4200ms  arrive@PB
+
+# 动画：BGP 状态机（对端 peer 里写的本端 AS 不对）
+  t=0ms  bgp-state:Idle
+  t=600ms  bgp-state:Connect  R1→R2 TCP SYN  R2→R1 TCP SYN-ACK
+  t=1200ms  bgp-state:OpenSent  R1→R2 OPEN  R2→R1 OPEN
+  t=1800ms  bgp-state:Idle  R2→R1 NOTIFICATION（Bad Peer AS）
+  t=2400ms  bgp-result:Idle
+
+======== 第七批：IS-IS / VXLAN / 堆叠 / 保存·版本·电源风扇 / VXLAN·堆叠心跳帧 ========
+
+# IS-IS：R3 只跑 Level-1，R2 只跑 Level-2
+IS-IS 邻居未建立：R1 没有去往 10.3.3.10 的路由：IS-IS 邻居 R2 GE0/0/1 ↔ R3 GE0/0/1 停在 Init，两端级别没有交集（一端只跑 Level-1、一端只跑 Level-2）
+
+# VXLAN：正常
+PA → 10.10.10.2 去程回程都通（1 跳三层）
+  隧道：LEAF1→LEAF2 VNI 5010；LEAF2→LEAF1 VNI 5010
+
+# VXLAN：LEAF1 头端复制列表缺对端
+VXLAN 隧道不通：PA → 10.10.10.2 同网段跨 VTEP，VXLAN 建不起来：静态头端复制列表里没有对端 VTEP（vni … head-end peer-list）
+
+# 堆叠：两根堆叠线都断、没配 MAD
+堆叠分裂：堆叠 STK1 已分裂成 2 组且没有 MAD，出现双主：S1、S2 同时当主，IP / MAC 冲突（断开的堆叠线：S1 GE0/0/27↔S2 GE0/0/27、S1 GE0/0/28↔S2 GE0/0/28）
+
+# 体检（第七批规则）：评分 80
+  [warn] 配置未保存 R1：改动已经 2 天没保存，期间一旦掉电重启，改动全部丢失
+  [warn] 软件版本 R1：软件版本 V200R010C00SPC600 过旧（低于基线 V200R019C10），可能有已知漏洞或缺新特性
+  [warn] 电源/风扇 R1：电源 2 状态 abnormal，还剩 1 个电源在供电，已失去冗余
+  [warn] 电源/风扇 R1：1 个风扇异常（2:fault），散热能力下降
+
+# 动画：VXLAN 封装
+  t=0ms  emit@PA
+  t=600ms  route@PA  move@LEAF1
+  t=1200ms  encap(vxlan VNI 5010)@LEAF1
+  t=1800ms  move@SPINE
+  t=2400ms  move@LEAF2
+  t=3000ms  decap(vxlan VNI 5010)@LEAF2
+  t=3600ms  move@PB
+  t=4200ms  arrive@PB
+
+# 动画：堆叠心跳（分裂）
+  t=0ms  S1 GE0/0/27 ↔ S2 GE0/0/27 心跳丢失  |  S1 GE0/0/28 ↔ S2 GE0/0/28 心跳丢失
+  t=600ms  S1 GE0/0/27 ↔ S2 GE0/0/27 心跳丢失  |  S1 GE0/0/28 ↔ S2 GE0/0/28 心跳丢失
+  t=1200ms  S1 选 S1 为主  |  S2 选 S2 为主
+  t=1800ms  堆叠分裂，双主：S1、S2

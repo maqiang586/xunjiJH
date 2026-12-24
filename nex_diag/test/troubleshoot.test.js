@@ -94,7 +94,8 @@ s.normal('路由缺失（回程）：R1 没有回 10.0.0.0/16 的路由', () => 
 /* ---------- 故障：ACL ---------- */
 function denyAcl(t) {
   const r1 = f.dev(t, 'r1');
-  r1.acl.push({ id: 3000, rules: [{ ruleId: 5, action: 'deny', proto: 'ip', src: '10.0.10.0', srcWildcard: '0.0.0.255', dst: '192.168.1.10', dstWildcard: '0' }] });
+  // 第二批：包的 ACL 缺省改为 deny（与引擎一致），按真机写法在末尾补 permit，断言不变
+  r1.acl.push({ id: 3000, rules: [{ ruleId: 5, action: 'deny', proto: 'ip', src: '10.0.10.0', srcWildcard: '0.0.0.255', dst: '192.168.1.10', dstWildcard: '0' }, { ruleId: 100, action: 'permit' }] });
   r1.aclBindings.push({ portId: f.prt(t, 'r1', 'GE0/0/0').id, direction: 'inbound', aclId: 3000 });
   return t;
 }
@@ -107,7 +108,7 @@ s.normal('ACL 不误伤：同一条 ACL 下 PC2 仍可达', () => {
 });
 s.normal('ACL 出方向 + 按业务：只拦 http，不拦 ping', () => {
   const t = f.office(); const r1 = f.dev(t, 'r1');
-  r1.acl.push({ id: 3001, rules: [{ ruleId: 5, action: 'deny', proto: 'tcp', dst: '192.168.1.10', dstWildcard: '0', dport: { op: 'eq', a: 80 } }] });
+  r1.acl.push({ id: 3001, rules: [{ ruleId: 5, action: 'deny', proto: 'tcp', dst: '192.168.1.10', dstWildcard: '0', dport: { op: 'eq', a: 80 } }, { ruleId: 100, action: 'permit' }] });
   r1.aclBindings.push({ portId: f.prt(t, 'r1', 'GE0/0/1').id, direction: 'outbound', aclId: 3001 });
   assert.strictEqual(T.diagnose(t, { src: 'pc1', dst: '192.168.1.10' }).reachable, true);
   const x = first(T.diagnose(t, { src: 'pc1', dst: '192.168.1.10', service: 'http' }));

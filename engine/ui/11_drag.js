@@ -157,6 +157,7 @@
       onUp: (ev, ctx) => {
         if (ctx.moved) persist();
       },
+      tapKey: 'note:' + l.id, // 选中注释会重绘，双击编辑要跨重绘接上
       onTap: () => selectNote(l),
       onDoubleTap: () => startEditNote(l),
       onLongPress: () => removeNote(l),

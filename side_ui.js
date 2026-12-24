@@ -122,7 +122,7 @@
     // 连线端口名三档：悬停显示（默认）→ 全部显示 → 关
     try { var sv = localStorage.getItem('nex-portlab'); NE.UI.portLabels = sv === '0' ? false : sv === 'all' ? true : 'hover'; } catch (e) { NE.UI.portLabels = 'hover'; }
     function syncPL() { pl.textContent = '连线端口名：' + (NE.UI.portLabels === false ? '关' : NE.UI.portLabels === true ? '全部显示' : '悬停显示'); }
-    pl.onclick = function () { NE.UI.portLabels = NE.UI.portLabels === false ? 'hover' : NE.UI.portLabels === true ? false : true; try { localStorage.setItem('nex-portlab', NE.UI.portLabels === false ? '0' : NE.UI.portLabels === true ? 'all' : 'hover'); } catch (e) {} syncPL(); NE.UI.render(); };
+    pl.onclick = function () { if (root.NEX_HOVER) { root.NEX_HOVER.cycle(); return; } NE.UI.portLabels = NE.UI.portLabels === false ? 'hover' : NE.UI.portLabels === true ? false : true; try { localStorage.setItem('nex-portlab', NE.UI.portLabels === false ? '0' : NE.UI.portLabels === true ? 'all' : 'hover'); } catch (e) {} syncPL(); NE.UI.render(); };
     syncPL(); g1.appendChild(pl);
     var zb = el('button', 'btn fn', '加分区框'); zb.id = 'nexZoneAdd'; zb.title = '画一个带名字的区域框（核心区 / 接入区 / DMZ…），拖标题连框里设备一起移动';
     zb.onclick = function () { if (root.NEX_ZONES) root.NEX_ZONES.add(); closeDrawer(); };

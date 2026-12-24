@@ -1,0 +1,47 @@
+
+# 华为（用户视图 / 系统视图）
+  dis ip int b                 → display ip interface brief
+  dis cur                      → display current-configuration
+  dis ip intt                  →        ^ | Error: Unrecognized command found at '^' position.
+  d                            → ^ | Error: Ambiguous command found at '^' position.
+
+# 华为（系统视图）
+  int g0/0/1                   → interface GigabitEthernet0/0/1
+  vl 10                        → vlan 10
+  vlan 4095                    →      ^ | Error: Wrong parameter found at '^' position.
+  ip route-s 0.0.0.0 0 10.0.0.2 → ip route-static 0.0.0.0 0 10.0.0.2
+
+# H3C（接口视图）
+  port link-type acc           → port link-type access
+  port acc vlan 10             → port access vlan 10
+  port trunk per vlan all      → port trunk permit vlan all
+  port xx                      →      ^ | % Unrecognized command found at '^' position.
+
+# 思科（特权 / 接口）
+  sh ip int br                 → show ip interface brief
+  conf t                       → configure terminal
+  sh ip                        → % Incomplete command.
+  s                            → % Ambiguous command:  "s"
+
+# 思科（接口）
+  sw mo acc                    → switchport mode access
+  no shut                      → no shutdown
+  do sh run                    → do show running-config
+
+# Tab：dis cu → "dis current-configuration "；port link-type <Tab> → access / hybrid / trunk
+
+# ? ：vlan ? →
+  batch            全局配置
+  INTEGER<1-4094>  vid
+
+# 三家报错对照（节选）
+| 类型 | 华为 VRP | H3C Comware | 思科 IOS | 说明 |
+|---|---|---|---|---|
+| unrecognized | Error: Unrecognized command found at '^' position. | % Unrecognized command found at '^' position. | % Invalid input detected at '^' marker. | 命令不认识：拼错了，或者这条命令不在当前视图/模式下用。 |
+| incomplete | Error: Incomplete command found at '^' position. | % Incomplete command found at '^' position. | % Incomplete command. | 命令没写完，后面还缺参数。 |
+| ambiguous | Error: Ambiguous command found at '^' position. | % Ambiguous command found at '^' position. | % Ambiguous command:  "{word}" | 缩写太短，对上了好几个命令。 |
+| wrong | Error: Wrong parameter found at '^' position. | % Wrong parameter found at '^' position. | % Invalid input detected at '^' marker. | 参数不对：编号超范围、地址/掩码写错、接口名不存在。 |
+| toomany | Error: Too many parameters found at '^' position. | % Too many parameters found at '^' position. | % Invalid input detected at '^' marker. | 参数写多了，^ 指的位置及后面是多余的。 |
+| vlan_not_exist | Error: The VLAN does not exist. | VLAN {vid} does not exist. | % Access VLAN does not exist. Creating vlan {vid} | 接口要加入的 VLAN 还没创建。思科会自动创建并给出提示，华为、H3C 直接拒绝。 |
+
+# 报错互转：Error: The specified IP address conflicts with another address. ／ % Wrong parameter found at '^' position.

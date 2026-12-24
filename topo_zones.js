@@ -99,7 +99,7 @@
     el.querySelector('.zx').onclick = function (ev) {
       ev.stopPropagation();
       var go = function () { NE.Net.zones = zones().filter(function (o) { return o.id !== z.id; }); save(); render(); };
-      if (root.NEX_ASK) root.NEX_ASK('删除分区框「' + (z.name || '未命名区域') + '」？（框里的设备不会删）', go); else go();
+      if (root.NEX_ASK) root.NEX_ASK('删除分区框「' + (z.name || '未命名区域') + '」？（框里的设备不会删）', '删除', go); // 2026-12-24 B 批修：原来少传按钮文字，确认后报 onOk is not a function、删不掉 else go();
     };
     t.addEventListener('dblclick', function (ev) { ev.stopPropagation(); rename(z); });
     var inp = t.querySelector('input');
@@ -135,5 +135,7 @@
     return z;
   }
 
-  root.NEX_ZONES = { render: render, add: add, list: zones, fit: function (id) { var z = zones().filter(function (o) { return o.id === id; })[0]; if (z) fit(z); } };
+  function removeZone(id) { var n = zones().length; NE.Net.zones = zones().filter(function (o) { return o.id !== id; }); if (NE.Net.zones.length !== n) { save(); render(); return true; } return false; }
+  function renameZone(id, name) { var z = zones().filter(function (o) { return o.id === id; })[0]; if (!z || !String(name || '').trim()) return false; z.name = String(name).trim(); save(); render(); return true; }
+  root.NEX_ZONES = { render: render, add: add, list: zones, remove: removeZone, rename: renameZone, fit: function (id) { var z = zones().filter(function (o) { return o.id === id; })[0]; if (z) fit(z); } };
 })(window);

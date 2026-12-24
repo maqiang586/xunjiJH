@@ -1,0 +1,98 @@
+
+== complete 命令补全 ==
+  ok    [正常] 华为缩写展开：dis ip int b / dis cur / sys
+  ok    [正常] 华为接口名缩写：int g0/0/1 → interface GigabitEthernet0/0/1；int vlanif 10
+  ok    [正常] 华为接口视图：port link-type acc / port def vlan 10 / undo shut
+  ok    [正常] 华为任意视图都能 display / ping / save
+  ok    [正常] H3C：port acc vlan 10 / port trunk per vlan all / line vty 0 63 / acl adv 3000
+  ok    [正常] H3C 接口名：int g1/0/1 → GigabitEthernet1/0/1；int vlan-int 10
+  ok    [正常] 思科：sh ip int br / conf t / en / int fa0/1 / sw mo acc / no shut
+  ok    [正常] 思科配置模式 do + 特权命令；特权模式含用户模式命令
+  ok    [正常] Tab：唯一补全加空格；多个补到公共前缀；再多列出
+  ok    [正常] Tab 补接口名：int g0/0/2 → GigabitEthernet0/0/2；带设备时补本机接口
+  ok    [正常] Tab 轮换（VRP 连按 Tab）：cycle 0/1 依次给出候选
+  ok    [正常] ?：行尾空格列下一词（关键字、参数范围、<cr>）；紧跟词列前缀匹配
+  ok    [正常] 出错时给出三家原文（带 ^ 位置）
+  ok    [正常] candidates：当前视图的整条命令清单
+  ok    [正常] ctxOf：从模拟器设备取厂商和视图
+  ok    [边界] 完全相同的关键字优先于更长的同前缀词（ip 与 ipv6）
+  ok    [边界] VLAN 号范围：vlan 4094 可以、vlan 4095 / 0 报 wrong 且标 range
+  ok    [边界] 掩码：长度 0~32 和点分掩码都认，33 / 非连续掩码不认
+  ok    [边界] IP 地址校验：256 段不认
+  ok    [边界] 接口名分开写（interface g 0/0/1）也认
+  ok    [边界] 带设备时校验接口存在（Loopback / Vlanif 等虚接口不查）
+  ok    [边界] 大小写不敏感；多余空格不影响
+  ok    [边界] 空行：expand 报 incomplete；Tab 列出全部；? 列出全部
+  ok    [边界] undo / no 后面跟命令前缀就算完整（undo vlan 10、no ip address）
+  ok    [边界] add 自定义命令立即可补全；reset 后回到基础集
+  ok    [边界] 只有基础集（命令库都没装）时也能用
+  ok    [边界] 并入命令表后，VLAN 范围和掩码校验仍然有效（具体命令按上下文推参数类型）
+  ok    [异常] 乱码 / null / 超长输入不抛异常
+  ok    [异常] 未知厂商 / 视图：按华为、用户视图兜底，不崩溃
+  ok    [异常] 随机 500 条输入：结果结构完整、不抛异常
+complete 命令补全: 30/30 通过，0 失败
+
+== errors 三家报错对照 ==
+  ok    [正常] 语法类五种：三家原文齐全
+  ok    [正常] format 华为：带 ^ 指示行（提示符长度 + 位置）
+  ok    [正常] format 思科：incomplete / ambiguous 不带 ^，ambiguous 带原命令
+  ok    [正常] classify：认出三家原文和类别
+  ok    [正常] classify 抓变量：思科地址重叠、VLAN 自动创建、ACL 不存在
+  ok    [正常] convert：一家原文换成另一家（变量照搬）
+  ok    [正常] hint：中文说明和修复建议（变量带进建议）
+  ok    [正常] table：markdown 对照表含三家列，不报错的写「（不报错）」
+  ok    [正常] 和 xunjiJH 模拟器已用原文逐字一致（src=sim 的条目）
+  ok    [边界] 华为老版本 "Error:Incomplete"（冒号后无空格）也认
+  ok    [边界] 前后空格、回显缩进不影响 classify
+  ok    [边界] 目标厂商不报这个错：convert 返回 null（思科引用不存在的 ACL）
+  ok    [边界] vendorOf：Comware / IOS / 大小写都认，未知按华为
+  ok    [边界] 每条都有中文说明、修复建议和三家可信度标注
+  ok    [异常] classify 非报错文本 / null / 数字：返回 null
+  ok    [异常] format 未知类别返回空数组；convert 认不出原样返回
+  ok    [异常] 随机拼接 300 行：classify 不抛异常，能认出的必为表内类别
+errors 三家报错对照: 17/17 通过，0 失败
+
+== adapter 接入模拟器 ==
+  ok    [正常] 743 条命令表并入（不支持的 1 条跳过）
+  ok    [正常] 并入后模拟器支持的命令都能补全（display lldp neighbor brief / clock datetime …）
+  ok    [正常] tab(dev, value)：唯一补全；n>0 轮换
+  ok    [正常] help(dev, value)：打印行对齐、含说明；出错给该厂商原文
+  ok    [正常] expand(dev, value)：三家缩写展开
+  ok    [正常] candidatesFor(dev)：字符串数组，参数位留空格（可直接替换 14_input 的候选）
+  ok    [边界] 设备上没有的接口：expand 报 wrong 并给原文
+  ok    [边界] VIEW_MAP 覆盖命令表里出现的全部视图名
+  ok    [边界] loadGapTable 重复调用不重复计数、不出错
+  ok    [异常] loadGapTable 垃圾输入返回 0
+  ok    [异常] 设备对象缺字段：按华为用户视图兜底
+adapter 接入模拟器: 11/11 通过，0 失败
+
+== 与 743 条命令表对照 ==
+  "h3c": "119/166",
+  "cisco": "160/262"
+ },
+ "并入命令表条数": 742,
+ "对照": {
+  "huawei": "314/314（100.0%），缩写还原 314/314",
+  "h3c": "166/166（100.0%），缩写还原 166/166",
+  "cisco": "262/262（100.0%），缩写还原 262/262"
+ },
+ "未识别示例": {}
+}
+对照达标（门限 100%，缩写全部还原）
+
+== 与模拟器实机对照 ==
+ "缩写展开后模拟器认": "15/15",
+ "不一致": []
+}
+模拟器对照：一致
+
+== 浏览器全局加载冒烟 ==
+  ["display ip interface brief","port access vlan 5","show running-config","% Invalid input detected at '^' marker.","function"]
+  ok    浏览器全局方式可用
+
+== 统计 ==
+模块 | 用例（正常/边界/异常） | 通过 | 失败
+complete 命令补全 | 30(15/12/3) | 30 | 0
+errors 三家报错对照 | 17(9/5/3) | 17 | 0
+adapter 接入模拟器 | 11(6/3/2) | 11 | 0
+A 批合计 58/58，失败 0；命令表对照 达标；模拟器对照 一致；浏览器冒烟 通过

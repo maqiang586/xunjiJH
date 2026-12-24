@@ -31,9 +31,18 @@
       ev.target.value = '';
       importConfigFile(f);
     };
+    /* 左侧「命令行」入口（2026-12-24 修复）：原来没有已打开的会话时只提示「先双击一台设备」，
+       而双击又坏了，于是命令行完全进不去。现在没有会话就直接给一台设备开命令行：
+       优先当前选中的设备，其次第一台交换机 / 路由器 / 防火墙，再其次第一台设备。 */
     $('btnTerm').onclick = () => {
       if (!UI.tabs.length) {
-        toast('先双击一台设备打开命令行');
+        const ds = E.Net.devices;
+        const dev = (UI.selDev && E.Net.getDevice(UI.selDev)) || ds.find((x) => x.type === 'switch' || x.type === 'router' || x.type === 'firewall') || ds[0];
+        if (!dev) {
+          toast('拓扑里还没有设备：先从左侧设备库拖一台进来');
+          return;
+        }
+        openConsole(dev);
         return;
       }
       setTermOpen(!termIsOpen());
@@ -142,6 +151,8 @@
   UI.render = render;
   UI.setView = setView;
   UI.toggleOpen = toggleOpen;
+  UI.removeDevice = removeDevice; // 删除设备（带确认），给 topo_edit.js 的右键菜单 / 工具条用
+  UI.selectDevice = selectDevice;
   UI.portClick = onPortClick;
   UI.screenToWorld = screenToWorld;
   UI.persist = persist;

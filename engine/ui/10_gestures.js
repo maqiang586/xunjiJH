@@ -18,10 +18,16 @@
    *   onLongPress(ev)  长按（代替右键）
    *   onContextMenu(ev) 鼠标右键（触摸端不会触发，触摸端用 onLongPress）
    *   slop             判定「算不算移动」的阈值（屏幕像素）
+   *   tapKey           双击判定按这个键记「上次单击」（元素会被 render 重建时必须传，否则双击接不上）
    */
   const TAP_SLOP = 8;
   const DOUBLE_TAP_MS = 320;
   const LONG_PRESS_MS = 520;
+  /* 双击判定用的「上次单击时间」按 tapKey 记在这里，而不是记在元素自己身上。
+     原因（2026-12-24 修「双击交换机打不开命令行」）：单击设备会 render()，整个画布的卡片被重建，
+     第二下点到的是一个新元素 —— 记在旧元素闭包里的 lastTapAt 跟着丢了，第二下永远被当成第一下，双击永远不触发。
+     传了 opt.tapKey（如 'dev:' + id）的元素重建后仍能接上上一次单击。 */
+  const TAP_LAST = new Map();
 
   function bindGestures(el, opt) {
     const slop = opt.slop == null ? TAP_SLOP : opt.slop;
@@ -98,11 +104,14 @@
       }
       if (opt.onUp) opt.onUp(ev, ctx);
       const now = Date.now();
-      if (opt.onDoubleTap && now - lastTapAt < DOUBLE_TAP_MS) {
-        lastTapAt = 0;
+      const key = opt.tapKey ? String(typeof opt.tapKey === 'function' ? opt.tapKey() : opt.tapKey) : null;
+      const prev = key ? TAP_LAST.get(key) || 0 : lastTapAt;
+      const setLast = (t) => { if (key) { if (t) TAP_LAST.set(key, t); else TAP_LAST.delete(key); } else lastTapAt = t; };
+      if (opt.onDoubleTap && now - prev < DOUBLE_TAP_MS) {
+        setLast(0);
         opt.onDoubleTap(ev);
       } else {
-        lastTapAt = now;
+        setLast(now);
         if (opt.onTap) opt.onTap(ev);
       }
     };

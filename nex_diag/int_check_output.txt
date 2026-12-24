@@ -1,0 +1,50 @@
+# 仓库 xunjiJH a1a1ac3 + 本包 diag/，python3 build.py 后 node test/diag_int.js
+{
+ "入口": {
+  "troubleshoot": {
+   "已注册": true,
+   "待集成消失": true,
+   "打开有结果": true
+  },
+  "cfgcheck": {
+   "已注册": true,
+   "待集成消失": true,
+   "打开有结果": true
+  },
+  "packetanim": {
+   "已注册": true,
+   "待集成消失": true,
+   "打开有结果": true
+  }
+ },
+ "实验": 32,
+ "排错与真ping一致": "82/84",
+ "已知差异": {
+  "acl-return": 2
+ },
+ "未解释差异": 0,
+ "体检": 32,
+ "动画": 113,
+ "出错": 0,
+ "ACL默认拒绝": {
+  "排错": true,
+  "动画": true,
+  "真ping不通": true
+ },
+ "页面错误": []
+}
+诊断集成：通过
+
+# node test/engine_compare.js
+{
+ "实验": 32,
+ "IPv6": "2/2",
+ "VRRP": "1/1",
+ "LACP": "0/0",
+ "STP根桥": "20/20",
+ "IPSec": "2/2（走隧道 2）",
+ "BGP邻居": "10/10（CLI 场景，实验 static）",
+ "不一致": [],
+ "出错": []
+}
+引擎对照：一致

@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-24 16:50（北京时间）
+最后更新：2026-12-24 16:32（北京时间）
 
 ## 0. 规矩（主人定的，不要改）
 - 参考：拓扑编辑交互参考 GNS3 Web UI（GPL，只参考交互不拷代码）、eNSP 式拓扑（只看）；底座 NE_HWSIM（MIT）。
@@ -46,6 +46,30 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 本批改动文件：`test/ui_check.js`（过滤 jsdom matchMedia 噪声）、`HANDOFF.md`。功能代码未改。
 - 额度（验收时）：周 66%（2027-01-05 16:11 重置），日 0%（2026-12-25 16:13 重置）。
 - 环境提示：playwright 装在用户目录，`sudo playwright install-deps` 要写成 `sudo env PYTHONPATH=$HOME/.local/lib/python3.12/site-packages python3 -m playwright install-deps chromium`。
+
+## 1c. 第十二批：集成小哈三个包（2026-12-24 16:32 北京时间，基于 139d537）
+集成内容（只集成这三个，拓扑只用累积包）：
+1. `nex_diag_batch7.zip`：第二至七批（520 用例）原样覆盖 `nex_diag/`，算法文件未改。diagnose 的 reachable=「无 error 级 Finding」（第五批改判）、warn 级 QoS 口径照包；集成层 aclDefault 仍为 deny。
+2. `topo_b_pkg.zip`（累积包，含双击修复 + 拓扑编辑七项 + 悬停模块化 + 问号）：在 a1a1ac3 基线上 `git apply topo_b_cumulative.patch`，与包内 files/ 逐个比对一致。新文件 `topo_hover.js`、`topo_edit.js`；改 `engine/ui/09_render.js`、`10_gestures.js`、`11_drag.js`、`23_boot.js`、`engine/shell.html`、`side_ui.js`、`topo_zones.js`；测试 `test/e2e_topo_mod.py`、`e2e_edit.py`、`e2e_dblclick.py`。
+3. `nex_cli_batchA.zip`：原样放 `nex_cli/`（cli/、test/），不改包。接线：新 `nex_cli_int.js`（启动并入 743 条命令表、Tab 连按轮换）、`nex_cli/gap_rows.js`（由 test/cmd_gap.json 精简生成，命令表重测后要重新生成）、`engine/ui/14_input.js` autocomplete 开头加约 10 行（网络设备先走 NEX_CLI 逐词补全，PC/服务器和无结果走原逻辑）、`engine/shell.html` 加 6 行 @mod。新测试 `test/e2e_cli.py`。
+
+| 项目 | 命令 | 结果 |
+|---|---|---|
+| 743 条 | `node cmd_gap.js && python3 gap_table.py` | 742/743（华为 314/314、H3C 166/166、思科 262/263），部分 0 |
+| 扩展清单 | `node cmd_ext.js` | 236/236（华为 71、H3C 43、思科 122） |
+| 扩展往返 | `node ext_rt.js` | 3/3 |
+| 33 实验往返 | `node run.js` | 33/33，对照差异 0，H3C ping 6/6 |
+| 场景 | `node scenes.js` | 10/10 |
+| UI 冒烟 / LACP / ACL 默认拒绝 | `ui_check.js` / `func_partial.js` / `acl_default.js` | 全 true / 7 组合一致 / 3/3 |
+| 诊断集成 | `node diag_int.js` | 通过：排错与引擎 ping 一致 82/84，未解释 0（差 2 = 回程 ACL，待主人定，未改基线） |
+| 三模块（小哈） | `(cd nex_diag && node test/run_all.js)` | 520/520，浏览器冒烟通过 |
+| 拓扑累积包 | `python3 e2e_topo_mod.py` | 35/35（另 e2e_edit 41/41、e2e_dblclick 30/30） |
+| A 批命令补全 | `(cd nex_cli && node test/run_all.js)` / `engine_check.js` | 58/58 / 743 条缩写还原 100% |
+| A 批接入真浏览器 | `python3 e2e_cli.py` | 6/6 |
+| 真浏览器 e2e | `e2e_web.py` / `e2e_lib.py` / `zone_persist.py` | 19/19 / 21/21 / 通过 |
+- 额度（16:32）：周 67%（2027-01-05 16:11 重置），日 6%（2026-12-25 16:13 重置）。
+- 行为变化：右键/长按设备弹菜单不再直接删除；网络设备 Tab 改为逐词补全（`dis ver`+Tab → `dis version `，同真机）；悬停连线浮出提示。
+- 未处理：A 批 sim_check 列出 6 条模拟器判错与真机不同（如华为 `display ip interface`、`vlan` 缺参报 Wrong parameter 而真机 Incomplete），是否向真机看齐待主人定；typical 20 格报错原文待真机核对。
 
 ## 2. 本轮需求（2026-12-23 主人原话整理）与进度
 | # | 需求 | 状态 |
@@ -115,6 +139,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - `test/cmd_gap.js`：H3C/ASA 前置条件补齐（和华为同口径）、记录前置失败原因、PARTIAL 按实测更新；`test/gap_table.py`、`test/func_partial.js`（新）。
 
 ## 5. 下一步先改什么（按顺序）
+0. 第十二批已完成：集成 nex_diag 第七批（520）、拓扑累积包（35）、A 批命令补全（58），见第 1c 节。
 0. 第十一批已完成：分区框拖动、端口名悬停显示、拓扑图库（见第 4 节）。验收：`python3 test/e2e_lib.py` 21/21。
 1. **三模块已集成（2026-12-24 第十批）**：小哈的 nex_diag 包（SHA256 f2afd793…d6c3，主人核对过）原样放在 `nex_diag/`，**算法文件不改**；集成层只有 `diag_ui.js`（三个弹窗 + 画布动画 + 故障点红框），用 `NEX_SIDE.register` 接到左栏，「待集成」已消失。
    - 主人定 A3：ACL 未命中=拒绝，排错传 `aclDefault:'deny'`；动画包内没透传这个参数，集成层给 `NEX_DIAG.forward.trace` 补了缺省值 deny（不改包）。其余假设按小哈 HANDOFF 接受。

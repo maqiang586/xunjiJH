@@ -54,6 +54,21 @@
         </div>
         <div class="ports" style="grid-template-columns:repeat(${colsOf(d)},1fr)"></div>`;
 
+      /* 图标模式下第一下单击会把图标展开成真机面板，卡片变大，第二下往往落在面板的端口区而不是标题栏上。
+         所以第一下之后的双击窗口内，整张新卡片都接第二下（捕获阶段先拦下，端口 / 标题栏不再各自处理）。 */
+      const lt = UI.lastTapToggle;
+      if (UI.view === 'icon' && lt && lt.id === d.id && Date.now() - lt.at < DOUBLE_TAP_MS) {
+        const grab = (ev) => {
+          el.removeEventListener('pointerdown', grab, true);
+          if (Date.now() - lt.at >= DOUBLE_TAP_MS || (ev.button != null && ev.button !== 0)) return;
+          if (ev.target && ev.target.classList && ev.target.classList.contains('x')) return;
+          ev.stopPropagation();
+          ev.preventDefault();
+          devDoubleTap(d);
+        };
+        el.addEventListener('pointerdown', grab, true);
+      }
+
       const portsEl = el.querySelector('.ports');
       if (portsEl) d.ports.forEach((p, i) => {
         if (p.virtual) return; // LoopBack 这类逻辑接口不画在面板上
@@ -96,6 +111,7 @@
             UI.replug = null;
             render();
           },
+          tapKey: 'port:' + p.id, // 单击端口会重绘，双击断线要跨重绘接上（见 10_gestures 的 TAP_LAST）
           onTap: (ev) => {
             ev.stopPropagation();
             onPortClick(d, p);
@@ -127,10 +143,20 @@
           moveDrag(d, el, ctx);
         },
         onUp: (ev, ctx) => endDrag(d, ctx),
-        onTap: (ev) => (UI.view === 'icon' ? (UI.linkMode && isIconCard(d) && global.NEX_SIDE ? global.NEX_SIDE.pickPort(d, ev, el) : toggleOpen(d)) : selectDevice(d)),
-        onDoubleTap: () => (d.type === 'pc' && window.NEX_PC ? window.NEX_PC.open(d) : openConsole(d)),
-        onLongPress: () => removeDevice(d),
-        onContextMenu: () => removeDevice(d) // 桌面右键仍是删除
+        /* 单击会 render() 重建卡片，双击靠 tapKey 跨重绘接上第二下（2026-12-24 修复：之前双击永远打不开命令行）。 */
+        tapKey: 'dev:' + d.id,
+        onTap: (ev) => {
+          if (UI.view === 'icon' && !(UI.linkMode && isIconCard(d) && global.NEX_SIDE)) {
+            UI.lastTapToggle = { id: d.id, at: Date.now(), wasOpen: !!(UI.open && UI.open[d.id]) };
+            return toggleOpen(d);
+          }
+          return UI.view === 'icon' ? global.NEX_SIDE.pickPort(d, ev, el) : selectDevice(d);
+        },
+        onDoubleTap: () => devDoubleTap(d),
+        /* 右键 / 长按：弹「查看 / 编辑」菜单（topo_edit.js 的 NEX_EDIT，2026-12-24）；删除改走 × 或菜单里的「删除设备…」，都会先确认。
+           没装 NEX_EDIT 时保持原来的行为（删除，带确认）。 */
+        onLongPress: (ev) => (window.NEX_EDIT ? window.NEX_EDIT.menu(d, ev) : removeDevice(d)),
+        onContextMenu: (ev) => (window.NEX_EDIT ? window.NEX_EDIT.menu(d, ev) : removeDevice(d))
       });
       // ❗× 在 .head 里面，必须自己拦下 pointerdown：
       // bindGestures(head) 会无条件 setPointerCapture(head)，pointerup 就被抢到头部，
@@ -159,6 +185,16 @@
   }
 
   /** 图标模式：单击设备 = 展开 / 收起真机面板（正在接线时只展开，不收起别的） */
+  /** 双击设备：PC 开桌面，其它设备进命令行。图标模式下双击的第一下已经展开 / 收起了真机面板，先还原成双击前的样子。 */
+  function devDoubleTap(d) {
+    const t = UI.lastTapToggle;
+    UI.lastTapToggle = null;
+    if (UI.view === 'icon' && t && t.id === d.id && Date.now() - t.at < 1000) {
+      if (t.wasOpen) UI.open[d.id] = true; else delete UI.open[d.id];
+      render();
+    }
+    return d.type === 'pc' && window.NEX_PC ? window.NEX_PC.open(d) : openConsole(d);
+  }
   function toggleOpen(dev) {
     if (UI.open[dev.id]) {
       delete UI.open[dev.id];
@@ -365,6 +401,7 @@
   if (!UI.__hoverBound) {
     UI.__hoverBound = true;
     document.addEventListener('pointerover', (ev) => {
+      if (window.NEX_HOVER) return; // 悬停已模块化（topo_hover.js，2026-12-24 B 批）；没装模块时走这里的原逻辑
       const t = ev.target && ev.target.closest && ev.target.closest('#wires .wire-g[data-cable], #cards .port[data-cable]');
       if (t) hoverCable(t.dataset.cable, true);
       else if (UI.hoverCable) hoverCable(UI.hoverCable, false);
