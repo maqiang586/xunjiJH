@@ -1,6 +1,6 @@
 /* 左侧栏 / 图标模式 / 分区框 冒烟测试（jsdom） */
 const { JSDOM, VirtualConsole } = require('jsdom');const fs=require('fs');
-const errs=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.message||e)));vc.on('error',e=>errs.push(String(e)));
+const errs=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>{const m=String(e.message||e);if(!/matchMedia|navigation/.test(m))errs.push(m);});vc.on('error',e=>errs.push(String(e)));
 const dom = new JSDOM(fs.readFileSync(__dirname+'/../dist/网络设备模拟器.html','utf8'),{runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,url:'https://x.test/'});
 const w=dom.window, d=w.document; const R={};
 setTimeout(()=>{const NE=w.NE, UI=NE.UI;

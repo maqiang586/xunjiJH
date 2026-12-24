@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-24 12:50（北京时间）
+最后更新：2026-12-24 16:50（北京时间）
 
 ## 0. 规矩（主人定的，不要改）
 - 参考：拓扑编辑交互参考 GNS3 Web UI（GPL，只参考交互不拷代码）、eNSP 式拓扑（只看）；底座 NE_HWSIM（MIT）。
@@ -27,6 +27,25 @@ node acl_default.js                    # 接口 ACL 未命中=拒绝，三家 3/
 python3 e2e_web.py                    # 真浏览器端到端 15/15：分区框、命名保存载入、导出→清空→导入、拓扑文件、光纤黄/网线绿接线
 node run.js && node scenes.js          # 回归（不在公开仓库，在主人那边的工作目录）：须 33/33 往返一致、对照差异 0、场景 10/10
 ```
+
+## 1b. 收尾验收批结果（2026-12-24 16:50 北京时间，基于第十一批 a1a1ac3，全量重跑）
+| 项目 | 命令 | 结果 |
+|---|---|---|
+| 743 条（华为 314 / H3C 166 / 思科 263） | `node cmd_gap.js && python3 gap_table.py` | 742/743（华为 314/314、H3C 166/166、思科 262/263；唯一不支持是 ASA 全局 `nat (inside,outside) dynamic interface`，真机同样报错） |
+| 扩展清单（743 之外） | `node cmd_ext.js` | 236/236（华为 71、H3C 43、思科 122；含 4 条需先配前置） |
+| 扩展往返 | `node ext_rt.js` | 3/3 |
+| 33 实验往返 | `node run.js` | 33/33，对照差异 0，H3C ping 6/6 |
+| 场景 | `node scenes.js` | 10/10 |
+| UI 冒烟 | `node ui_check.js` | 全 true，页面错误 无（本批把 jsdom 缺 matchMedia 的噪声按 run.js 同口径过滤） |
+| 部分支持功能（LACP 7 组合等） | `node func_partial.js` | 7/7 一致 |
+| ACL 未命中默认拒绝 | `node acl_default.js` | 3/3 |
+| 诊断集成 | `node diag_int.js` | 通过 |
+| 小哈三模块 | `(cd nex_diag && node test/run_all.js)` | 107/107，浏览器冒烟通过 |
+| 分区框保存 | `python3 zone_persist.py` | 刷新/命名保存/json/txt 四条路都不丢 |
+| 真浏览器 e2e | `python3 e2e_web.py` / `python3 e2e_lib.py` | 19/19 / 21/21 |
+- 本批改动文件：`test/ui_check.js`（过滤 jsdom matchMedia 噪声）、`HANDOFF.md`。功能代码未改。
+- 额度（验收时）：周 66%（2027-01-05 16:11 重置），日 0%（2026-12-25 16:13 重置）。
+- 环境提示：playwright 装在用户目录，`sudo playwright install-deps` 要写成 `sudo env PYTHONPATH=$HOME/.local/lib/python3.12/site-packages python3 -m playwright install-deps chromium`。
 
 ## 2. 本轮需求（2026-12-23 主人原话整理）与进度
 | # | 需求 | 状态 |
