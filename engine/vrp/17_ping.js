@@ -16,7 +16,10 @@
     }
     if (!target) return errIncomplete('ping');
 
-    const res = E.ping(dev, target);
+    // ACL 命中计数：一次 ping 发几个报文就记几次（display acl 的 (N matches)）
+    globalThis.__nexAclHit = isHost(dev) ? 4 : count;
+    let res;
+    try { res = E.ping(dev, target); } finally { globalThis.__nexAclHit = 0; }
     const ip = res.dstIp || target;
     const shown = ip === target ? target : `${target} (${ip})`;
     const dnsFail = /DNS|域名/.test(res.reason || '');

@@ -211,7 +211,7 @@
           continue;
         }
         if (!E.isValidIp(v1)) return { err: errWrong(v1) };
-        const v2 = toks[i + 2];
+        const v2 = toks[i + 2] === '0' ? '0.0.0.0' : toks[i + 2];
         const hasWc = !!v2 && E.isValidIp(v2);
         if (key === 'source') {
           rule.src = v1;

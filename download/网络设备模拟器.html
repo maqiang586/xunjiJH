@@ -2758,6 +2758,7 @@
           break;
         }
       }
+      if (matched && globalThis.__nexAclHit) matched.hits = (matched.hits || 0) + globalThis.__nexAclHit;
       if (!matched) {
         return `ACL ${acl.id} 拒绝了该流量 (${srcIp} -> ${dstIp})：没有命中任何规则，按真机默认「未命中即拒绝」丢弃（ACL 最后要加 permit）`;
       }
@@ -2976,7 +2977,10 @@
 
     if (natCfg && natCfg.aclId != null) {
       const acl = device.acl.find((a) => a.id === natCfg.aclId);
-      const matched = acl && acl.rules.some((r) => r.action === 'permit' && matchAclRule(r, srcIp, dstIp));
+      // 按顺序找第一条命中的规则（真机 ACL 从上往下匹配），permit 才做转换；顺带记命中次数
+      const hitRule = acl && acl.rules.find((r) => matchAclRule(r, srcIp, dstIp));
+      if (hitRule && globalThis.__nexAclHit) hitRule.hits = (hitRule.hits || 0) + globalThis.__nexAclHit;
+      const matched = !!(hitRule && hitRule.action === 'permit');
       if (matched) {
         const translated = natPublicAddr(device, port, natCfg);
         if (translated) {
@@ -4471,8 +4475,10 @@
   function aclRuleText(r) {
     const parts = [`rule ${r.ruleId} ${r.action}`];
     if (r.proto) parts.push(r.proto);
-    if (r.src) parts.push(`source ${r.src} ${r.srcWildcard || '0.0.0.0'}`);
-    if (r.dst) parts.push(`destination ${r.dst} ${r.dstWildcard || '0.0.0.0'}`);
+    // 真机显示：主机反掩码写成 0（rule 5 permit source 10.1.1.1 0）
+    const wc = (w) => (!w || w === '0.0.0.0' ? '0' : w);
+    if (r.src) parts.push(`source ${r.src} ${wc(r.srcWildcard)}`);
+    if (r.dst) parts.push(`destination ${r.dst} ${wc(r.dstWildcard)}`);
     if (r.dport) parts.push(`destination-port ${r.dport.text}`);
     if (r.sport) parts.push(`source-port ${r.sport.text}`);
     if (r.icmpType) parts.push(`icmp-type ${r.icmpType}`);
@@ -4626,7 +4632,18 @@
       out.push('dhcp enable');
       out.push('#');
     }
+    if (dev.acl.length) {
+      for (const a of dev.acl) {
+        out.push(`acl number ${a.id}`);
+        if (a.desc) out.push(` description ${a.desc}`);
+        if (a.step && a.step !== 5) out.push(` step ${a.step}`);
+        for (const r of a.rules) out.push(' ' + aclRuleText(r));
+        out.push('#');
+      }
+    }
     for (const g of dev.natAddrGroups || []) {
+      // 路由器（AR）是一行写法；防火墙（USG）是地址池视图 + section
+      if (dev.type !== 'firewall' && (g.sections || []).length === 1) { out.push(`nat address-group ${g.id} ${g.sections[0].start} ${g.sections[0].end}`); out.push('#'); continue; }
       out.push(`nat address-group ${g.id}`);
       for (const s of g.sections || []) out.push(` section ${s.index} ${s.start} ${s.end}`);
       out.push('#');
@@ -4661,15 +4678,6 @@
       out.push(`interface Eth-Trunk${t.id}`);
       out.push(` mode ${t.mode === 'lacp' ? 'lacp-static' : 'manual load-balance'}`);
       out.push('#');
-    }
-    if (dev.acl.length) {
-      for (const a of dev.acl) {
-        out.push(`acl number ${a.id}`);
-        if (a.desc) out.push(` description ${a.desc}`);
-        if (a.step && a.step !== 5) out.push(` step ${a.step}`);
-        for (const r of a.rules) out.push(' ' + aclRuleText(r));
-        out.push('#');
-      }
     }
     if (dev.ospf.enabled) {
       out.push(`ospf ${dev.ospf.pid || 1} router-id ${dev.ospf.routerId || '0.0.0.0'}`);
@@ -5297,7 +5305,7 @@
           continue;
         }
         if (!E.isValidIp(v1)) return { err: errWrong(v1) };
-        const v2 = toks[i + 2];
+        const v2 = toks[i + 2] === '0' ? '0.0.0.0' : toks[i + 2];
         const hasWc = !!v2 && E.isValidIp(v2);
         if (key === 'source') {
           rule.src = v1;
@@ -6087,86 +6095,83 @@
     if (!list.length) return ['Error: The ACL does not exist.'];
     const out = [];
     for (const a of list) {
-      const kind = a.id >= 2000 && a.id <= 2999 ? 'Basic' : 'Advanced';
+      // 真机格式（VRP display acl 样例）：命中过的规则后面跟 (N matches)
+      const kind = a.id >= 2000 && a.id <= 2999 ? 'Basic' : a.id >= 4000 && a.id <= 4999 ? 'L2' : 'Advanced';
       out.push(`${kind} ACL ${a.id}, ${a.rules.length} rule${a.rules.length === 1 ? '' : 's'}`);
-      out.push("Acl's step is 5");
-      for (const r of a.rules) out.push(' ' + E.aclRuleText(r));
-      // 列出被哪些接口引用，帮学生定位「规则配了但没生效」
+      out.push(`Acl's step is ${a.step || 5}`);
+      for (const r of a.rules) out.push(' ' + E.aclRuleText(r) + (r.hits ? ` (${r.hits} matches)` : ''));
+      out.push('');
+      // 列出被哪些接口引用，帮学生定位「规则配了但没生效」（模拟器提示，真机没有）
       const refs = (dev.aclBindings || []).filter((b) => b.aclId === a.id);
       for (const b of refs) {
         const p = b.portId ? E.Net.getPort(dev, b.portId) : null;
         const name = p ? p.name : b.vlanifId != null ? `Vlanif${b.vlanifId}` : '?';
-        out.push(`  已应用：interface ${name} (${b.direction})`);
+        out.push(`// 已应用：interface ${name} (${b.direction})`);
       }
       const nats = dev.ports.filter((p) => p.nat && p.nat.aclId === a.id);
-      for (const p of nats) out.push(`  已应用：interface ${p.name} (nat outbound)`);
+      for (const p of nats) out.push(`// 已应用：interface ${p.name} (nat outbound)`);
     }
     return out;
   }
 
+  /** display nat session all —— 真机逐条列出（AR V200R010 样例：Protocol / SrcAddr / DestAddr / NAT-Info） */
   function cmdDisplayNatSession(dev) {
     const list = dev.natSessions || [];
-    if (!list.length) return ['  The number of NAT sessions is 0.'];
-    const out = [`  The number of NAT sessions is ${list.length}.`, ''];
-    out.push(padEnd('', 1) + padEnd('Protocol', 9) + padEnd('InsideAddr:Port', 23) + padEnd('OutsideAddr:Port', 24) + 'DestAddr:Port');
-    out.push('-'.repeat(80));
+    const pnum = { ICMP: 1, TCP: 6, UDP: 17 };
+    const out = ['  NAT Session Table Information:', ''];
     for (const s of list) {
-      // NAT Server（入向映射）：Inside=私网服务器，Outside=公网映射地址，Dest=发起访问的公网源
       if (s.type === 'NAT-SERVER') {
-        out.push(
-          '*' +
-            padEnd(s.protocol || 'any', 9) +
-            padEnd(`${s.insideIp}:${s.insidePort || 0}`, 23) +
-            padEnd(`${s.globalIp}:${s.globalPort || 0}`, 24) +
-            `${s.srcIp}`
-        );
+        const pr = String(s.protocol || 'tcp').toUpperCase();
+        out.push(`     Protocol          : ${pr}(${pnum[pr] || 0})`, `     SrcAddr   Port Vpn : ${s.srcIp}     ${s.srcPort || 1024}`,
+          `     DestAddr  Port Vpn : ${s.globalIp}     ${s.globalPort || 0}`, '     NAT-Info', '       New SrcAddr     : ----', '       New SrcPort     : ----',
+          `       New DestAddr    : ${s.insideIp}`, `       New DestPort    : ${s.insidePort || 0}`, '');
         continue;
       }
-      out.push(
-        ' ' +
-          padEnd(s.proto, 9) +
-          padEnd(`${s.inside}:${s.insidePort}`, 23) +
-          padEnd(`${s.outside}:${s.outsidePort}`, 24) +
-          `${s.dest}:${s.destPort}`
-      );
+      const pr = String(s.proto || 'ICMP').toUpperCase();
+      if (pr === 'ICMP') {
+        out.push(`     Protocol          : ICMP(1)`, `     SrcAddr   Vpn     : ${s.inside}`, `     DestAddr  Vpn     : ${s.dest}`,
+          `     Type Code IcmpId  : 0   8   ${s.insidePort}`, '     NAT-Info', `       New SrcAddr     : ${s.outside}`, '       New DestAddr    : ----',
+          `       New IcmpId      : ${s.outsidePort}`, '');
+      } else {
+        out.push(`     Protocol          : ${pr}(${pnum[pr] || 0})`, `     SrcAddr   Port Vpn : ${s.inside}     ${s.insidePort}`,
+          `     DestAddr  Port Vpn : ${s.dest}     ${s.destPort}`, '     NAT-Info', `       New SrcAddr     : ${s.outside}`, `       New SrcPort     : ${s.outsidePort}`,
+          '       New DestAddr    : ----', '       New DestPort    : ----', '');
+      }
     }
-    out.push('');
-    const ifs = [...new Set(list.filter((s) => s.iface).map((s) => s.iface))];
-    if (ifs.length) out.push(`  转换出口：${ifs.join(', ')}`);
-    if (list.some((s) => s.type === 'NAT-SERVER')) {
-      out.push('  标 * 的是 NAT Server 入向会话（外网访问内网服务器）。');
-    }
+    out.push(`  Total : ${list.length}`);
     return out;
   }
 
+  /** display nat server —— 真机按条目列（AR 样例） */
   function cmdDisplayNatServer(dev) {
     const rows = [];
     for (const p of dev.ports) for (const ns of p.natServers || []) rows.push({ ns, port: p });
-    if (!rows.length) return ['  (no nat server configured)'];
-    const out = [
-      padEnd('Protocol', 10) + padEnd('Global', 26) + padEnd('Inside', 26) + 'Interface',
-      '-'.repeat(78)
-    ];
+    const svc = { 80: 'www', 21: 'ftp', 23: 'telnet', 22: 'ssh', 25: 'smtp', 53: 'domain', 443: 'https' };
+    const pnum = { tcp: 6, udp: 17, icmp: 1 };
+    const out = ['  Nat Server Information:'];
     for (const r of rows) {
-      const g = r.ns.globalIp + (r.ns.globalPort ? ':' + r.ns.globalPort : '');
-      const i = r.ns.insideIp + (r.ns.insidePort ? ':' + r.ns.insidePort : '');
-      out.push(padEnd(r.ns.proto || 'any', 10) + padEnd(g, 26) + padEnd(i, 26) + r.port.name);
+      const pr = String(r.ns.proto || 'any').toLowerCase();
+      out.push(`  Interface  : ${r.port.name}`);
+      out.push(`    Global IP/Port     : ${r.ns.globalIp}/${r.ns.globalPort || '0'}${r.ns.globalPort && svc[r.ns.globalPort] ? '(' + svc[r.ns.globalPort] + ')' : ''} `);
+      out.push(`    Inside IP/Port     : ${r.ns.insideIp}/${r.ns.insidePort || '0'}${r.ns.insidePort && svc[r.ns.insidePort] ? '(' + svc[r.ns.insidePort] + ')' : ''}`);
+      out.push(`    Protocol : ${pnum[pr] != null ? pnum[pr] + '(' + pr + ')' : '0(any)'}`);
+      out.push('    VPN instance-name  : ----', '    Acl number         : ----', '    Description : ----', '');
     }
+    out.push(`  Total :    ${rows.length}`);
     return out;
   }
 
+
+  /** display nat outbound —— 真机格式（AR 样例：Interface / Acl / Address-group/IP/Interface / Type） */
   function cmdDisplayNatOutbound(dev) {
     const rows = dev.ports.filter((p) => p.nat && p.nat.aclId != null);
-    if (!rows.length) return ['  (no nat outbound configured)'];
-    const out = [padEnd('Interface', 26) + padEnd('ACL', 8) + 'Address-group'];
-    out.push('-'.repeat(52));
+    const bar = ' ' + '-'.repeat(74);
+    const out = [' NAT Outbound Information:', bar, ' ' + padEnd('Interface', 30) + padEnd('Acl', 8) + padEnd('Address-group/IP/Interface', 32) + 'Type', bar];
     for (const p of rows) {
-      out.push(
-        padEnd(p.name, 26) +
-          padEnd(p.nat.aclId, 8) +
-          (p.nat.addrGroup != null ? String(p.nat.addrGroup) : 'Easy IP (接口地址)')
-      );
+      const ag = p.nat.addrGroup != null;
+      out.push(' ' + padEnd(p.name, 30) + padEnd(p.nat.aclId, 8) + String(ag ? p.nat.addrGroup : p.ip || '').padStart(20) + '      ' + (ag ? (p.nat.noPat ? 'no-pat' : 'pat') : 'easyip'));
     }
+    out.push(bar, `  Total : ${rows.length}`);
     return out;
   }
 
@@ -8115,7 +8120,10 @@
     }
     if (!target) return errIncomplete('ping');
 
-    const res = E.ping(dev, target);
+    // ACL 命中计数：一次 ping 发几个报文就记几次（display acl 的 (N matches)）
+    globalThis.__nexAclHit = isHost(dev) ? 4 : count;
+    let res;
+    try { res = E.ping(dev, target); } finally { globalThis.__nexAclHit = 0; }
     const ip = res.dstIp || target;
     const shown = ip === target ? target : `${target} (${ip})`;
     const dnsFail = /DNS|域名/.test(res.reason || '');
@@ -9030,6 +9038,13 @@
         }
         const gid = parseInt(args[2], 10);
         if (isNaN(gid)) return errWrong(args[2]);
+        if (dev.type !== 'firewall' && args[3] && args[4]) {
+          if (!E.isValidIp(args[3])) return errWrong(args[3]);
+          if (!E.isValidIp(args[4]) || E.ipToInt(args[4]) < E.ipToInt(args[3])) return errWrong(args[4]);
+          dev.natAddrGroups = (dev.natAddrGroups || []).filter((g) => g.id !== gid);
+          dev.natAddrGroups.push({ id: gid, sections: [{ index: 0, start: args[3], end: args[4] }], oneLine: true });
+          return { lines: [] };
+        }
         dev.natAddrGroups = dev.natAddrGroups || [];
         if (!dev.natAddrGroups.find((g) => g.id === gid)) dev.natAddrGroups.push({ id: gid, sections: [] });
         enterView(dev, 'nat-group-view', { natGroupId: gid });
@@ -9859,8 +9874,9 @@
         let toks = args.slice(1);
         // 真机允许省略规则序号（自动按 5、10、15… 分配）；这里补上，别让 `rule permit ip source …` 被拒
         if (toks.length && !/^\d+$/.test(toks[0])) {
-          const maxId = acl.rules.reduce((m, r) => Math.max(m, r.ruleId), 0);
-          toks = [String(maxId + 5), ...toks];
+          const maxId = acl.rules.reduce((m, r) => Math.max(m, r.ruleId), -1);
+          const st = acl.step || 5;
+          toks = [String(maxId < 0 ? st : (Math.floor(maxId / st) + 1) * st), ...toks];
         }
         const parsed = parseAclRule(toks);
         if (parsed.err) return parsed.err;
@@ -17015,9 +17031,11 @@
     });
     cmd('*', /^display firewall session table( verbose)?$/i, function () { return ok(['Current Total Sessions : 0']); });
     cmd('*', /^display security-policy rule all$/i, function (dev) {
-      var out = ['Total:' + 0, 'RULE ID  RULE NAME                         STATE      ACTION       HITTED'], n = 0;
-      rcfg(dev).forEach(function (l) { var m = /^ rule name (\S+)/.exec(l); if (m) { n++; out.push(pad(String(n), 9) + pad(m[1], 34) + pad('enable', 11) + pad('permit', 13) + '0'); } });
-      out[0] = 'Total:' + (n + 1); out.push(pad(String(0), 9) + pad('default', 34) + pad('enable', 11) + pad('deny', 13) + '0');
+      // 真机格式（USG6000 display security-policy rule all）：动作取规则自己的 action，缺省规则 default 动作 deny，前后有分隔线
+      var bar = ' ' + new Array(80).join('-'), pols = dev.securityPolicies || [];
+      var out = [' Total:' + (pols.length + 1), ' RULE ID  RULE NAME                         STATE      ACTION       HITTED', bar];
+      pols.forEach(function (r, k) { out.push(' ' + pad(String(k + 1), 9) + pad(r.name, 34) + pad(r.disabled ? 'disable' : 'enable', 11) + pad(r.action || 'permit', 13) + (r.hits || 0)); });
+      out.push(' ' + pad('0', 9) + pad('default', 34) + pad('enable', 11) + pad('deny', 13) + '0', bar);
       return ok(out);
     });
     cmd('*', /^reset arp( dynamic| all)?$/i, function (dev) { (dev.arp || []).length = 0; return ok([]); });

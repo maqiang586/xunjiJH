@@ -10,86 +10,83 @@
     if (!list.length) return ['Error: The ACL does not exist.'];
     const out = [];
     for (const a of list) {
-      const kind = a.id >= 2000 && a.id <= 2999 ? 'Basic' : 'Advanced';
+      // 真机格式（VRP display acl 样例）：命中过的规则后面跟 (N matches)
+      const kind = a.id >= 2000 && a.id <= 2999 ? 'Basic' : a.id >= 4000 && a.id <= 4999 ? 'L2' : 'Advanced';
       out.push(`${kind} ACL ${a.id}, ${a.rules.length} rule${a.rules.length === 1 ? '' : 's'}`);
-      out.push("Acl's step is 5");
-      for (const r of a.rules) out.push(' ' + E.aclRuleText(r));
-      // 列出被哪些接口引用，帮学生定位「规则配了但没生效」
+      out.push(`Acl's step is ${a.step || 5}`);
+      for (const r of a.rules) out.push(' ' + E.aclRuleText(r) + (r.hits ? ` (${r.hits} matches)` : ''));
+      out.push('');
+      // 列出被哪些接口引用，帮学生定位「规则配了但没生效」（模拟器提示，真机没有）
       const refs = (dev.aclBindings || []).filter((b) => b.aclId === a.id);
       for (const b of refs) {
         const p = b.portId ? E.Net.getPort(dev, b.portId) : null;
         const name = p ? p.name : b.vlanifId != null ? `Vlanif${b.vlanifId}` : '?';
-        out.push(`  已应用：interface ${name} (${b.direction})`);
+        out.push(`// 已应用：interface ${name} (${b.direction})`);
       }
       const nats = dev.ports.filter((p) => p.nat && p.nat.aclId === a.id);
-      for (const p of nats) out.push(`  已应用：interface ${p.name} (nat outbound)`);
+      for (const p of nats) out.push(`// 已应用：interface ${p.name} (nat outbound)`);
     }
     return out;
   }
 
+  /** display nat session all —— 真机逐条列出（AR V200R010 样例：Protocol / SrcAddr / DestAddr / NAT-Info） */
   function cmdDisplayNatSession(dev) {
     const list = dev.natSessions || [];
-    if (!list.length) return ['  The number of NAT sessions is 0.'];
-    const out = [`  The number of NAT sessions is ${list.length}.`, ''];
-    out.push(padEnd('', 1) + padEnd('Protocol', 9) + padEnd('InsideAddr:Port', 23) + padEnd('OutsideAddr:Port', 24) + 'DestAddr:Port');
-    out.push('-'.repeat(80));
+    const pnum = { ICMP: 1, TCP: 6, UDP: 17 };
+    const out = ['  NAT Session Table Information:', ''];
     for (const s of list) {
-      // NAT Server（入向映射）：Inside=私网服务器，Outside=公网映射地址，Dest=发起访问的公网源
       if (s.type === 'NAT-SERVER') {
-        out.push(
-          '*' +
-            padEnd(s.protocol || 'any', 9) +
-            padEnd(`${s.insideIp}:${s.insidePort || 0}`, 23) +
-            padEnd(`${s.globalIp}:${s.globalPort || 0}`, 24) +
-            `${s.srcIp}`
-        );
+        const pr = String(s.protocol || 'tcp').toUpperCase();
+        out.push(`     Protocol          : ${pr}(${pnum[pr] || 0})`, `     SrcAddr   Port Vpn : ${s.srcIp}     ${s.srcPort || 1024}`,
+          `     DestAddr  Port Vpn : ${s.globalIp}     ${s.globalPort || 0}`, '     NAT-Info', '       New SrcAddr     : ----', '       New SrcPort     : ----',
+          `       New DestAddr    : ${s.insideIp}`, `       New DestPort    : ${s.insidePort || 0}`, '');
         continue;
       }
-      out.push(
-        ' ' +
-          padEnd(s.proto, 9) +
-          padEnd(`${s.inside}:${s.insidePort}`, 23) +
-          padEnd(`${s.outside}:${s.outsidePort}`, 24) +
-          `${s.dest}:${s.destPort}`
-      );
+      const pr = String(s.proto || 'ICMP').toUpperCase();
+      if (pr === 'ICMP') {
+        out.push(`     Protocol          : ICMP(1)`, `     SrcAddr   Vpn     : ${s.inside}`, `     DestAddr  Vpn     : ${s.dest}`,
+          `     Type Code IcmpId  : 0   8   ${s.insidePort}`, '     NAT-Info', `       New SrcAddr     : ${s.outside}`, '       New DestAddr    : ----',
+          `       New IcmpId      : ${s.outsidePort}`, '');
+      } else {
+        out.push(`     Protocol          : ${pr}(${pnum[pr] || 0})`, `     SrcAddr   Port Vpn : ${s.inside}     ${s.insidePort}`,
+          `     DestAddr  Port Vpn : ${s.dest}     ${s.destPort}`, '     NAT-Info', `       New SrcAddr     : ${s.outside}`, `       New SrcPort     : ${s.outsidePort}`,
+          '       New DestAddr    : ----', '       New DestPort    : ----', '');
+      }
     }
-    out.push('');
-    const ifs = [...new Set(list.filter((s) => s.iface).map((s) => s.iface))];
-    if (ifs.length) out.push(`  转换出口：${ifs.join(', ')}`);
-    if (list.some((s) => s.type === 'NAT-SERVER')) {
-      out.push('  标 * 的是 NAT Server 入向会话（外网访问内网服务器）。');
-    }
+    out.push(`  Total : ${list.length}`);
     return out;
   }
 
+  /** display nat server —— 真机按条目列（AR 样例） */
   function cmdDisplayNatServer(dev) {
     const rows = [];
     for (const p of dev.ports) for (const ns of p.natServers || []) rows.push({ ns, port: p });
-    if (!rows.length) return ['  (no nat server configured)'];
-    const out = [
-      padEnd('Protocol', 10) + padEnd('Global', 26) + padEnd('Inside', 26) + 'Interface',
-      '-'.repeat(78)
-    ];
+    const svc = { 80: 'www', 21: 'ftp', 23: 'telnet', 22: 'ssh', 25: 'smtp', 53: 'domain', 443: 'https' };
+    const pnum = { tcp: 6, udp: 17, icmp: 1 };
+    const out = ['  Nat Server Information:'];
     for (const r of rows) {
-      const g = r.ns.globalIp + (r.ns.globalPort ? ':' + r.ns.globalPort : '');
-      const i = r.ns.insideIp + (r.ns.insidePort ? ':' + r.ns.insidePort : '');
-      out.push(padEnd(r.ns.proto || 'any', 10) + padEnd(g, 26) + padEnd(i, 26) + r.port.name);
+      const pr = String(r.ns.proto || 'any').toLowerCase();
+      out.push(`  Interface  : ${r.port.name}`);
+      out.push(`    Global IP/Port     : ${r.ns.globalIp}/${r.ns.globalPort || '0'}${r.ns.globalPort && svc[r.ns.globalPort] ? '(' + svc[r.ns.globalPort] + ')' : ''} `);
+      out.push(`    Inside IP/Port     : ${r.ns.insideIp}/${r.ns.insidePort || '0'}${r.ns.insidePort && svc[r.ns.insidePort] ? '(' + svc[r.ns.insidePort] + ')' : ''}`);
+      out.push(`    Protocol : ${pnum[pr] != null ? pnum[pr] + '(' + pr + ')' : '0(any)'}`);
+      out.push('    VPN instance-name  : ----', '    Acl number         : ----', '    Description : ----', '');
     }
+    out.push(`  Total :    ${rows.length}`);
     return out;
   }
 
+
+  /** display nat outbound —— 真机格式（AR 样例：Interface / Acl / Address-group/IP/Interface / Type） */
   function cmdDisplayNatOutbound(dev) {
     const rows = dev.ports.filter((p) => p.nat && p.nat.aclId != null);
-    if (!rows.length) return ['  (no nat outbound configured)'];
-    const out = [padEnd('Interface', 26) + padEnd('ACL', 8) + 'Address-group'];
-    out.push('-'.repeat(52));
+    const bar = ' ' + '-'.repeat(74);
+    const out = [' NAT Outbound Information:', bar, ' ' + padEnd('Interface', 30) + padEnd('Acl', 8) + padEnd('Address-group/IP/Interface', 32) + 'Type', bar];
     for (const p of rows) {
-      out.push(
-        padEnd(p.name, 26) +
-          padEnd(p.nat.aclId, 8) +
-          (p.nat.addrGroup != null ? String(p.nat.addrGroup) : 'Easy IP (接口地址)')
-      );
+      const ag = p.nat.addrGroup != null;
+      out.push(' ' + padEnd(p.name, 30) + padEnd(p.nat.aclId, 8) + String(ag ? p.nat.addrGroup : p.ip || '').padStart(20) + '      ' + (ag ? (p.nat.noPat ? 'no-pat' : 'pat') : 'easyip'));
     }
+    out.push(bar, `  Total : ${rows.length}`);
     return out;
   }
 

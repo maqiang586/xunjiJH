@@ -129,8 +129,10 @@
   function aclRuleText(r) {
     const parts = [`rule ${r.ruleId} ${r.action}`];
     if (r.proto) parts.push(r.proto);
-    if (r.src) parts.push(`source ${r.src} ${r.srcWildcard || '0.0.0.0'}`);
-    if (r.dst) parts.push(`destination ${r.dst} ${r.dstWildcard || '0.0.0.0'}`);
+    // 真机显示：主机反掩码写成 0（rule 5 permit source 10.1.1.1 0）
+    const wc = (w) => (!w || w === '0.0.0.0' ? '0' : w);
+    if (r.src) parts.push(`source ${r.src} ${wc(r.srcWildcard)}`);
+    if (r.dst) parts.push(`destination ${r.dst} ${wc(r.dstWildcard)}`);
     if (r.dport) parts.push(`destination-port ${r.dport.text}`);
     if (r.sport) parts.push(`source-port ${r.sport.text}`);
     if (r.icmpType) parts.push(`icmp-type ${r.icmpType}`);
@@ -284,7 +286,18 @@
       out.push('dhcp enable');
       out.push('#');
     }
+    if (dev.acl.length) {
+      for (const a of dev.acl) {
+        out.push(`acl number ${a.id}`);
+        if (a.desc) out.push(` description ${a.desc}`);
+        if (a.step && a.step !== 5) out.push(` step ${a.step}`);
+        for (const r of a.rules) out.push(' ' + aclRuleText(r));
+        out.push('#');
+      }
+    }
     for (const g of dev.natAddrGroups || []) {
+      // 路由器（AR）是一行写法；防火墙（USG）是地址池视图 + section
+      if (dev.type !== 'firewall' && (g.sections || []).length === 1) { out.push(`nat address-group ${g.id} ${g.sections[0].start} ${g.sections[0].end}`); out.push('#'); continue; }
       out.push(`nat address-group ${g.id}`);
       for (const s of g.sections || []) out.push(` section ${s.index} ${s.start} ${s.end}`);
       out.push('#');
@@ -319,15 +332,6 @@
       out.push(`interface Eth-Trunk${t.id}`);
       out.push(` mode ${t.mode === 'lacp' ? 'lacp-static' : 'manual load-balance'}`);
       out.push('#');
-    }
-    if (dev.acl.length) {
-      for (const a of dev.acl) {
-        out.push(`acl number ${a.id}`);
-        if (a.desc) out.push(` description ${a.desc}`);
-        if (a.step && a.step !== 5) out.push(` step ${a.step}`);
-        for (const r of a.rules) out.push(' ' + aclRuleText(r));
-        out.push('#');
-      }
     }
     if (dev.ospf.enabled) {
       out.push(`ospf ${dev.ospf.pid || 1} router-id ${dev.ospf.routerId || '0.0.0.0'}`);

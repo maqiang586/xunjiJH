@@ -424,9 +424,11 @@
     });
     cmd('*', /^display firewall session table( verbose)?$/i, function () { return ok(['Current Total Sessions : 0']); });
     cmd('*', /^display security-policy rule all$/i, function (dev) {
-      var out = ['Total:' + 0, 'RULE ID  RULE NAME                         STATE      ACTION       HITTED'], n = 0;
-      rcfg(dev).forEach(function (l) { var m = /^ rule name (\S+)/.exec(l); if (m) { n++; out.push(pad(String(n), 9) + pad(m[1], 34) + pad('enable', 11) + pad('permit', 13) + '0'); } });
-      out[0] = 'Total:' + (n + 1); out.push(pad(String(0), 9) + pad('default', 34) + pad('enable', 11) + pad('deny', 13) + '0');
+      // 真机格式（USG6000 display security-policy rule all）：动作取规则自己的 action，缺省规则 default 动作 deny，前后有分隔线
+      var bar = ' ' + new Array(80).join('-'), pols = dev.securityPolicies || [];
+      var out = [' Total:' + (pols.length + 1), ' RULE ID  RULE NAME                         STATE      ACTION       HITTED', bar];
+      pols.forEach(function (r, k) { out.push(' ' + pad(String(k + 1), 9) + pad(r.name, 34) + pad(r.disabled ? 'disable' : 'enable', 11) + pad(r.action || 'permit', 13) + (r.hits || 0)); });
+      out.push(' ' + pad('0', 9) + pad('default', 34) + pad('enable', 11) + pad('deny', 13) + '0', bar);
       return ok(out);
     });
     cmd('*', /^reset arp( dynamic| all)?$/i, function (dev) { (dev.arp || []).length = 0; return ok([]); });

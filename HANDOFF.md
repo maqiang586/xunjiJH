@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-24 17:55（北京时间）
+最后更新：2026-12-24 18:40（北京时间）
 
 ## 0. 规矩（主人定的，不要改）
 - 参考：拓扑编辑交互参考 GNS3 Web UI（GPL，只参考交互不拷代码）、eNSP 式拓扑（只看）；底座 NE_HWSIM（MIT）。
@@ -55,7 +55,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 | R1 | 华为/H3C 二层：VLAN、Access、Trunk、STP 的配置导出与显示。① `vlan batch` / trunk 放行列表连续号写成 `10 to 20`；② trunk `port trunk pvid vlan` 导出不丢；③ Access 口导出带 `port link-type access`；④ H3C 导出文件用 Comware 写法（`vlan 10` 分段、`port access vlan`、`port trunk permit vlan`、`Vlan-interface`），不再混华为写法；⑤ 去掉开头重复的 `#`；⑥ `display port vlan`、H3C `display port trunk` 按真机格式 | 新测试 r1_l2.js：导出文本逐行对照手册样例；导出→清空→导入→再导出一致；743 条 742/743 不回退；33/33、场景 10/10、e2e 全过 | 已完成 ✅（第十五批） |
 | R2 | 华为/H3C 二层协议行为：Trunk 默认放行 VLAN 1（`undo port trunk allow-pass vlan 1`）、STP 默认模式 MSTP（真机缺省）及导出、`display stp brief` 端口角色/状态、边缘口与 BPDU 保护 | 连通性按真机（VLAN 1 走 trunk）；33 实验对照基线同步说明；STP 根桥/阻塞口与三模块 stpView 一致 | 已完成 ✅（第十六批） |
 | R3 | 三层：接口 IP、静态路由、OSPF、RIP。`display ip routing-table` 格式与优先级/开销、OSPF 邻居状态（Down/Init/2-Way/ExStart/Exchange/Loading/Full）与 DR/BDR、默认值（cost、hello/dead）与导出顺序 | display 输出逐字段对照手册样例；路由表优先级（直连 0、OSPF 10、静态 60、RIP 100）一致；OSPF 实验往返一致 | 已完成 ✅（第十七批，华为；H3C 显示格式留到 R7 前补） |
-| R4 | ACL / NAT / 防火墙：规则号缺省步长 5、`display acl` 计数格式、NAT Easy IP/地址池/NAT Server 导出与 `display nat session`、安全策略缺省动作 | ACL/NAT 实验对照；导出语法逐行对照手册 | 未开始 |
+| R4 | ACL / NAT / 防火墙：规则号缺省步长 5、`display acl` 计数格式、NAT Easy IP/地址池/NAT Server 导出与 `display nat session`、安全策略缺省动作 | ACL/NAT 实验对照；导出语法逐行对照手册 | 已完成 ✅（第十八批） |
 | R5 | DHCP、VRRP、链路聚合（Eth-Trunk/Bridge-Aggregation/Port-channel，LACP 状态） | display 格式、协商规则对照手册；func_partial LACP 7 组合不回退 | 未开始 |
 | R6 | 思科 IOS / ASA：`show running-config` 顺序与缺省行（`!` 分隔、`no shutdown` 呈现）、`show ip interface brief` / `show vlan brief` / `show ip route` 格式、ASA nameif/security-level | 输出逐行对照；思科 262/263 不回退 | 未开始 |
 | R7 | 报错与提示原文：三家报错全面核对（A 批对照表 typical 20 格逐条按手册定稿），不自创说法 | ERRORS_TABLE 每格有依据；cw_err、a6_check、sim_check 全过 | 未开始 |
@@ -74,6 +74,21 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 重启保存：保存/重启/丢失行为按真机（R9）；重启按瞬时完成，不模拟启动耗时与 BootROM 交互。
 - 协议定时器按简化处理（收敛瞬时）；大规模表项容量不模拟；加密只模拟协商结果；SNMP/NTP/Syslog/AAA 只在拓扑内通信；版本间细小差异以基准版本为准。
 - 安排顺序理由：先做二层/三层/安全（R1–R8，配置能不能直接上真机，影响最大）；R9 重启保存紧随其后（影响「配置是否丢」）；R10–R12 是显示类，改动独立、风险小；R13 时延丢包会动 ping 回显，放最后并保证默认值下实验结果不变。
+
+## 1j. 第十八批：真机对齐 R4（ACL / NAT / 防火墙，2026-12-24 18:40 北京时间）
+| 改了什么 | 文件 | 对照依据 |
+|---|---|---|
+| ACL 省略编号时取「大于现有最大编号的步长整数倍」（rule 7 之后为 10；原来是 12），`step` 参与编号与显示 | engine/vrp/19_execute.js、06_display_acl_nat.js | VRP 命令参考 rule / step |
+| 主机反掩码 `0` 与 `0.0.0.0` 都收（原来 `destination 8.8.8.8 0` 报 Wrong parameter），显示与导出写 `0` | 03_iface_names.js、15_config.js | VRP display acl 样例 |
+| `display acl`：命中过的规则后跟 `(N matches)`（一次 ping 按报文数计：PC 4、设备 5）；Acl's step 显示实际步长；「已应用」提示改成 `//` 模拟器说明 | 06_display_acl_nat.js、17_ping.js、06_ipsec.js、08_nat.js | VRP display acl 样例 |
+| NAT 匹配改为按顺序找第一条命中的规则再看动作（原来只要有一条 permit 命中就转换，前面的 deny 不起作用） | engine/core/08_nat.js | ACL 自上而下匹配 |
+| **AR 地址池一行写法** `nat address-group 1 起 止`（原来进地址池视图且导出缺地址，后续命令全部报错）；防火墙仍为视图 + section | 19_execute.js、15_config.js | AR 命令参考 nat address-group；USG nat address-group |
+| 导出顺序：acl、nat address-group 在 interface 之前（粘到真机时 nat outbound / traffic-filter 引用的 ACL 已存在） | 15_config.js | VRP display current-configuration 顺序 |
+| `display nat session all`、`display nat outbound`（Type easyip/pat）、`display nat server` 改真机格式 | 06_display_acl_nat.js | AR V200R010 输出样例 |
+| `display security-policy rule all`：显示规则自己的动作（原来一律 permit）、前后分隔线、缺省规则 default 动作 deny | ext_cmds.js | USG6000 输出样例 |
+- 验收：新测试 `test/r4_acl_nat.js` 17/17（自动编号、step、反掩码 0、命中计数、Easy IP 与地址池 NAT 连通、session/outbound/server 格式、导出一行地址池与顺序、导出→导入→再导出、防火墙缺省 deny 与策略放行、security-policy 格式）。对照基线同步 19_execute/03/15_config 改动（备份 `ref_before_r4.html`），run.js 差异 0。
+- 全量回归：743 条 742/743；扩展 382/382、往返 3/3；33/33、差异 0；场景 10/10；三模块 520/520、STP 根桥 21/21；A 批 58/58；A6 8/8；R1 14/14、R2 20/20、R3 17/17；诊断集成 84/84；拓扑 C 29/29、35/35、41/41、30/30；e2e_web 19/19、e2e_lib 21/21、e2e_cli 6/6；ACL 3/3。
+- 还没对齐：安全策略命中计数（HITTED 恒 0）；USG 缺省区域的 `set priority` 行（真机显示里有，导出暂不写，避免粘贴时报错，待真机核对）；NAT 会话老化时间；H3C 的 ACL/NAT 显示格式。
 
 ## 1i. 第十七批：真机对齐 R3（华为三层：接口、路由表、静态、OSPF、RIP，2026-12-24 17:55 北京时间）
 | 改了什么 | 文件 | 对照依据 |
@@ -257,6 +272,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - `test/cmd_gap.js`：H3C/ASA 前置条件补齐（和华为同口径）、记录前置失败原因、PARTIAL 按实测更新；`test/gap_table.py`、`test/func_partial.js`（新）。
 
 ## 5. 下一步先改什么（按顺序）
+0. 第十八批已完成：真机对齐 R4，见第 1j 节。下一步 R5（DHCP / VRRP / 链路聚合）。
 0. 第十七批已完成：真机对齐 R3，见第 1i 节。下一步 R4（ACL / NAT / 防火墙）；Windows 包已随本批重打 v0.17.0。
 0. 第十六批已完成：真机对齐 R2，见第 1h 节。下一步 R3（三层）。
 0. 第十五批已完成：真机对齐 R1，见第 1g 节。下一步 R2（二层协议行为）。

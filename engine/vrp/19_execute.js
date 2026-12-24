@@ -676,6 +676,13 @@
         }
         const gid = parseInt(args[2], 10);
         if (isNaN(gid)) return errWrong(args[2]);
+        if (dev.type !== 'firewall' && args[3] && args[4]) {
+          if (!E.isValidIp(args[3])) return errWrong(args[3]);
+          if (!E.isValidIp(args[4]) || E.ipToInt(args[4]) < E.ipToInt(args[3])) return errWrong(args[4]);
+          dev.natAddrGroups = (dev.natAddrGroups || []).filter((g) => g.id !== gid);
+          dev.natAddrGroups.push({ id: gid, sections: [{ index: 0, start: args[3], end: args[4] }], oneLine: true });
+          return { lines: [] };
+        }
         dev.natAddrGroups = dev.natAddrGroups || [];
         if (!dev.natAddrGroups.find((g) => g.id === gid)) dev.natAddrGroups.push({ id: gid, sections: [] });
         enterView(dev, 'nat-group-view', { natGroupId: gid });
@@ -1505,8 +1512,9 @@
         let toks = args.slice(1);
         // 真机允许省略规则序号（自动按 5、10、15… 分配）；这里补上，别让 `rule permit ip source …` 被拒
         if (toks.length && !/^\d+$/.test(toks[0])) {
-          const maxId = acl.rules.reduce((m, r) => Math.max(m, r.ruleId), 0);
-          toks = [String(maxId + 5), ...toks];
+          const maxId = acl.rules.reduce((m, r) => Math.max(m, r.ruleId), -1);
+          const st = acl.step || 5;
+          toks = [String(maxId < 0 ? st : (Math.floor(maxId / st) + 1) * st), ...toks];
         }
         const parsed = parseAclRule(toks);
         if (parsed.err) return parsed.err;

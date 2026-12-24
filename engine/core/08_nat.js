@@ -21,7 +21,10 @@
 
     if (natCfg && natCfg.aclId != null) {
       const acl = device.acl.find((a) => a.id === natCfg.aclId);
-      const matched = acl && acl.rules.some((r) => r.action === 'permit' && matchAclRule(r, srcIp, dstIp));
+      // 按顺序找第一条命中的规则（真机 ACL 从上往下匹配），permit 才做转换；顺带记命中次数
+      const hitRule = acl && acl.rules.find((r) => matchAclRule(r, srcIp, dstIp));
+      if (hitRule && globalThis.__nexAclHit) hitRule.hits = (hitRule.hits || 0) + globalThis.__nexAclHit;
+      const matched = !!(hitRule && hitRule.action === 'permit');
       if (matched) {
         const translated = natPublicAddr(device, port, natCfg);
         if (translated) {

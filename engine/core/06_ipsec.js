@@ -382,6 +382,7 @@
           break;
         }
       }
+      if (matched && globalThis.__nexAclHit) matched.hits = (matched.hits || 0) + globalThis.__nexAclHit;
       if (!matched) {
         return `ACL ${acl.id} 拒绝了该流量 (${srcIp} -> ${dstIp})：没有命中任何规则，按真机默认「未命中即拒绝」丢弃（ACL 最后要加 permit）`;
       }
