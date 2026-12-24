@@ -2,25 +2,37 @@
  * 本文件是片段：build.py 按编号顺序拼进同一个作用域，可直接引用其它片段里的函数。 */
   /* ------------------------------ RIP 显示 ------------------------------ */
 
+  /** display rip —— 真机格式（VRP V200R010 display rip 样例，按本模拟器有的参数显示） */
   function cmdDisplayRip(dev) {
     if (!dev.rip || !dev.rip.enabled) return ['Error: RIP is not enabled.'];
     E.recomputeRip();
-    const rip = dev.rip;
-    const out = [];
-    const nets = (dev.ripActiveIfaces || []).map((i) => E.networkOf(i.ip, i.mask));
-    out.push(` Public net: ${[...new Set(nets)].join(' ') || '--'}`);
-    out.push('');
-    out.push(` RIP  ${rip.pid || 1}`);
-    out.push(`   Version                 : ${rip.version || 1}`);
-    out.push(`   Preference              : 100`);
-    out.push(`   Checkzero               : Enabled`);
-    out.push(`   Packet sending interval : 30`);
-    out.push(`   Network statements      : ${rip.networks.length ? rip.networks.map((n) => n.ip + (n.wildcard ? ' ' + n.wildcard : '')).join(' , ') : '（空）'}`);
-    const nbrs = dev.ripNeighbors || [];
-    if (nbrs.length) {
-      out.push('');
-      out.push('   Peer:');
-      for (const n of nbrs) out.push(`     ${padEnd(n.address, 16)}${padEnd(n.iface, 34)}${n.name}`);
+    const rip = dev.rip, routes = dev.routes.filter((r) => r.proto === 'RIP');
+    const ifs = dev.ripActiveIfaces || [];
+    const sil = (rip.silent || []).length ? rip.silent.join(' ') : 'None';
+    const x = (dev.xcfg && dev.xcfg.rip) || {};
+    return [' Public VPN-instance', `    RIP process : ${rip.pid || 1}`, `       RIP version   : ${rip.version || 1}`, '       Preference    : 100',
+      '       Checkzero     : Enabled', '       Default-cost  : 0', `       Summary       : ${x.summary === false ? 'Disabled' : 'Enabled'}`, '       Host-route    : Enabled',
+      '       Maximum number of balanced paths : 8', '       Update time   : 30 sec           Age time : 180 sec', '       Garbage-collect time : 120 sec',
+      '       Graceful restart  : Disabled', '       BFD               : Disabled', `       Silent-interfaces : ${sil}`,
+      `       Default-route : ${x.defaultRoute ? 'Enabled' : 'Disabled'}`, '       Verify-source : Enabled', '       Networks : ']
+      .concat(rip.networks.map((n) => '       ' + n.ip))
+      .concat(['       Configured peers           : None', `       Number of routes in database : ${routes.length + ifs.length}`, `       Number of interfaces enabled : ${ifs.length}`,
+        '       Triggered updates sent     : 0', '       Number of route changes    : 0', '       Number of replies to queries : 0', `       Number of routes in ADV DB : ${routes.length + ifs.length}`]);
+  }
+
+  /** display rip 1 route —— 按邻居列出学到的路由（VRP 样例：Destination/Mask  Nexthop  Cost  Tag  Flags  Sec） */
+  function cmdDisplayRipRoute(dev) {
+    if (!dev.rip || !dev.rip.enabled) return ['Error: RIP is not enabled.'];
+    E.recomputeRip();
+    const routes = dev.routes.filter((r) => r.proto === 'RIP');
+    const out = [' Route Flags : R - RIP', '               A - Aging, G - Garbage-collect', ' ' + '-'.repeat(76)];
+    const byPeer = new Map();
+    for (const r of routes) { const k = `${r.nextHop}|${r.ifaceName || '-'}`; if (!byPeer.has(k)) byPeer.set(k, []); byPeer.get(k).push(r); }
+    for (const [k, rs] of byPeer) {
+      const [nh, ifn] = k.split('|');
+      out.push(` Peer ${nh}  on ${ifn}`);
+      out.push('      Destination/Mask        Nexthop     Cost   Tag     Flags   Sec');
+      for (const r of rs) out.push(`${(r.dest + '/' + r.mask).padStart(22)}${String(r.nextHop).padStart(15)}${String(r.cost != null ? r.cost : 1).padStart(7)}${'0'.padStart(8)}${'RA'.padStart(9)}${'14'.padStart(8)}`);
     }
     return out;
   }

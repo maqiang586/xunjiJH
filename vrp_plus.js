@@ -950,14 +950,15 @@
     var oi = ospfx(dev).ifc[n] = ospfx(dev).ifc[n] || {};
     if (m[2]) oi.cost = +m[2];
     if (m[3]) oi.netType = m[3].toLowerCase();
-    if (m[8] != null) oi.drPrio = +m[8];
-    if (m[9]) {
+    // 分组号：2 cost、3 network-type、4/5 timer、6 认证、7 dr-priority、8/9 enable 进程/区域（原来错位成 8/9/10，dr-priority 不生效）
+    if (m[7] != null) oi.drPrio = +m[7];
+    if (m[8]) {
       // ospf enable 1 area 0：等同在 OSPF 区域里 network 这个接口
       var ifc = NE.l3Interfaces(dev).filter(function (i) { return i.name === n; })[0];
       if (!ifc) return err('text', 'Please configure the IP address of the interface first.');
       var save = { view: dev.cli.view, stack: dev.cli.stack.slice(), ifaceId: dev.cli.ifaceId, vlanifId: dev.cli.vlanifId, subifKey: dev.cli.subifKey };
       dev.cli.view = 'system-view'; dev.cli.stack = [];
-      NE.__vrpPlusInner(dev, 'ospf ' + m[9]); NE.__vrpPlusInner(dev, 'area ' + m[10]); NE.__vrpPlusInner(dev, 'network ' + ifc.ip + ' 0.0.0.0');
+      NE.__vrpPlusInner(dev, 'ospf ' + m[8]); NE.__vrpPlusInner(dev, 'area ' + m[9]); NE.__vrpPlusInner(dev, 'network ' + ifc.ip + ' 0.0.0.0');
       dev.cli.view = save.view; dev.cli.stack = save.stack; dev.cli.ifaceId = save.ifaceId; dev.cli.vlanifId = save.vlanifId; dev.cli.subifKey = save.subifKey;
     }
     putIf(dev, n, 'ospf|' + m[1].split(' ')[0] + (m[4] ? '|' + m[4] : ''), l);

@@ -44,7 +44,8 @@
     }
     // 真机 display current-configuration：配过 access 的口先写 port link-type access，再写 port default vlan
     if (p.mode === 'access' && p.vlan !== 1) { lines.push(' port link-type access'); lines.push(` port default vlan ${p.vlan}`); }
-    if (p.mode === 'routed') lines.push(' undo portswitch');
+    // 真机：路由器 / 防火墙的口本来就是三层口，没有 undo portswitch（写了上真机会报错）；LoopBack、Tunnel 等逻辑口也没有。只有交换机切成三层的物理口才写
+    if (p.mode === 'routed' && dev.type === 'switch' && !/^(LoopBack|Tunnel|NULL|Vlanif|Eth-Trunk)/i.test(p.name)) lines.push(' undo portswitch');
     if (p.ip) lines.push(` ip address ${p.ip} ${prefixToMask(p.mask)}`);
     if (p.ipv6 && p.ipv6.addr) {
       lines.push(' ipv6 enable');

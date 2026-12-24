@@ -281,6 +281,12 @@
         iface: i.name,
         flag: 'D'
       });
+      // 真机还有本网段广播地址的主机路由（/31、/32 没有）
+      if (i.mask < 31) entries.push({ dest: E.intToIp((E.ipToInt(net) | (~0 >>> i.mask)) >>> 0), mask: 32, proto: 'Direct', pre: 0, cost: 0, nextHop: '127.0.0.1', iface: i.name, flag: 'D', bcast: true });
+    }
+    // 真机固定有 InLoopBack0 的四条（VRP V200R008 起含 255.255.255.255/32）
+    if (ifaces.length) {
+      for (const [d, m] of [['127.0.0.0', 8], ['127.0.0.1', 32], ['127.255.255.255', 32], ['255.255.255.255', 32]]) entries.push({ dest: d, mask: m, proto: 'Direct', pre: 0, cost: 0, nextHop: '127.0.0.1', iface: 'InLoopBack0', flag: 'D' });
     }
     const inactive = [];
     for (const r of dev.routes) {
@@ -298,15 +304,18 @@
         cost: r.cost != null ? r.cost : 0,
         nextHop: r.nextHop,
         iface: ifName,
-        // 真实设备上「下一跳不可达」的路由不会下到转发表，这里用 R（无 D）表示不活跃
-        flag: active ? 'RD' : 'R'
+        // 真实设备上「下一跳不可达」的路由不会下到转发表，这里用 R（无 D）表示不活跃；
+        // 下一跳直连的动态路由（OSPF/RIP）只标 D，带下一跳的静态路由 / BGP 标 RD（VRP 输出样例）
+        flag: !active ? 'R' : /^(OSPF|RIP|O_ASE|O_NSSA|ISIS)/.test(r.proto) ? 'D' : r.nextHop ? 'RD' : 'D'
       });
       if (!active) inactive.push(r);
     }
     // 去重 & 排序
     const map = new Map();
     for (const e of entries) map.set(`${e.dest}/${e.mask}|${e.proto}`, e);
-    const list = [...map.values()].sort((a, b) => b.mask - a.mask || a.dest.localeCompare(b.dest));
+    // 真机按目的地址从小到大排（同地址按掩码），目的地址右对齐
+    const ipn = (s) => s.split('.').reduce((x, o) => x * 256 + (+o || 0), 0);
+    const list = [...map.values()].sort((a, b) => ipn(a.dest) - ipn(b.dest) || a.mask - b.mask);
 
     const out = [
       'Route Flags: R - relay, D - download to fib',
@@ -319,11 +328,11 @@
     ];
     for (const e of list) {
       out.push(
-        padEnd(`${e.dest}/${e.mask}`, 20) +
+        `${e.dest}/${e.mask}`.padStart(18) + '  ' +
           padEnd(e.proto, 8) +
           padEnd(e.pre, 5) +
           padEnd(e.cost, 10) +
-          padEnd(e.flag, 6) +
+          String(e.flag).padStart(3) + '   ' +
           padEnd(e.nextHop, 16) +
           e.iface
       );
@@ -508,15 +517,23 @@
     if (!dev.ospf.enabled) return ['Error: OSPF is not enabled.'];
     E.recomputeOspf();
     const nbrs = dev.ospfNeighbors || [];
-    const out = [`OSPF Process ${dev.ospf.pid || 1} with Router ID ${dev.ospf.routerId || '0.0.0.0'}`];
+    const rid = dev.ospf.routerId || '0.0.0.0';
+    // 广播网段上两台都是 DROther 的路由器只停在 2-Way，不建完全邻接（RFC 2328 10.4）
+    const nbrState = (n) => {
+      if (n.state !== 'Full') return n.state;
+      const my = (dev.ospfActiveIfaces || []).find((i) => i.name === n.iface);
+      if (!my || ospfIfx(dev, my.name).netType === 'p2p') return n.state;
+      const d = ospfDrInfo(dev, my), isDB = (c) => c && (c === d.dr || c === d.bdr);
+      return isDB(d.me) || (d.dr && d.dr.rid === n.routerId) || (d.bdr && d.bdr.rid === n.routerId) ? 'Full' : '2-Way';
+    };
+    // 真机格式（VRP V200R010 display ospf peer [brief] 样例）
+    const out = ['', `\t OSPF Process ${dev.ospf.pid || 1} with Router ID ${rid}`];
     if (brief) {
-      out.push('                  Peer Statistic Information');
-      out.push('-'.repeat(76));
-      out.push(padEnd('Area Id', 17) + padEnd('Interface', 34) + padEnd('Neighbor id', 17) + 'State');
-      for (const n of nbrs) {
-        out.push(padEnd(fmtArea(n.area), 17) + padEnd(n.iface, 34) + padEnd(n.routerId, 17) + n.state);
-      }
-      if (!nbrs.length) out.push('(没有邻居)');
+      out.push('\t\t  Peer Statistic Information');
+      out.push(' ' + '-'.repeat(76));
+      out.push(' ' + padEnd('Area Id', 17) + padEnd('Interface', 33) + padEnd('Neighbor id', 17) + 'State');
+      for (const n of nbrs) out.push(' ' + padEnd(fmtArea(n.area), 17) + padEnd(n.iface, 33) + padEnd(n.routerId, 17) + nbrState(n));
+      out.push(' ' + '-'.repeat(76));
       if (!nbrs.length) {
         out.push('');
         out.push('// 为什么没有邻居：');
@@ -525,8 +542,8 @@
       for (const l of ospfAreaHint(dev)) out.push('// ' + l);
       return out;
     }
+    out.push('\t\t Neighbors ');
     if (!nbrs.length) {
-      out.push(' OSPF Process has no peer.');
       out.push('');
       out.push('// 为什么没有邻居：');
       for (const l of E.ospfPeerDiag(dev)) out.push('//   ' + l);
@@ -534,18 +551,57 @@
       return out;
     }
     for (const n of nbrs) {
+      const my = (dev.ospfActiveIfaces || []).find((i) => i.name === n.iface) || { ip: '0.0.0.0', name: n.iface };
+      const dr = ospfDrInfo(dev, my);
+      const p2p = ospfIfx(dev, my.name).netType === 'p2p';
+      const master = E.ipToInt(n.routerId) > E.ipToInt(rid) ? 'Master' : 'Slave';
+      const pri = (dr.dr && dr.dr.rid === n.routerId ? dr.dr : dr.bdr && dr.bdr.rid === n.routerId ? dr.bdr : null);
       out.push('');
-      out.push(` Area ${fmtArea(n.area)} interface ${n.iface}(${n.iface})`);
-      out.push(` Neighbor ${n.routerId}, Neighbor state: ${n.state}`);
-      out.push(` Address: ${n.address}    Priority: ${n.priority}`);
-      out.push(` Dead timer due in 37 sec`);
-      out.push(` Retrans timer interval: 5 sec`);
-      out.push(` Up Time: 00:05:22`);
+      out.push(` Area ${fmtArea(n.area)} interface ${my.ip}(${n.iface})'s neighbors`);
+      out.push(` Router ID: ${padEnd(n.routerId, 17)}Address: ${n.address}`);
+      out.push(`   State: ${nbrState(n)}  Mode:Nbr is  ${master}  Priority: ${pri ? pri.pri : n.priority}`);
+      out.push(`   DR: ${p2p ? 'None' : dr.dr ? dr.dr.ip : 'None'}  BDR: ${p2p ? 'None' : dr.bdr ? dr.bdr.ip : 'None'}  MTU: 0`);
+      out.push('   Dead timer due in 37  sec ');
+      out.push('   Retrans timer interval: 5 ');
+      out.push('   Neighbor is up for 00:05:22     ');
+      out.push('   Authentication Sequence: [ 0 ] ');
     }
     const areaHint = ospfAreaHint(dev);
     if (areaHint.length) {
       out.push('');
       for (const l of areaHint) out.push('// ' + l);
+    }
+    return out;
+  }
+
+  /** display ospf brief —— 进程概要（VRP 样例：Router ID、缺省参数、各区域及接口的开销/状态/DR/BDR/定时器） */
+  function cmdDisplayOspfBrief(dev) {
+    if (!dev.ospf.enabled) return ['Error: OSPF is not enabled.'];
+    E.recomputeOspf();
+    const rid = dev.ospf.routerId || '0.0.0.0', ifs = dev.ospfActiveIfaces || [];
+    const areas = [...new Set(ifs.map((i) => fmtArea(i.area)))];
+    const border = areas.length > 1 ? 'AREA ' : '';
+    const out = ['', `\t OSPF Process ${dev.ospf.pid || 1} with Router ID ${rid}`, '\t\t OSPF Protocol Information', '',
+      ` RouterID: ${padEnd(rid, 17)}Border Router: ${border}`, ' Multi-VPN-Instance is not enabled', ' Global DS-TE Mode: Non-Standard IETF Mode',
+      ' Graceful-restart capability: disabled', ' Helper support capability  : not configured', ' Applications Supported: MPLS Traffic-Engineering ',
+      ' Spf-schedule-interval: max 10000ms, start 500ms, hold 1000ms', ' Default ASE Parameters: Metric: 1 Tag: 1 Type: 2',
+      ' Route Preference: 10 ', ' ASE Route Preference: 150 ', ' SPF Computation Count: 1   ', ' RFC 1583 Compatible',
+      ' Retransmission limitation is disabled', ` Area Count: ${areas.length}   Nssa Area Count: 0 `, ' ExChange/Loading Neighbors: 0', ''];
+    for (const a of areas) {
+      const ai = ifs.filter((i) => fmtArea(i.area) === a);
+      out.push(` Area: ${padEnd(a, 17)}(MPLS TE not enabled)`, ' Authtype: None   Area flag: Normal', ' SPF scheduled Count: 1     ',
+        ' ExChange/Loading Neighbors: 0', ' Router ID conflict state: Normal', ` Area interface count: ${ai.length}`, '');
+      for (const i of ai) {
+        const st = ospfIfaceState(dev, i), d = ospfDrInfo(dev, i), p2p = st === 'P-2-P';
+        out.push(` Interface: ${i.ip} (${i.name})`);
+        out.push(` Cost: ${padEnd(ospfIfCost(dev, i.name), 8)}State: ${padEnd(st, 10)}Type: ${padEnd(p2p ? 'P2P' : 'Broadcast', 11)}MTU: 1500  `);
+        if (!p2p) {
+          out.push(` Priority: ${d.me.pri}`);
+          out.push(` Designated Router: ${d.dr ? d.dr.ip : '0.0.0.0'}`);
+          out.push(` Backup Designated Router: ${d.bdr ? d.bdr.ip : '0.0.0.0'}`);
+        }
+        out.push(' Timers: Hello 10 , Dead 40 , Poll  120 , Retransmit 5 , Transmit Delay 1 ', '');
+      }
     }
     return out;
   }

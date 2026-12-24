@@ -4386,7 +4386,8 @@
     }
     // 真机 display current-configuration：配过 access 的口先写 port link-type access，再写 port default vlan
     if (p.mode === 'access' && p.vlan !== 1) { lines.push(' port link-type access'); lines.push(` port default vlan ${p.vlan}`); }
-    if (p.mode === 'routed') lines.push(' undo portswitch');
+    // 真机：路由器 / 防火墙的口本来就是三层口，没有 undo portswitch（写了上真机会报错）；LoopBack、Tunnel 等逻辑口也没有。只有交换机切成三层的物理口才写
+    if (p.mode === 'routed' && dev.type === 'switch' && !/^(LoopBack|Tunnel|NULL|Vlanif|Eth-Trunk)/i.test(p.name)) lines.push(' undo portswitch');
     if (p.ip) lines.push(` ip address ${p.ip} ${prefixToMask(p.mask)}`);
     if (p.ipv6 && p.ipv6.addr) {
       lines.push(' ipv6 enable');
@@ -5619,6 +5620,12 @@
         iface: i.name,
         flag: 'D'
       });
+      // 真机还有本网段广播地址的主机路由（/31、/32 没有）
+      if (i.mask < 31) entries.push({ dest: E.intToIp((E.ipToInt(net) | (~0 >>> i.mask)) >>> 0), mask: 32, proto: 'Direct', pre: 0, cost: 0, nextHop: '127.0.0.1', iface: i.name, flag: 'D', bcast: true });
+    }
+    // 真机固定有 InLoopBack0 的四条（VRP V200R008 起含 255.255.255.255/32）
+    if (ifaces.length) {
+      for (const [d, m] of [['127.0.0.0', 8], ['127.0.0.1', 32], ['127.255.255.255', 32], ['255.255.255.255', 32]]) entries.push({ dest: d, mask: m, proto: 'Direct', pre: 0, cost: 0, nextHop: '127.0.0.1', iface: 'InLoopBack0', flag: 'D' });
     }
     const inactive = [];
     for (const r of dev.routes) {
@@ -5636,15 +5643,18 @@
         cost: r.cost != null ? r.cost : 0,
         nextHop: r.nextHop,
         iface: ifName,
-        // 真实设备上「下一跳不可达」的路由不会下到转发表，这里用 R（无 D）表示不活跃
-        flag: active ? 'RD' : 'R'
+        // 真实设备上「下一跳不可达」的路由不会下到转发表，这里用 R（无 D）表示不活跃；
+        // 下一跳直连的动态路由（OSPF/RIP）只标 D，带下一跳的静态路由 / BGP 标 RD（VRP 输出样例）
+        flag: !active ? 'R' : /^(OSPF|RIP|O_ASE|O_NSSA|ISIS)/.test(r.proto) ? 'D' : r.nextHop ? 'RD' : 'D'
       });
       if (!active) inactive.push(r);
     }
     // 去重 & 排序
     const map = new Map();
     for (const e of entries) map.set(`${e.dest}/${e.mask}|${e.proto}`, e);
-    const list = [...map.values()].sort((a, b) => b.mask - a.mask || a.dest.localeCompare(b.dest));
+    // 真机按目的地址从小到大排（同地址按掩码），目的地址右对齐
+    const ipn = (s) => s.split('.').reduce((x, o) => x * 256 + (+o || 0), 0);
+    const list = [...map.values()].sort((a, b) => ipn(a.dest) - ipn(b.dest) || a.mask - b.mask);
 
     const out = [
       'Route Flags: R - relay, D - download to fib',
@@ -5657,11 +5667,11 @@
     ];
     for (const e of list) {
       out.push(
-        padEnd(`${e.dest}/${e.mask}`, 20) +
+        `${e.dest}/${e.mask}`.padStart(18) + '  ' +
           padEnd(e.proto, 8) +
           padEnd(e.pre, 5) +
           padEnd(e.cost, 10) +
-          padEnd(e.flag, 6) +
+          String(e.flag).padStart(3) + '   ' +
           padEnd(e.nextHop, 16) +
           e.iface
       );
@@ -5846,15 +5856,23 @@
     if (!dev.ospf.enabled) return ['Error: OSPF is not enabled.'];
     E.recomputeOspf();
     const nbrs = dev.ospfNeighbors || [];
-    const out = [`OSPF Process ${dev.ospf.pid || 1} with Router ID ${dev.ospf.routerId || '0.0.0.0'}`];
+    const rid = dev.ospf.routerId || '0.0.0.0';
+    // 广播网段上两台都是 DROther 的路由器只停在 2-Way，不建完全邻接（RFC 2328 10.4）
+    const nbrState = (n) => {
+      if (n.state !== 'Full') return n.state;
+      const my = (dev.ospfActiveIfaces || []).find((i) => i.name === n.iface);
+      if (!my || ospfIfx(dev, my.name).netType === 'p2p') return n.state;
+      const d = ospfDrInfo(dev, my), isDB = (c) => c && (c === d.dr || c === d.bdr);
+      return isDB(d.me) || (d.dr && d.dr.rid === n.routerId) || (d.bdr && d.bdr.rid === n.routerId) ? 'Full' : '2-Way';
+    };
+    // 真机格式（VRP V200R010 display ospf peer [brief] 样例）
+    const out = ['', `\t OSPF Process ${dev.ospf.pid || 1} with Router ID ${rid}`];
     if (brief) {
-      out.push('                  Peer Statistic Information');
-      out.push('-'.repeat(76));
-      out.push(padEnd('Area Id', 17) + padEnd('Interface', 34) + padEnd('Neighbor id', 17) + 'State');
-      for (const n of nbrs) {
-        out.push(padEnd(fmtArea(n.area), 17) + padEnd(n.iface, 34) + padEnd(n.routerId, 17) + n.state);
-      }
-      if (!nbrs.length) out.push('(没有邻居)');
+      out.push('\t\t  Peer Statistic Information');
+      out.push(' ' + '-'.repeat(76));
+      out.push(' ' + padEnd('Area Id', 17) + padEnd('Interface', 33) + padEnd('Neighbor id', 17) + 'State');
+      for (const n of nbrs) out.push(' ' + padEnd(fmtArea(n.area), 17) + padEnd(n.iface, 33) + padEnd(n.routerId, 17) + nbrState(n));
+      out.push(' ' + '-'.repeat(76));
       if (!nbrs.length) {
         out.push('');
         out.push('// 为什么没有邻居：');
@@ -5863,8 +5881,8 @@
       for (const l of ospfAreaHint(dev)) out.push('// ' + l);
       return out;
     }
+    out.push('\t\t Neighbors ');
     if (!nbrs.length) {
-      out.push(' OSPF Process has no peer.');
       out.push('');
       out.push('// 为什么没有邻居：');
       for (const l of E.ospfPeerDiag(dev)) out.push('//   ' + l);
@@ -5872,18 +5890,57 @@
       return out;
     }
     for (const n of nbrs) {
+      const my = (dev.ospfActiveIfaces || []).find((i) => i.name === n.iface) || { ip: '0.0.0.0', name: n.iface };
+      const dr = ospfDrInfo(dev, my);
+      const p2p = ospfIfx(dev, my.name).netType === 'p2p';
+      const master = E.ipToInt(n.routerId) > E.ipToInt(rid) ? 'Master' : 'Slave';
+      const pri = (dr.dr && dr.dr.rid === n.routerId ? dr.dr : dr.bdr && dr.bdr.rid === n.routerId ? dr.bdr : null);
       out.push('');
-      out.push(` Area ${fmtArea(n.area)} interface ${n.iface}(${n.iface})`);
-      out.push(` Neighbor ${n.routerId}, Neighbor state: ${n.state}`);
-      out.push(` Address: ${n.address}    Priority: ${n.priority}`);
-      out.push(` Dead timer due in 37 sec`);
-      out.push(` Retrans timer interval: 5 sec`);
-      out.push(` Up Time: 00:05:22`);
+      out.push(` Area ${fmtArea(n.area)} interface ${my.ip}(${n.iface})'s neighbors`);
+      out.push(` Router ID: ${padEnd(n.routerId, 17)}Address: ${n.address}`);
+      out.push(`   State: ${nbrState(n)}  Mode:Nbr is  ${master}  Priority: ${pri ? pri.pri : n.priority}`);
+      out.push(`   DR: ${p2p ? 'None' : dr.dr ? dr.dr.ip : 'None'}  BDR: ${p2p ? 'None' : dr.bdr ? dr.bdr.ip : 'None'}  MTU: 0`);
+      out.push('   Dead timer due in 37  sec ');
+      out.push('   Retrans timer interval: 5 ');
+      out.push('   Neighbor is up for 00:05:22     ');
+      out.push('   Authentication Sequence: [ 0 ] ');
     }
     const areaHint = ospfAreaHint(dev);
     if (areaHint.length) {
       out.push('');
       for (const l of areaHint) out.push('// ' + l);
+    }
+    return out;
+  }
+
+  /** display ospf brief —— 进程概要（VRP 样例：Router ID、缺省参数、各区域及接口的开销/状态/DR/BDR/定时器） */
+  function cmdDisplayOspfBrief(dev) {
+    if (!dev.ospf.enabled) return ['Error: OSPF is not enabled.'];
+    E.recomputeOspf();
+    const rid = dev.ospf.routerId || '0.0.0.0', ifs = dev.ospfActiveIfaces || [];
+    const areas = [...new Set(ifs.map((i) => fmtArea(i.area)))];
+    const border = areas.length > 1 ? 'AREA ' : '';
+    const out = ['', `\t OSPF Process ${dev.ospf.pid || 1} with Router ID ${rid}`, '\t\t OSPF Protocol Information', '',
+      ` RouterID: ${padEnd(rid, 17)}Border Router: ${border}`, ' Multi-VPN-Instance is not enabled', ' Global DS-TE Mode: Non-Standard IETF Mode',
+      ' Graceful-restart capability: disabled', ' Helper support capability  : not configured', ' Applications Supported: MPLS Traffic-Engineering ',
+      ' Spf-schedule-interval: max 10000ms, start 500ms, hold 1000ms', ' Default ASE Parameters: Metric: 1 Tag: 1 Type: 2',
+      ' Route Preference: 10 ', ' ASE Route Preference: 150 ', ' SPF Computation Count: 1   ', ' RFC 1583 Compatible',
+      ' Retransmission limitation is disabled', ` Area Count: ${areas.length}   Nssa Area Count: 0 `, ' ExChange/Loading Neighbors: 0', ''];
+    for (const a of areas) {
+      const ai = ifs.filter((i) => fmtArea(i.area) === a);
+      out.push(` Area: ${padEnd(a, 17)}(MPLS TE not enabled)`, ' Authtype: None   Area flag: Normal', ' SPF scheduled Count: 1     ',
+        ' ExChange/Loading Neighbors: 0', ' Router ID conflict state: Normal', ` Area interface count: ${ai.length}`, '');
+      for (const i of ai) {
+        const st = ospfIfaceState(dev, i), d = ospfDrInfo(dev, i), p2p = st === 'P-2-P';
+        out.push(` Interface: ${i.ip} (${i.name})`);
+        out.push(` Cost: ${padEnd(ospfIfCost(dev, i.name), 8)}State: ${padEnd(st, 10)}Type: ${padEnd(p2p ? 'P2P' : 'Broadcast', 11)}MTU: 1500  `);
+        if (!p2p) {
+          out.push(` Priority: ${d.me.pri}`);
+          out.push(` Designated Router: ${d.dr ? d.dr.ip : '0.0.0.0'}`);
+          out.push(` Backup Designated Router: ${d.bdr ? d.bdr.ip : '0.0.0.0'}`);
+        }
+        out.push(' Timers: Hello 10 , Dead 40 , Poll  120 , Retransmit 5 , Transmit Delay 1 ', '');
+      }
     }
     return out;
   }
@@ -5913,25 +5970,37 @@
  * 本文件是片段：build.py 按编号顺序拼进同一个作用域，可直接引用其它片段里的函数。 */
   /* ------------------------------ RIP 显示 ------------------------------ */
 
+  /** display rip —— 真机格式（VRP V200R010 display rip 样例，按本模拟器有的参数显示） */
   function cmdDisplayRip(dev) {
     if (!dev.rip || !dev.rip.enabled) return ['Error: RIP is not enabled.'];
     E.recomputeRip();
-    const rip = dev.rip;
-    const out = [];
-    const nets = (dev.ripActiveIfaces || []).map((i) => E.networkOf(i.ip, i.mask));
-    out.push(` Public net: ${[...new Set(nets)].join(' ') || '--'}`);
-    out.push('');
-    out.push(` RIP  ${rip.pid || 1}`);
-    out.push(`   Version                 : ${rip.version || 1}`);
-    out.push(`   Preference              : 100`);
-    out.push(`   Checkzero               : Enabled`);
-    out.push(`   Packet sending interval : 30`);
-    out.push(`   Network statements      : ${rip.networks.length ? rip.networks.map((n) => n.ip + (n.wildcard ? ' ' + n.wildcard : '')).join(' , ') : '（空）'}`);
-    const nbrs = dev.ripNeighbors || [];
-    if (nbrs.length) {
-      out.push('');
-      out.push('   Peer:');
-      for (const n of nbrs) out.push(`     ${padEnd(n.address, 16)}${padEnd(n.iface, 34)}${n.name}`);
+    const rip = dev.rip, routes = dev.routes.filter((r) => r.proto === 'RIP');
+    const ifs = dev.ripActiveIfaces || [];
+    const sil = (rip.silent || []).length ? rip.silent.join(' ') : 'None';
+    const x = (dev.xcfg && dev.xcfg.rip) || {};
+    return [' Public VPN-instance', `    RIP process : ${rip.pid || 1}`, `       RIP version   : ${rip.version || 1}`, '       Preference    : 100',
+      '       Checkzero     : Enabled', '       Default-cost  : 0', `       Summary       : ${x.summary === false ? 'Disabled' : 'Enabled'}`, '       Host-route    : Enabled',
+      '       Maximum number of balanced paths : 8', '       Update time   : 30 sec           Age time : 180 sec', '       Garbage-collect time : 120 sec',
+      '       Graceful restart  : Disabled', '       BFD               : Disabled', `       Silent-interfaces : ${sil}`,
+      `       Default-route : ${x.defaultRoute ? 'Enabled' : 'Disabled'}`, '       Verify-source : Enabled', '       Networks : ']
+      .concat(rip.networks.map((n) => '       ' + n.ip))
+      .concat(['       Configured peers           : None', `       Number of routes in database : ${routes.length + ifs.length}`, `       Number of interfaces enabled : ${ifs.length}`,
+        '       Triggered updates sent     : 0', '       Number of route changes    : 0', '       Number of replies to queries : 0', `       Number of routes in ADV DB : ${routes.length + ifs.length}`]);
+  }
+
+  /** display rip 1 route —— 按邻居列出学到的路由（VRP 样例：Destination/Mask  Nexthop  Cost  Tag  Flags  Sec） */
+  function cmdDisplayRipRoute(dev) {
+    if (!dev.rip || !dev.rip.enabled) return ['Error: RIP is not enabled.'];
+    E.recomputeRip();
+    const routes = dev.routes.filter((r) => r.proto === 'RIP');
+    const out = [' Route Flags : R - RIP', '               A - Aging, G - Garbage-collect', ' ' + '-'.repeat(76)];
+    const byPeer = new Map();
+    for (const r of routes) { const k = `${r.nextHop}|${r.ifaceName || '-'}`; if (!byPeer.has(k)) byPeer.set(k, []); byPeer.get(k).push(r); }
+    for (const [k, rs] of byPeer) {
+      const [nh, ifn] = k.split('|');
+      out.push(` Peer ${nh}  on ${ifn}`);
+      out.push('      Destination/Mask        Nexthop     Cost   Tag     Flags   Sec');
+      for (const r of rs) out.push(`${(r.dest + '/' + r.mask).padStart(22)}${String(r.nextHop).padStart(15)}${String(r.cost != null ? r.cost : 1).padStart(7)}${'0'.padStart(8)}${'RA'.padStart(9)}${'14'.padStart(8)}`);
     }
     return out;
   }
@@ -6264,20 +6333,36 @@
  * 本文件是片段：build.py 按编号顺序拼进同一个作用域，可直接引用其它片段里的函数。 */
   /* ------------------------ display ospf interface ------------------------ */
 
-  /** 按 OSPF 的 DR 选举规则（网段内最高接口 IP 当选）判断接口状态 */
-  function ospfIfaceState(dev, iface) {
-    let best = iface.ip;
-    for (const cable of E.Net.cables) {
-      if (cable.aDeviceId !== dev.id && cable.bDeviceId !== dev.id) continue;
-      const otherId = cable.aDeviceId === dev.id ? cable.bDeviceId : cable.aDeviceId;
-      const other = E.Net.getDevice(otherId);
-      if (!other || !other.ospf || !other.ospf.enabled) continue;
-      for (const oi of other.ospfActiveIfaces || []) {
-        if (!E.sameSubnet(iface.ip, iface.mask, oi.ip)) continue;
-        if (E.ipToInt(oi.ip) > E.ipToInt(best)) best = oi.ip;
-      }
+  /** 接口的 OSPF 参数（ospf cost / dr-priority 记在 xcfg.ospf.ifc 里） */
+  function ospfIfx(dev, name) { return (dev.xcfg && dev.xcfg.ospf && dev.xcfg.ospf.ifc && dev.xcfg.ospf.ifc[name]) || {}; }
+  /** OSPF 接口开销：配了 ospf cost 用配的；否则 带宽参考值 100 Mbit/s ÷ 接口带宽，最小 1（VRP 缺省 bandwidth-reference 100） */
+  function ospfIfCost(dev, name) {
+    const x = ospfIfx(dev, name);
+    if (x.cost) return x.cost;
+    if (/^LoopBack/i.test(name)) return 0;
+    const bw = /^(XGigabit|10GE)/i.test(name) ? 10000 : /^(GigabitEthernet|GE|Vlanif|Eth-Trunk)/i.test(name) ? 1000 : 100;
+    return Math.max(1, Math.floor(100 / bw));
+  }
+  /** DR / BDR 选举（RFC 2328 9.4）：优先级高者当选，相同比 Router ID；优先级 0 不参选。返回 { dr, bdr, me } */
+  function ospfDrInfo(dev, iface) {
+    const me = { ip: iface.ip, rid: dev.ospf.routerId || '0.0.0.0', pri: ospfIfx(dev, iface.name).drPrio != null ? ospfIfx(dev, iface.name).drPrio : 1 };
+    const cands = [me];
+    for (const n of dev.ospfNeighbors || []) {
+      if (n.iface !== iface.name) continue;
+      const pd = E.Net.devices.find((d) => d.ospf && d.ospf.routerId === n.routerId);
+      const pi = pd && (pd.ospfActiveIfaces || []).find((i) => i.ip === n.address);
+      const pri = pd && pi && ospfIfx(pd, pi.name).drPrio != null ? ospfIfx(pd, pi.name).drPrio : (n.priority != null ? n.priority : 1);
+      cands.push({ ip: n.address, rid: n.routerId, pri });
     }
-    return best === iface.ip ? 'DR' : 'DROther';
+    const el = cands.filter((c) => c.pri > 0).sort((x, y) => y.pri - x.pri || E.ipToInt(y.rid) - E.ipToInt(x.rid));
+    return { dr: el[0] || null, bdr: el[1] || null, me };
+  }
+  /** 接口状态：DR / BDR / DROther；LoopBack 为 P-2-P（VRP display ospf interface 样例） */
+  function ospfIfaceState(dev, iface) {
+    if (/^LoopBack/i.test(iface.name)) return 'P-2-P';
+    if (ospfIfx(dev, iface.name).netType === 'p2p') return 'P-2-P';
+    const d = ospfDrInfo(dev, iface);
+    return d.dr === d.me ? 'DR' : d.bdr === d.me ? 'BDR' : 'DROther';
   }
 
   function cmdDisplayOspfInterface(dev) {
@@ -6301,7 +6386,7 @@
       out.push(' IP Address       State    Cost  Type       MTU   Interface');
       for (const i of ifs) {
         out.push(
-          ' ' + padEnd(i.ip, 17) + padEnd(ospfIfaceState(dev, i), 9) + padEnd(1, 6) + padEnd('Broadcast', 11) + padEnd(1500, 6) + i.name
+          ' ' + padEnd(i.ip, 17) + padEnd(ospfIfaceState(dev, i), 9) + padEnd(ospfIfCost(dev, i.name), 6) + padEnd(/^LoopBack/i.test(i.name) || ospfIfx(dev, i.name).netType === 'p2p' ? 'P2P' : 'Broadcast', 11) + padEnd(1500, 6) + i.name
         );
       }
     }
@@ -7980,10 +8065,13 @@
         if (a[2] === 'peer') return cmdDisplayOspfPeer(dev, a[3] === 'brief');
         if (a[2] === 'routing') return cmdDisplayOspfRouting(dev);
         if (a[2] === 'interface') return cmdDisplayOspfInterface(dev);
-        if (a[2] === 'brief') return cmdDisplayOspfPeer(dev, true);
+        if (a[2] === 'brief') return cmdDisplayOspfBrief(dev);
         return errUnrecognized('display ospf');
       case 'rip':
-        if (a[2] === 'routing' || a[2] === 'route') return cmdDisplayRipRouting(dev);
+        // display rip [进程号] route / neighbor：真机进程号可写可不写
+        if (/^\d+$/.test(a[2] || '')) a.splice(2, 1);
+        if (a[2] === 'route') return cmdDisplayRipRoute(dev);
+        if (a[2] === 'routing') return cmdDisplayRipRouting(dev);
         if (a[2] === 'neighbor' || a[2] === 'peer') return cmdDisplayRipNeighbor(dev);
         return cmdDisplayRip(dev);
       case 'port-security':
@@ -14671,14 +14759,15 @@
     var oi = ospfx(dev).ifc[n] = ospfx(dev).ifc[n] || {};
     if (m[2]) oi.cost = +m[2];
     if (m[3]) oi.netType = m[3].toLowerCase();
-    if (m[8] != null) oi.drPrio = +m[8];
-    if (m[9]) {
+    // 分组号：2 cost、3 network-type、4/5 timer、6 认证、7 dr-priority、8/9 enable 进程/区域（原来错位成 8/9/10，dr-priority 不生效）
+    if (m[7] != null) oi.drPrio = +m[7];
+    if (m[8]) {
       // ospf enable 1 area 0：等同在 OSPF 区域里 network 这个接口
       var ifc = NE.l3Interfaces(dev).filter(function (i) { return i.name === n; })[0];
       if (!ifc) return err('text', 'Please configure the IP address of the interface first.');
       var save = { view: dev.cli.view, stack: dev.cli.stack.slice(), ifaceId: dev.cli.ifaceId, vlanifId: dev.cli.vlanifId, subifKey: dev.cli.subifKey };
       dev.cli.view = 'system-view'; dev.cli.stack = [];
-      NE.__vrpPlusInner(dev, 'ospf ' + m[9]); NE.__vrpPlusInner(dev, 'area ' + m[10]); NE.__vrpPlusInner(dev, 'network ' + ifc.ip + ' 0.0.0.0');
+      NE.__vrpPlusInner(dev, 'ospf ' + m[8]); NE.__vrpPlusInner(dev, 'area ' + m[9]); NE.__vrpPlusInner(dev, 'network ' + ifc.ip + ' 0.0.0.0');
       dev.cli.view = save.view; dev.cli.stack = save.stack; dev.cli.ifaceId = save.ifaceId; dev.cli.vlanifId = save.vlanifId; dev.cli.subifKey = save.subifKey;
     }
     putIf(dev, n, 'ospf|' + m[1].split(' ')[0] + (m[4] ? '|' + m[4] : ''), l);

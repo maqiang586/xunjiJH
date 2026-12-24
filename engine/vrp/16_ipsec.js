@@ -259,10 +259,13 @@
         if (a[2] === 'peer') return cmdDisplayOspfPeer(dev, a[3] === 'brief');
         if (a[2] === 'routing') return cmdDisplayOspfRouting(dev);
         if (a[2] === 'interface') return cmdDisplayOspfInterface(dev);
-        if (a[2] === 'brief') return cmdDisplayOspfPeer(dev, true);
+        if (a[2] === 'brief') return cmdDisplayOspfBrief(dev);
         return errUnrecognized('display ospf');
       case 'rip':
-        if (a[2] === 'routing' || a[2] === 'route') return cmdDisplayRipRouting(dev);
+        // display rip [进程号] route / neighbor：真机进程号可写可不写
+        if (/^\d+$/.test(a[2] || '')) a.splice(2, 1);
+        if (a[2] === 'route') return cmdDisplayRipRoute(dev);
+        if (a[2] === 'routing') return cmdDisplayRipRouting(dev);
         if (a[2] === 'neighbor' || a[2] === 'peer') return cmdDisplayRipNeighbor(dev);
         return cmdDisplayRip(dev);
       case 'port-security':
