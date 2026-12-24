@@ -1,4 +1,7 @@
 ﻿厂商,设备,视图,命令,状态,原因/说明,前置
+H3C,S5130,用户视图,display ospf peer,支持（需先配前置）,需先有相应配置（真机同样提示）：The OSPF process does not exist.,
+H3C,S5130,用户视图,display rip,支持（需先配前置）,需先有相应配置（真机同样提示）：The RIP process does not exist.,
+H3C,S5130,用户视图,display acl all,支持（需先配前置）,需先有相应配置（真机同样提示）：The ACL does not exist.,
 H3C,S5130,用户视图,telnet 127.0.0.1,支持（需先配前置）,需先有相应配置（真机同样提示）：Failed to connect to the remote host!,
 H3C,S5130,用户视图,ssh2 127.0.0.1,支持（需先配前置）,需先有相应配置（真机同样提示）：Failed to connect to the remote host!,
 思科,C9300,全局配置,crypto key generate rsa modulus 2048,支持（需先配前置）,需先有相应配置（真机同样提示）：% Please define a domain-name first.,

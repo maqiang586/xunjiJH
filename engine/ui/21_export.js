@@ -11,7 +11,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = '网络拓扑与配置_' + new Date().toISOString().slice(0, 10) + '.txt';
+    a.download = '网络拓扑与配置_' + new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) + '.txt';
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 3000);
     toast(

@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-23 18:05（北京时间）· 更新人：H（Hark）
+最后更新：2026-12-24 09:40（北京时间）
 
 ## 0. 规矩（主人定的，不要改）
 - 参考：拓扑编辑交互参考 GNS3 Web UI（GPL，只参考交互不拷代码）、eNSP 式拓扑（只看）；底座 NE_HWSIM（MIT）。
@@ -20,6 +20,7 @@ node cmd_gap.js && python3 gap_table.py   # 743 条命令真敲 → cmd_gap.json
 node func_partial.js                   # 「部分支持」功能实测（ACL 端口号、syslog、SNMP、NTP，三家）
 node ui_check.js                       # 左侧栏、图标模式、分区框、三入口接口
 python3 zone_persist.py                # 分区框保存（真浏览器，需 pip install playwright && playwright install chromium）
+python3 e2e_web.py                    # 真浏览器端到端 15/15：分区框、命名保存载入、导出→清空→导入、拓扑文件、光纤黄/网线绿接线
 node run.js && node scenes.js          # 回归（不在公开仓库，在主人那边的工作目录）：须 33/33 往返一致、对照差异 0、场景 10/10
 ```
 
@@ -34,7 +35,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 | 2 | 网页版左侧栏代替顶部按钮（功能+设备库），手机收成抽屉；排错/体检/动画三入口 | ✅ `side_ui.js`；顶栏只剩 ☰ 和品牌；三入口已留，显示「待集成」，等小哈模块按第 5 节接口注册 |
 | 5 | 三家完整命令、交换/路由/防火墙、中文备注默认开、33 实验、拓扑命名保存导入导出 | ✅ 命令见第 3 节；备注默认开、33 实验、拓扑命名保存导入导出（scenes.js 验过） |
 
-## 3. 743 条命令重测结果（2026-12-23 第二批后）
+## 3. 743 条命令重测结果（现行基线：742/743，2026-12-24 复核）
 | 厂商 | 总数 | 支持 | 部分 | 不支持 | 视图进不去 |
 |---|---|---|---|---|---|
 | 华为 | 314 | 314 | 0 | 0 | 0 |
@@ -46,7 +47,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 包括 QoS（traffic classifier/behavior/policy、class-map/policy-map）、VRF / vpn-instance、OSPFv3、NQA/IP SLA、BFD、SSH/AAA、端口安全与 DAI/IPSG、端口镜像、ASA packet-tracer 等。
 - 这些命令进对的视图、记进 running-config、能导出导入还原（`test/ext_rt.js` 3/3）；其中 QoS 限速、VRF 隔离、OSPFv3 邻居**只记配置不算转发**；`ip ospf <进程> area <区域>` 折算成精确 network 宣告，转发生效。
 
-（第一批后：733 支持 / 9 部分；最初基线：华为 305+9、H3C 74/166、思科 149/263。）
+（历史：最初基线 华为 305+9、H3C 74/166、思科 149/263 → 第一批后 733 支持 / 9 部分 → 第二批起 742 支持 / 0 部分 / 1 不支持，至今未变。）
 - 「支持」= 在对应设备、对应视图里真敲不报错；其中「需先配前置」7 条是真机也要求先有配置（如没开 OSPF 就 display ospf peer）。
 - 不支持 1 条：`nat (inside,outside) dynamic interface` 在 ASA **全局模式**真机也报错（只能在 object network 里敲），全局等价写法 `nat (inside,outside) source dynamic any interface` 已支持。
 - 原「部分」9 条已补实：LACP/PAgP 协商（两端模式配不上就不成组、不转发，show etherchannel 标 P/I/s）、OSPF 邻居事件与调试输出（思科 %OSPF-5-ADJCHG + debug ip ospf adj；华为 NBR_CHANGE + debugging ospf；H3C OSPF_NBR_CHG）、logging synchronous（模拟器日志本来就不打断输入）。
@@ -54,6 +55,8 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 注意：这张表测的是「命令认不认、视图进不进得去」，转发效果靠 run.js / scenes.js / func_partial.js 覆盖。
 
 ## 4. 改了哪些文件
+第八批（2026-12-24，网页版收尾）：新增 `test/e2e_web.py`（真浏览器端到端，真点按钮、真下载、真选文件，15 项）；`cfg_io.js` 导出文件头「# 时间」改为北京时间 ISO（原来是浏览器英文格式）；`engine/ui/21_export.js` 导出文件名日期按北京时间；HANDOFF 基线 733 统一为 742/743。
+
 第七批（18:05，主人要求光纤黄 / 网线绿、真机接线看得清）：`engine/ui/09_render.js`（按端口类型分光纤/网线、面板端跳线 plugOut/stub、标签挂在跳线下端）、`engine/ui/style.css`（颜色、图例、上层线）、`engine/shell.html`（新增上层 svg #wiresTop）、`side_ui.js`（图例）。
 
 第六批（17:50，主人要求“真机面板看得出接哪个口”）：`engine/ui/09_render.js`（面板端标签、避让、端口提示加对端）、`engine/ui/style.css`、`side_ui.js`（切换显示方式时左栏按钮同步）。
@@ -88,7 +91,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 4. 主人 2026-12-23 定：先做网页版，手机版以后再说；手机只保证能打开、抽屉能用，不精修。
 4. 每次交付前：重跑第 1 节全部测试 + `node ui_check.js`，更新本页第 2、3 节，提交推送，单文件 html 交给主人。
 ## 6. 给下一个接手人的留言
-- 先跑第 1 节命令确认基线（743 条：733 支持），再按第 5 节顺序干。
+- 先跑第 1 节命令确认基线（743 条：742 支持 / 0 部分 / 1 不支持），再按第 5 节顺序干。
 - 改哪块就改哪个模块文件，别在 dist 里改；新功能尽量做成新模块挂在 engine/shell.html 里。
 - 三个模块（排错/体检/动画）别写，只留入口和接口。
 - 交出去前照这一页的格式更新，写清做到哪、验收了什么、下一步先改什么。
