@@ -91,8 +91,8 @@
     R1: sw(['interface GigabitEthernet0/0/2', 'ip address 192.168.1.1 24', 'vrrp vrid 1 virtual-ip 192.168.1.254', 'vrrp vrid 1 priority 120', 'quit']
       .concat(ip('GigabitEthernet0/0/0', '10.0.0.1 24'))),
     R2: sw(['interface GigabitEthernet0/0/2', 'ip address 192.168.1.2 24', 'vrrp vrid 1 virtual-ip 192.168.1.254', 'quit']
-      .concat(ip('GigabitEthernet0/0/0', '10.0.0.2 24'))),
-    R3: sw([].concat(ip('GigabitEthernet0/0/0', '10.0.0.3 24'), ip('GigabitEthernet0/0/1', '10.0.0.4 24')))
+      .concat(ip('GigabitEthernet0/0/0', '10.0.1.2 24'))),
+    R3: sw([].concat(ip('GigabitEthernet0/0/0', '10.0.0.3 24'), ip('GigabitEthernet0/0/1', '10.0.1.3 24')))
   };
   function ipsecSide(lan, wan, peer, src, dst) {
     return sw([].concat(ip('GigabitEthernet0/0/2', lan), ip('GigabitEthernet0/0/0', wan), [

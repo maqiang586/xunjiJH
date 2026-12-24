@@ -4912,6 +4912,39 @@
   }
 
   /**
+   * 接口配 IP 前的真机检查（VRP 配置指南「接口下配置IP地址不成功」表）：
+   *   · 网络号 / 广播地址 / 0.x / 127.x / 组播、或掩码不连续 → Error: The specified IP address is invalid.
+   *   · 和本机另一个接口同网段（互相包含也算） → Error: The specified address conflicts with another address.
+   * self：当前接口对象（自己原来的地址不算冲突）；返回报错行或 null。冲突的接口名记在 dev.__ipConflictWith 给思科 / H3C 用。
+   */
+  function ipAddrCheck(dev, ip, maskArg, self) {
+    dev.__ipConflictWith = null;
+    if (!E.isValidIp(ip)) return null;
+    const plen = E.maskToPrefix(maskArg);
+    if (plen == null || (E.isValidIp(maskArg) && !isSubnetMask(maskArg) && maskArg !== '255.255.255.255')) return E.isValidIp(maskArg) ? ['Error: The specified IP address is invalid.'] : null;
+    const v = E.ipToInt(ip) >>> 0, o1 = v >>> 24;
+    if (o1 === 0 || o1 === 127 || o1 >= 224) return ['Error: The specified IP address is invalid.'];
+    if (plen <= 30) {
+      const host = v & (plen === 0 ? 0xffffffff : (0xffffffff >>> plen));
+      const allOnes = plen === 0 ? 0xffffffff : (0xffffffff >>> plen);
+      if (host === 0 || (host >>> 0) === (allOnes >>> 0)) return ['Error: The specified IP address is invalid.'];
+    }
+    const others = [];
+    for (const p of dev.ports || []) if (p !== self && p.ip && p.mask != null) others.push({ name: p.name, ip: p.ip, mask: p.mask });
+    for (const vi of dev.vlanifs || []) if (vi !== self && vi.ip && vi.mask != null) others.push({ name: 'Vlanif' + vi.vlanId, ip: vi.ip, mask: vi.mask });
+    for (const sb of dev.subifs || []) if (sb !== self && sb.ip && sb.mask != null) others.push({ name: E.subifName ? E.subifName(dev, sb) : 'sub', ip: sb.ip, mask: sb.mask });
+    for (const o of others) {
+      const m = Math.min(o.mask, plen);
+      const mk = m === 0 ? 0 : (0xffffffff << (32 - m)) >>> 0;
+      if (((E.ipToInt(o.ip) >>> 0) & mk) === (v & mk)) {
+        dev.__ipConflictWith = o.name;
+        return ['Error: The specified address conflicts with another address.'];
+      }
+    }
+    return null;
+  }
+
+  /**
    * 判断一个点分十进制地址是不是「子网掩码」（左边连续 1、右边连续 0，且不是 0.0.0.0）。
    * 用来识别学生把子网掩码写进本该写反掩码的地方（network / RIP 的 network）。
    */
@@ -8644,8 +8677,10 @@
       if (!reach.ok || !target) {
         return {
           lines: [
-            `Trying ${ip} ...`,
-            'Error: Can not connect to the remote host.',
+            // AR / eNSP 实测原文：先提示退出键，再 Trying，连不上报 Can't connect（无句号）
+            '  Press CTRL_] to quit telnet mode',
+            `  Trying ${ip} ...`,
+            "  Error: Can't connect to the remote host",
             `// 原因：${reach.reason || '该地址不属于任何设备'}`
           ]
         };
@@ -9342,6 +9377,7 @@
           return { lines: ['Error: Wrong parameter found at \'^\' position.', '// 提示：只有路由口才能直接配 IP，请先 undo portswitch，或在 Vlanif 接口下配置。'] };
         }
         const ip = args[2];
+        if (String(args[4] || '').toLowerCase() !== 'sub') { const ce = ipAddrCheck(dev, ip, args[3], ports[0]); if (ce) return { lines: ce }; }
         const mask = parseMask(args[3]);
         if (!E.isValidIp(ip) || mask == null) return errWrong(!E.isValidIp(ip) ? ip : args[3]);
         ports.forEach((p) => { p.ip = ip; p.mask = mask; });
@@ -9697,6 +9733,7 @@
       }
       if (cmd === 'ip' && args[1] === 'address') {
         const ip = args[2];
+        { const ce = ipAddrCheck(dev, ip, args[3], s); if (ce) return { lines: ce }; }
         const mask = parseMask(args[3]);
         if (!E.isValidIp(ip) || mask == null) return errWrong(!E.isValidIp(ip) ? ip : args[3]);
         s.ip = ip;
@@ -9734,6 +9771,7 @@
 
       if (cmd === 'ip' && args[1] === 'address') {
         const ip = args[2];
+        if (String(args[4] || '').toLowerCase() !== 'sub') { const ce = ipAddrCheck(dev, ip, args[3], vi); if (ce) return { lines: ce }; }
         const mask = parseMask(args[3]);
         if (!E.isValidIp(ip) || mask == null) return errWrong(!E.isValidIp(ip) ? ip : args[3]);
         vi.ip = ip;
@@ -11590,8 +11628,8 @@
     R1: sw(['interface GigabitEthernet0/0/2', 'ip address 192.168.1.1 24', 'vrrp vrid 1 virtual-ip 192.168.1.254', 'vrrp vrid 1 priority 120', 'quit']
       .concat(ip('GigabitEthernet0/0/0', '10.0.0.1 24'))),
     R2: sw(['interface GigabitEthernet0/0/2', 'ip address 192.168.1.2 24', 'vrrp vrid 1 virtual-ip 192.168.1.254', 'quit']
-      .concat(ip('GigabitEthernet0/0/0', '10.0.0.2 24'))),
-    R3: sw([].concat(ip('GigabitEthernet0/0/0', '10.0.0.3 24'), ip('GigabitEthernet0/0/1', '10.0.0.4 24')))
+      .concat(ip('GigabitEthernet0/0/0', '10.0.1.2 24'))),
+    R3: sw([].concat(ip('GigabitEthernet0/0/0', '10.0.0.3 24'), ip('GigabitEthernet0/0/1', '10.0.1.3 24')))
   };
   function ipsecSide(lan, wan, peer, src, dst) {
     return sw([].concat(ip('GigabitEthernet0/0/2', lan), ip('GigabitEthernet0/0/0', wan), [
@@ -12418,7 +12456,15 @@
     dev.__vrp = 1; NE.resetCli(dev);
     var r;
     try { r = NE.execute(dev, 'telnet ' + a[1]); } finally { dev.__vrp = 0; }
-    return { lines: r.lines || [], remoteDevice: r.remoteDevice, passthru: true };
+    // IOS 原文：不可达 → % Connection timed out; remote host not responding；对方没开服务 → % Connection refused by remote host
+    var L = (r.lines || []).filter(function (l) { return !/Press CTRL_\] to quit telnet mode/.test(l); }).map(function (l) {
+      if (typeof l !== 'string') return l;
+      if (/^\s*Trying (\S+) \.\.\.$/.test(l)) return l.trim().replace(/\.\.\.$/, '... ');
+      if (/Can't connect to the remote host|Can not connect to the remote host/.test(l)) return '% Connection timed out; remote host not responding';
+      if (/Failed to connect to the remote host|does not support telnet/.test(l)) return '% Connection refused by remote host';
+      return l;
+    });
+    return { lines: L, remoteDevice: r.remoteDevice, passthru: true };
   };
 
   /* ---- show ---- */
@@ -13137,16 +13183,30 @@
   };
   R.ipaddr = function (dev, a) {
     var c = dev.cisco;
-    if (!validMask(a[3])) return bad('invalid', 3);
+    // 掩码不连续：IOS 原文 Bad mask 0xFF00FF00 for address x（格式对但不是连续的 1）
+    if (!validMask(a[3])) {
+      if (/^\d+\.\d+\.\d+\.\d+$/.test(a[3]) && a[3].split('.').every(function (o) { return +o <= 255; })) return { lines: ['Bad mask 0x' + ((NE.ipToInt(a[3]) >>> 0).toString(16).toUpperCase().padStart(8, '0')) + ' for address ' + a[2]], fail: true };
+      return bad('invalid', 3);
+    }
     if (isSwitch(dev) && c.mode === 'if') {
       var p = curPort(dev);
       if (p && p.mode !== 'routed') return { lines: ['% IP addresses may not be configured on L2 links.'], fail: true, hint: '交换口要先 no switchport 变成三层口；或者把地址配在 interface vlan 上。' };
     }
     var ctx = vrpView(dev);
+    // IOS 原文：0.x / 127.x / 组播 → Not a valid host address - x；网络号或广播 → Bad mask /N for address x
+    var o1 = +String(a[2]).split('.')[0], plen = NE.maskToPrefix(a[3]);
+    if (o1 === 0 || o1 === 127 || o1 >= 224) return { lines: ['Not a valid host address - ' + a[2]], fail: true };
+    if (plen != null && plen <= 30) {
+      var hv = (NE.ipToInt(a[2]) >>> 0) & (0xffffffff >>> plen), all = (0xffffffff >>> plen) >>> 0;
+      if (hv === 0 || (hv >>> 0) === all) return { lines: ['Bad mask /' + plen + ' for address ' + a[2]], fail: true };
+    }
     var r = vrp(dev, ctx.concat(['ip address ' + a[2] + ' ' + a[3]]));
     if (r.errs.length) {
       var ov = r.errs.join(' ');
-      if (/overlap|conflict|same|already/i.test(ov)) return { lines: ['% ' + a[2] + ' overlaps with ' + (ov.match(/\S+\d+\/\d+\/\d+/) || ['another interface'])[0]], fail: true };
+      if (/overlap|conflict|same|already/i.test(ov)) {
+        var net = plen != null ? NE.intToIp(((NE.ipToInt(a[2]) >>> 0) & (plen ? (0xffffffff << (32 - plen)) >>> 0 : 0)) >>> 0) : a[2];
+        return { lines: ['% ' + net + ' overlaps with ' + (dev.__ipConflictWith ? cName(dev, dev.__ipConflictWith) : 'another interface')], fail: true };
+      }
       return bad('invalid', 2);
     }
     if (fam(dev) === 'asa' && c.mode === 'if') vrp(dev, ctx.concat(['service-manage ping permit']));
@@ -13162,7 +13222,10 @@
     var id = aclIdFor(dev, name, acl ? acl.ext : !/^\d+$/.test(name) || +name >= 100);
     if (!acl) syncAcl(dev, name);
     var dir = a[3] === 'in' ? 'inbound' : 'outbound';
+    // IOS 允许引用还没建的 ACL（不报错，等于不过滤；以后建了 ACL 自动生效）：临时放一个空 ACL 让绑定落下，再拿掉
+    if (!acl) dev.acl.push({ id: id, rules: [] });
     var r = vrp(dev, vrpView(dev).concat(['traffic-filter ' + dir + ' acl ' + id]));
+    if (!acl) dev.acl = dev.acl.filter(function (x) { return x.id !== id; });
     if (r.errs.length) return bad('invalid', 2);
     var k = dev.cisco.mode === 'svi' ? 'Vlanif' + dev.cisco.svi : (dev.cisco.mode === 'subif' ? dev.cisco.ifName + '.' + dev.cisco.sub : dev.cisco.ifName);
     var x = ifx(dev, k); x.ag = x.ag || {}; x.ag[a[3]] = name;
@@ -15603,10 +15666,12 @@
   // 交换口上的 ACL（端口 ACL，PACL）
   cmd('ios', IFM, 'ip access-group <w> in', '在二层口上应用 ACL（端口 ACL）', function (dev, a) {
     var c = C(dev);
-    if (!c.acls[a[2]]) return { lines: ['% Access-list ' + a[2] + ' not found'], fail: true, hint: '先建 ACL：ip access-list extended ' + a[2] + ' 或 access-list ' + a[2] + ' …' };
+    // IOS 允许引用还没建的 ACL（不报错），这里同样收下
     if (H.curPorts(dev).some(function (p) { return p.mode === 'routed'; }) || c.mode === 'svi') return R.agroup.apply(this, arguments);
-    var id = H.aclIdFor(dev, a[2], c.acls[a[2]].ext);
+    var has = !!c.acls[a[2]], id = H.aclIdFor(dev, a[2], has ? c.acls[a[2]].ext : !/^\d+$/.test(a[2]) || +a[2] >= 100);
+    if (!has) dev.acl.push({ id: id, rules: [] });
     H.inEach(dev, ['traffic-filter inbound acl ' + id]);
+    if (!has) dev.acl = dev.acl.filter(function (x) { return x.id !== id; });
     putIf(dev, 'pacl', 'ip access-group ' + a[2] + ' in');
     return ok([]);
   });
@@ -16616,6 +16681,8 @@
     'The IP pool does not exist.': 'The DHCP address pool does not exist.',
     'IPv6 is not enabled.': 'IPv6 is not enabled on the interface.',
     'Can not connect to the remote host.': 'Failed to connect to the remote host!',
+    // Comware 原文（H3C 手册 / 知了社区）：同网段冲突、地址不可达
+    'The specified address conflicts with another address.': 'This subnet overlaps with another interface!',
     'Failed to connect to the remote host.': 'Failed to connect to the remote host!',
     'Connection lost.': 'The connection was closed by the remote host!',
     'Authentication fail.': 'AAA authentication failed.',
@@ -16634,8 +16701,12 @@
       .replace(/^Please (.+)$/, 'Please $1');
   }
   function cwErr(lines) {
-    return (lines || []).map(function (l) {
+    var out = (lines || []).map(function (l) {
       if (typeof l !== 'string') return l;
+      // telnet 连不上：Comware 是 Press CTRL+K to abort + Can't connect to the remote host!（H3C 命令手册 telnet 示例）
+      if (/^\s*Press CTRL_\] to quit telnet mode$/.test(l)) return 'Press CTRL+K to abort';
+      if (/^\s*Error: Can't connect to the remote host$/.test(l)) return "Can't connect to the remote host!";
+      if (/^\s+Trying \S+ \.\.\.$/.test(l)) return l.trim();
       return l.replace(/^Error: Unrecognized command found at '\^' position\.$/, '% Unrecognized command found at \'^\' position.')
         .replace(/^Error: Wrong parameter found at '\^' position\.$/, '% Wrong parameter found at \'^\' position.')
         .replace(/^Error: Incomplete command found at '\^' position\.$/, '% Incomplete command found at \'^\' position.')
@@ -16643,13 +16714,24 @@
         .replace(/^Error: Ambiguous command found at '\^' position\.$/, '% Ambiguous command found at \'^\' position.')
         .replace(CW_RE, function (all, msg) { return CW_MSG[msg] || cwText(msg); });
     });
+    // save 提示与结果按 Comware 7 原文（H3C 基础配置手册 save 示例）；文件名一问模拟器省略，直接存 flash:/startup.cfg
+    for (var z = 0; z + 1 < out.length; z++) if (out[z] === 'The current configuration will be written to the device.' && out[z + 1] === 'Are you sure to continue? (y/n)[n]:') out.splice(z, 2, 'The current configuration will be written to the device. Are you sure? [Y/N]:');
+    for (var z2 = 0; z2 < out.length; z2++) {
+      if (out[z2] === 'Now saving the current configuration to the slot 0.') out[z2] = 'Validating file. Please wait...';
+      if (/^Info: Please input the file name\(\*\.cfg, \*\.zip\)\[vrpcfg\.zip\]:$/.test(out[z2])) out.splice(z2, 1, 'Please input the file name(*.cfg)[flash:/startup.cfg]', '(To leave the existing filename unchanged, press the enter key):');
+      if (out[z2] === 'Save the configuration successfully.') out[z2] = 'Saved the current configuration to mainboard device successfully.';
+    }
+    // Comware 顺序是 Trying 在前、Press CTRL+K 在后
+    for (var q = 0; q + 1 < out.length; q++) if (out[q] === 'Press CTRL+K to abort' && /^Trying /.test(out[q + 1])) { var t = out[q]; out[q] = out[q + 1]; out[q + 1] = t; }
+    return out;
   }
 
   /* ======================= 入口 ======================= */
   NE.execute = function (dev, rawLine) {
     if (!isH3C(dev) || dev.__vrp || (dev.fs && dev.fs.editing)) return prev.apply(this, arguments);
     var line = String(rawLine == null ? '' : rawLine).replace(/\s+/g, ' ').trim();
-    if (dev.cli && dev.cli.pending) return vx(dev, rawLine);
+    // 待答提示（save 确认、文件名等）的回应也按 Comware 原文改写
+    if (dev.cli && dev.cli.pending) { var pr = Object.assign({}, vx(dev, rawLine)); pr.lines = cwErr(pr.lines); return pr; }
     // display 带 | include / begin / exclude
     var pipe = null, pm = line.match(/^(.*?)\s*\|\s*(include|exclude|begin|in|ex|be)\s+(.+)$/i);
     if (pm && /^(display|dis)\b/i.test(pm[1])) { line = pm[1]; pipe = { k: pm[2].charAt(0).toLowerCase(), re: new RegExp(pm[3].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') }; }
@@ -20256,8 +20338,8 @@
       },
       goals: [
         'R1：<code>interface GigabitEthernet0/0/2</code> → <code>ip address 192.168.1.1 24</code>；<code>GigabitEthernet0/0/0</code> → <code>ip address 10.0.0.1 24</code>',
-        'R2：<code>GigabitEthernet0/0/2</code> → <code>ip address 192.168.1.2 24</code>；<code>GigabitEthernet0/0/0</code> → <code>ip address 10.0.0.2 24</code>',
-        'R3：<code>GigabitEthernet0/0/0</code> → <code>ip address 10.0.0.3 24</code>；<code>GigabitEthernet0/0/1</code> → <code>ip address 10.0.0.4 24</code>',
+        'R2：<code>GigabitEthernet0/0/2</code> → <code>ip address 192.168.1.2 24</code>；<code>GigabitEthernet0/0/0</code> → <code>ip address 10.0.1.2 24</code>',
+        'R3：<code>GigabitEthernet0/0/0</code> → <code>ip address 10.0.0.3 24</code>；<code>GigabitEthernet0/0/1</code> → <code>ip address 10.0.1.3 24</code>（同一台设备两个接口不能在同一网段，真机会报 address conflicts）',
         'R1 在 GE0/0/2 上配 VRRP：<code>vrrp vrid 1 virtual-ip 192.168.1.254</code>，再 <code>vrrp vrid 1 priority 120</code>',
         'R2 在 GE0/0/2 上配同一个虚拟 IP（优先级用默认 100）',
         'PC1 上 <code>ping 10.0.0.3</code> 应该能通；<code>display vrrp brief</code> 看谁是 Master',

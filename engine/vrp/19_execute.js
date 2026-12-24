@@ -232,8 +232,10 @@
       if (!reach.ok || !target) {
         return {
           lines: [
-            `Trying ${ip} ...`,
-            'Error: Can not connect to the remote host.',
+            // AR / eNSP 实测原文：先提示退出键，再 Trying，连不上报 Can't connect（无句号）
+            '  Press CTRL_] to quit telnet mode',
+            `  Trying ${ip} ...`,
+            "  Error: Can't connect to the remote host",
             `// 原因：${reach.reason || '该地址不属于任何设备'}`
           ]
         };
@@ -930,6 +932,7 @@
           return { lines: ['Error: Wrong parameter found at \'^\' position.', '// 提示：只有路由口才能直接配 IP，请先 undo portswitch，或在 Vlanif 接口下配置。'] };
         }
         const ip = args[2];
+        if (String(args[4] || '').toLowerCase() !== 'sub') { const ce = ipAddrCheck(dev, ip, args[3], ports[0]); if (ce) return { lines: ce }; }
         const mask = parseMask(args[3]);
         if (!E.isValidIp(ip) || mask == null) return errWrong(!E.isValidIp(ip) ? ip : args[3]);
         ports.forEach((p) => { p.ip = ip; p.mask = mask; });
@@ -1285,6 +1288,7 @@
       }
       if (cmd === 'ip' && args[1] === 'address') {
         const ip = args[2];
+        { const ce = ipAddrCheck(dev, ip, args[3], s); if (ce) return { lines: ce }; }
         const mask = parseMask(args[3]);
         if (!E.isValidIp(ip) || mask == null) return errWrong(!E.isValidIp(ip) ? ip : args[3]);
         s.ip = ip;
@@ -1322,6 +1326,7 @@
 
       if (cmd === 'ip' && args[1] === 'address') {
         const ip = args[2];
+        if (String(args[4] || '').toLowerCase() !== 'sub') { const ce = ipAddrCheck(dev, ip, args[3], vi); if (ce) return { lines: ce }; }
         const mask = parseMask(args[3]);
         if (!E.isValidIp(ip) || mask == null) return errWrong(!E.isValidIp(ip) ? ip : args[3]);
         vi.ip = ip;

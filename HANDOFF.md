@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-24 19:45（北京时间）
+最后更新：2026-12-24 20:00（北京时间）
 
 ## 0. 规矩（主人定的，不要改）
 - 参考：拓扑编辑交互参考 GNS3 Web UI（GPL，只参考交互不拷代码）、eNSP 式拓扑（只看）；底座 NE_HWSIM（MIT）。
@@ -58,7 +58,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 | R4 | ACL / NAT / 防火墙：规则号缺省步长 5、`display acl` 计数格式、NAT Easy IP/地址池/NAT Server 导出与 `display nat session`、安全策略缺省动作 | ACL/NAT 实验对照；导出语法逐行对照手册 | 已完成 ✅（第十八批） |
 | R5 | DHCP、VRRP、链路聚合（Eth-Trunk/Bridge-Aggregation/Port-channel，LACP 状态） | display 格式、协商规则对照手册；func_partial LACP 7 组合不回退 | 已完成 ✅（第十九批） |
 | R6 | 思科 IOS / ASA：`show running-config` 顺序与缺省行（`!` 分隔、`no shutdown` 呈现）、`show ip interface brief` / `show vlan brief` / `show ip route` 格式、ASA nameif/security-level | 输出逐行对照；思科 262/263 不回退 | 已完成 ✅（第二十批） |
-| R7 | 报错与提示原文：三家报错全面核对（A 批对照表 typical 20 格逐条按手册定稿），不自创说法 | ERRORS_TABLE 每格有依据；cw_err、a6_check、sim_check 全过 | 未开始 |
+| R7 | 报错与提示原文：三家报错全面核对（A 批对照表 typical 20 格逐条按手册定稿），不自创说法 | ERRORS_TABLE 每格有依据；cw_err、a6_check、sim_check 全过 | 已完成 ✅（第二十一批；H3C 部分原文待真机核对，见 1m） |
 | R8 | 配置可搬真机：导出配置自检（按厂商语法逐行校验、默认值不重复写、视图顺序正确），出一份「上真机前核对清单」 | 33 实验导出全部过自检；清单写进 README | 未开始 |
 | R9 | 重启与保存：`save` / `write memory` 落盘、`reboot` / `reload` 后从已保存配置启动、未保存的改动丢失、重启前「配置已更改，是否保存」提示、`display saved-configuration` / `show startup-config`、`startup saved-configuration` 指定下次启动文件 | 改配置→不保存→重启→配置回到上次保存；保存后重启不变；三家提示原文对照手册；导出/图库存的是运行配置还是保存配置写清 | 未开始 |
 | R10 | 固件版本与 License：`display version` / `show version` 按真机格式（版本号、补丁、运行时间、型号、内存/Flash 行）随型号变化；`display license` / `show license`；未授权功能（如 AR 的部分高级特性、防火墙 IPS）给真机式受限提示 | 三家版本输出逐行对照手册样例；运行时间随模拟时间增长；受限提示原文有依据 | 未开始 |
@@ -74,6 +74,21 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 重启保存：保存/重启/丢失行为按真机（R9）；重启按瞬时完成，不模拟启动耗时与 BootROM 交互。
 - 协议定时器按简化处理（收敛瞬时）；大规模表项容量不模拟；加密只模拟协商结果；SNMP/NTP/Syslog/AAA 只在拓扑内通信；版本间细小差异以基准版本为准。
 - 安排顺序理由：先做二层/三层/安全（R1–R8，配置能不能直接上真机，影响最大）；R9 重启保存紧随其后（影响「配置是否丢」）；R10–R12 是显示类，改动独立、风险小；R13 时延丢包会动 ping 回显，放最后并保证默认值下实验结果不变。
+
+## 1m. 第二十一批：真机对齐 R7（三家报错与提示原文，2026-12-24 20:00 北京时间）
+| 改了什么 | 文件 | 对照依据 |
+|---|---|---|
+| 华为配 IP 前的真机检查：网络号 / 广播 / 0.x / 127.x / 组播 / 不连续掩码 → `Error: The specified IP address is invalid.`；与本机另一接口同网段（含互相包含）→ `Error: The specified address conflicts with another address.`（`sub` 从地址、本接口原地址不算） | engine/vrp/02_helpers.js、19_execute.js | 华为 S5700/AR 配置指南《接口下配置IP地址不成功》表 1-7（V200R024 / V300R023） |
+| 华为 telnet 不可达：`  Press CTRL_] to quit telnet mode` / `  Trying x ...` / `  Error: Can't connect to the remote host` | 19_execute.js | eNSP/AR 实验手册 telnet 输出 |
+| H3C 同网段：`This subnet overlaps with another interface!`；telnet 不可达：`Trying x ...` / `Press CTRL+K to abort` / `Can't connect to the remote host!` | comware.js | H3C 知了社区报错原文（Comware 7）、H3C 命令手册 telnet 示例 |
+| H3C `save`：`The current configuration will be written to the device. Are you sure? [Y/N]:` → 文件名提示 `Please input the file name(*.cfg)[flash:/startup.cfg]` / `(To leave the existing filename unchanged, press the enter key):` → `Validating file. Please wait...` / `Saved the current configuration to mainboard device successfully.`（原来是华为原文）；待答提示的回应也走 Comware 改写 | comware.js | Comware 7 基础配置手册 save 示例 |
+| 思科配 IP：同网段 `% 10.1.1.0 overlaps with GigabitEthernet0/0/0`（原来写成 IP 和 another interface）；网络号 / 广播 `Bad mask /24 for address 10.2.2.0`；不连续掩码 `Bad mask 0xFF00FF00 for address x`；0/127/组播 `Not a valid host address - x` | hark_cisco.js | IOS 常见原文 |
+| 思科 `ip access-group` 引用未建 ACL 不报错（原来报 Access-list not found），未建前不过滤，建好后自动生效 | hark_cisco.js、cisco_plus.js | IOS 行为 |
+| 思科 telnet：不可达 `% Connection timed out; remote host not responding`，对方没开服务 `% Connection refused by remote host`（原来是华为原文） | hark_cisco.js | IOS 常见原文 |
+| **VRRP 实验改正**：原答案 R3 两个接口同在 10.0.0.0/24，真机会报 address conflicts；改为 R2–R3 用 10.0.1.0/24（R2 10.0.1.2、R3 10.0.1.3），对照基线同步 | engine/ui/18_labs.js、labs_answers.js | 同上表 1-7 |
+- 验收：新测试 `test/r7_errors.js` 25/25（华为 9 条、H3C 6 条、思科 10 条）。nex_cli 的 ERRORS_TABLE（小哈模块）没有改，模拟器实际输出以本节为准。
+- 全量回归：743 条 742/743；扩展 382/382、往返 3/3；33/33、差异 0；场景 10/10；三模块 520/520、LACP 28/28、STP 21/21；A 批 58/58；A6 8/8；R1–R6 14/20/17/17/16/16；诊断 84/84；拓扑 C 29/29、35/35（偶发超时重跑通过）、41/41、30/30；e2e_web 19/19、e2e_lib 21/21、e2e_cli 6/6；ACL 3/3。
+- 还没对齐 / 待真机核对：H3C 网络号 / 广播地址的原文（现为 `The specified IP address is invalid.`，无依据，待核对）；H3C `undo vlan 1`、`display ospf peer`（无进程）、`display saved-configuration`（无文件）原文；华为 `traffic-filter` 引用未建 ACL 的真机行为；华为 S 系列 `save` 的文件名提示是否每次出现。
 
 ## 1l. 第二十批：真机对齐 R6（思科 IOS / IOS XE / ASA，2026-12-24 19:45 北京时间）
 | 改了什么 | 文件 | 对照依据 |
@@ -166,7 +181,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - R1 里还没对齐、移到 R2：Trunk 缺省放行 VLAN 1（真机 `port trunk allow-pass vlan` 是在 VLAN 1 基础上追加）、STP 缺省模式 MSTP 及 `stp mode` 导出、`display stp brief` 端口角色/状态。
 
 ## 1f. Windows 软件包 v0.14.0 与下载入口（2026-12-24 17:12 北京时间，内容同第十四批 1b538fb）
-- 下载入口：仓库首页 README「⬇ 下载」一节，指向 `download/NetSim-win64-v0.19.0.zip`（Windows 软件，约 98 MB；旧包已替换，历史版本在 git 记录里）、`download/网络设备模拟器.html`（单文件网页版）、`download/使用说明.txt`；另建 Release `v0.14.0`（发布说明，GitHub 上传附件接口本环境无权限，所以包放在 download/ 目录）。
+- 下载入口：仓库首页 README「⬇ 下载」一节，指向 `download/NetSim-win64-v0.21.0.zip`（Windows 软件，约 98 MB；旧包已替换，历史版本在 git 记录里）、`download/网络设备模拟器.html`（单文件网页版）、`download/使用说明.txt`；另建 Release `v0.14.0`（发布说明，GitHub 上传附件接口本环境无权限，所以包放在 download/ 目录）。
 - 打包方式：Electron 33.2.1 win32-x64 官方包，`electron.exe` 改名 `NetSim.exe`，`resources/app/` 放 `index.html`（= dist 单文件）、`main.js`（窗口、外链走系统浏览器、F5/F12/缩放、单实例）、`package.json`。userData 固定 `%APPDATA%\NetSim`，IndexedDB / localStorage 都在那里，关掉再开还在。为压到 GitHub 单文件 100 MB 以内，删了 locales（只留 zh-CN、en-US）和 vk_swiftshader / vulkan-1（软件渲染备用）。打包目录在工作区 `/workspace/work/winpkg/`（不进仓库）。
 - 更新做法：`python3 build.py` → 复制 dist 到 `winpkg/NetSim/resources/app/index.html` → 改 package.json 版本 → 重新 zip → 覆盖 `download/` 里的包和 html，README 表格改版本号。
 - 已知问题：未签名（SmartScreen 提示）、默认 Electron 图标（无 rcedit）、**未在真 Windows 上实测**（本环境是 Linux，只做了 main.js 语法检查）；拿到第一位用户反馈后优先修。
@@ -301,6 +316,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - `test/cmd_gap.js`：H3C/ASA 前置条件补齐（和华为同口径）、记录前置失败原因、PARTIAL 按实测更新；`test/gap_table.py`、`test/func_partial.js`（新）。
 
 ## 5. 下一步先改什么（按顺序）
+0. 第二十一批已完成：真机对齐 R7（报错原文），见第 1m 节；Windows 包重打 v0.21.0。下一步 R8（配置可搬真机：导出自检 + 上真机核对清单），先补 1m 节「待真机核对」几条。
 0. 第二十批已完成：真机对齐 R6（思科），见第 1l 节。下一步 R7（三家报错与提示原文）。
 0. 第十九批已完成：真机对齐 R5，见第 1k 节；Windows 包随本批重打 v0.19.0。下一步 R6（思科 IOS / ASA）。
 0. 第十八批已完成：真机对齐 R4，见第 1j 节。下一步 R5（DHCP / VRRP / 链路聚合）。

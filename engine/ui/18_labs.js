@@ -695,8 +695,8 @@
       },
       goals: [
         'R1：<code>interface GigabitEthernet0/0/2</code> → <code>ip address 192.168.1.1 24</code>；<code>GigabitEthernet0/0/0</code> → <code>ip address 10.0.0.1 24</code>',
-        'R2：<code>GigabitEthernet0/0/2</code> → <code>ip address 192.168.1.2 24</code>；<code>GigabitEthernet0/0/0</code> → <code>ip address 10.0.0.2 24</code>',
-        'R3：<code>GigabitEthernet0/0/0</code> → <code>ip address 10.0.0.3 24</code>；<code>GigabitEthernet0/0/1</code> → <code>ip address 10.0.0.4 24</code>',
+        'R2：<code>GigabitEthernet0/0/2</code> → <code>ip address 192.168.1.2 24</code>；<code>GigabitEthernet0/0/0</code> → <code>ip address 10.0.1.2 24</code>',
+        'R3：<code>GigabitEthernet0/0/0</code> → <code>ip address 10.0.0.3 24</code>；<code>GigabitEthernet0/0/1</code> → <code>ip address 10.0.1.3 24</code>（同一台设备两个接口不能在同一网段，真机会报 address conflicts）',
         'R1 在 GE0/0/2 上配 VRRP：<code>vrrp vrid 1 virtual-ip 192.168.1.254</code>，再 <code>vrrp vrid 1 priority 120</code>',
         'R2 在 GE0/0/2 上配同一个虚拟 IP（优先级用默认 100）',
         'PC1 上 <code>ping 10.0.0.3</code> 应该能通；<code>display vrrp brief</code> 看谁是 Master',

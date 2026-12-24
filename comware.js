@@ -279,6 +279,8 @@
     'The IP pool does not exist.': 'The DHCP address pool does not exist.',
     'IPv6 is not enabled.': 'IPv6 is not enabled on the interface.',
     'Can not connect to the remote host.': 'Failed to connect to the remote host!',
+    // Comware 原文（H3C 手册 / 知了社区）：同网段冲突、地址不可达
+    'The specified address conflicts with another address.': 'This subnet overlaps with another interface!',
     'Failed to connect to the remote host.': 'Failed to connect to the remote host!',
     'Connection lost.': 'The connection was closed by the remote host!',
     'Authentication fail.': 'AAA authentication failed.',
@@ -297,8 +299,12 @@
       .replace(/^Please (.+)$/, 'Please $1');
   }
   function cwErr(lines) {
-    return (lines || []).map(function (l) {
+    var out = (lines || []).map(function (l) {
       if (typeof l !== 'string') return l;
+      // telnet 连不上：Comware 是 Press CTRL+K to abort + Can't connect to the remote host!（H3C 命令手册 telnet 示例）
+      if (/^\s*Press CTRL_\] to quit telnet mode$/.test(l)) return 'Press CTRL+K to abort';
+      if (/^\s*Error: Can't connect to the remote host$/.test(l)) return "Can't connect to the remote host!";
+      if (/^\s+Trying \S+ \.\.\.$/.test(l)) return l.trim();
       return l.replace(/^Error: Unrecognized command found at '\^' position\.$/, '% Unrecognized command found at \'^\' position.')
         .replace(/^Error: Wrong parameter found at '\^' position\.$/, '% Wrong parameter found at \'^\' position.')
         .replace(/^Error: Incomplete command found at '\^' position\.$/, '% Incomplete command found at \'^\' position.')
@@ -306,13 +312,24 @@
         .replace(/^Error: Ambiguous command found at '\^' position\.$/, '% Ambiguous command found at \'^\' position.')
         .replace(CW_RE, function (all, msg) { return CW_MSG[msg] || cwText(msg); });
     });
+    // save 提示与结果按 Comware 7 原文（H3C 基础配置手册 save 示例）；文件名一问模拟器省略，直接存 flash:/startup.cfg
+    for (var z = 0; z + 1 < out.length; z++) if (out[z] === 'The current configuration will be written to the device.' && out[z + 1] === 'Are you sure to continue? (y/n)[n]:') out.splice(z, 2, 'The current configuration will be written to the device. Are you sure? [Y/N]:');
+    for (var z2 = 0; z2 < out.length; z2++) {
+      if (out[z2] === 'Now saving the current configuration to the slot 0.') out[z2] = 'Validating file. Please wait...';
+      if (/^Info: Please input the file name\(\*\.cfg, \*\.zip\)\[vrpcfg\.zip\]:$/.test(out[z2])) out.splice(z2, 1, 'Please input the file name(*.cfg)[flash:/startup.cfg]', '(To leave the existing filename unchanged, press the enter key):');
+      if (out[z2] === 'Save the configuration successfully.') out[z2] = 'Saved the current configuration to mainboard device successfully.';
+    }
+    // Comware 顺序是 Trying 在前、Press CTRL+K 在后
+    for (var q = 0; q + 1 < out.length; q++) if (out[q] === 'Press CTRL+K to abort' && /^Trying /.test(out[q + 1])) { var t = out[q]; out[q] = out[q + 1]; out[q + 1] = t; }
+    return out;
   }
 
   /* ======================= 入口 ======================= */
   NE.execute = function (dev, rawLine) {
     if (!isH3C(dev) || dev.__vrp || (dev.fs && dev.fs.editing)) return prev.apply(this, arguments);
     var line = String(rawLine == null ? '' : rawLine).replace(/\s+/g, ' ').trim();
-    if (dev.cli && dev.cli.pending) return vx(dev, rawLine);
+    // 待答提示（save 确认、文件名等）的回应也按 Comware 原文改写
+    if (dev.cli && dev.cli.pending) { var pr = Object.assign({}, vx(dev, rawLine)); pr.lines = cwErr(pr.lines); return pr; }
     // display 带 | include / begin / exclude
     var pipe = null, pm = line.match(/^(.*?)\s*\|\s*(include|exclude|begin|in|ex|be)\s+(.+)$/i);
     if (pm && /^(display|dis)\b/i.test(pm[1])) { line = pm[1]; pipe = { k: pm[2].charAt(0).toLowerCase(), re: new RegExp(pm[3].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') }; }

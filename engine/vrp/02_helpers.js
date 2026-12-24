@@ -78,6 +78,39 @@
   }
 
   /**
+   * 接口配 IP 前的真机检查（VRP 配置指南「接口下配置IP地址不成功」表）：
+   *   · 网络号 / 广播地址 / 0.x / 127.x / 组播、或掩码不连续 → Error: The specified IP address is invalid.
+   *   · 和本机另一个接口同网段（互相包含也算） → Error: The specified address conflicts with another address.
+   * self：当前接口对象（自己原来的地址不算冲突）；返回报错行或 null。冲突的接口名记在 dev.__ipConflictWith 给思科 / H3C 用。
+   */
+  function ipAddrCheck(dev, ip, maskArg, self) {
+    dev.__ipConflictWith = null;
+    if (!E.isValidIp(ip)) return null;
+    const plen = E.maskToPrefix(maskArg);
+    if (plen == null || (E.isValidIp(maskArg) && !isSubnetMask(maskArg) && maskArg !== '255.255.255.255')) return E.isValidIp(maskArg) ? ['Error: The specified IP address is invalid.'] : null;
+    const v = E.ipToInt(ip) >>> 0, o1 = v >>> 24;
+    if (o1 === 0 || o1 === 127 || o1 >= 224) return ['Error: The specified IP address is invalid.'];
+    if (plen <= 30) {
+      const host = v & (plen === 0 ? 0xffffffff : (0xffffffff >>> plen));
+      const allOnes = plen === 0 ? 0xffffffff : (0xffffffff >>> plen);
+      if (host === 0 || (host >>> 0) === (allOnes >>> 0)) return ['Error: The specified IP address is invalid.'];
+    }
+    const others = [];
+    for (const p of dev.ports || []) if (p !== self && p.ip && p.mask != null) others.push({ name: p.name, ip: p.ip, mask: p.mask });
+    for (const vi of dev.vlanifs || []) if (vi !== self && vi.ip && vi.mask != null) others.push({ name: 'Vlanif' + vi.vlanId, ip: vi.ip, mask: vi.mask });
+    for (const sb of dev.subifs || []) if (sb !== self && sb.ip && sb.mask != null) others.push({ name: E.subifName ? E.subifName(dev, sb) : 'sub', ip: sb.ip, mask: sb.mask });
+    for (const o of others) {
+      const m = Math.min(o.mask, plen);
+      const mk = m === 0 ? 0 : (0xffffffff << (32 - m)) >>> 0;
+      if (((E.ipToInt(o.ip) >>> 0) & mk) === (v & mk)) {
+        dev.__ipConflictWith = o.name;
+        return ['Error: The specified address conflicts with another address.'];
+      }
+    }
+    return null;
+  }
+
+  /**
    * 判断一个点分十进制地址是不是「子网掩码」（左边连续 1、右边连续 0，且不是 0.0.0.0）。
    * 用来识别学生把子网掩码写进本该写反掩码的地方（network / RIP 的 network）。
    */

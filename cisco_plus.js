@@ -149,10 +149,12 @@
   // 交换口上的 ACL（端口 ACL，PACL）
   cmd('ios', IFM, 'ip access-group <w> in', '在二层口上应用 ACL（端口 ACL）', function (dev, a) {
     var c = C(dev);
-    if (!c.acls[a[2]]) return { lines: ['% Access-list ' + a[2] + ' not found'], fail: true, hint: '先建 ACL：ip access-list extended ' + a[2] + ' 或 access-list ' + a[2] + ' …' };
+    // IOS 允许引用还没建的 ACL（不报错），这里同样收下
     if (H.curPorts(dev).some(function (p) { return p.mode === 'routed'; }) || c.mode === 'svi') return R.agroup.apply(this, arguments);
-    var id = H.aclIdFor(dev, a[2], c.acls[a[2]].ext);
+    var has = !!c.acls[a[2]], id = H.aclIdFor(dev, a[2], has ? c.acls[a[2]].ext : !/^\d+$/.test(a[2]) || +a[2] >= 100);
+    if (!has) dev.acl.push({ id: id, rules: [] });
     H.inEach(dev, ['traffic-filter inbound acl ' + id]);
+    if (!has) dev.acl = dev.acl.filter(function (x) { return x.id !== id; });
     putIf(dev, 'pacl', 'ip access-group ' + a[2] + ' in');
     return ok([]);
   });

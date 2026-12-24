@@ -562,7 +562,15 @@
     dev.__vrp = 1; NE.resetCli(dev);
     var r;
     try { r = NE.execute(dev, 'telnet ' + a[1]); } finally { dev.__vrp = 0; }
-    return { lines: r.lines || [], remoteDevice: r.remoteDevice, passthru: true };
+    // IOS 原文：不可达 → % Connection timed out; remote host not responding；对方没开服务 → % Connection refused by remote host
+    var L = (r.lines || []).filter(function (l) { return !/Press CTRL_\] to quit telnet mode/.test(l); }).map(function (l) {
+      if (typeof l !== 'string') return l;
+      if (/^\s*Trying (\S+) \.\.\.$/.test(l)) return l.trim().replace(/\.\.\.$/, '... ');
+      if (/Can't connect to the remote host|Can not connect to the remote host/.test(l)) return '% Connection timed out; remote host not responding';
+      if (/Failed to connect to the remote host|does not support telnet/.test(l)) return '% Connection refused by remote host';
+      return l;
+    });
+    return { lines: L, remoteDevice: r.remoteDevice, passthru: true };
   };
 
   /* ---- show ---- */
@@ -1281,16 +1289,30 @@
   };
   R.ipaddr = function (dev, a) {
     var c = dev.cisco;
-    if (!validMask(a[3])) return bad('invalid', 3);
+    // 掩码不连续：IOS 原文 Bad mask 0xFF00FF00 for address x（格式对但不是连续的 1）
+    if (!validMask(a[3])) {
+      if (/^\d+\.\d+\.\d+\.\d+$/.test(a[3]) && a[3].split('.').every(function (o) { return +o <= 255; })) return { lines: ['Bad mask 0x' + ((NE.ipToInt(a[3]) >>> 0).toString(16).toUpperCase().padStart(8, '0')) + ' for address ' + a[2]], fail: true };
+      return bad('invalid', 3);
+    }
     if (isSwitch(dev) && c.mode === 'if') {
       var p = curPort(dev);
       if (p && p.mode !== 'routed') return { lines: ['% IP addresses may not be configured on L2 links.'], fail: true, hint: '交换口要先 no switchport 变成三层口；或者把地址配在 interface vlan 上。' };
     }
     var ctx = vrpView(dev);
+    // IOS 原文：0.x / 127.x / 组播 → Not a valid host address - x；网络号或广播 → Bad mask /N for address x
+    var o1 = +String(a[2]).split('.')[0], plen = NE.maskToPrefix(a[3]);
+    if (o1 === 0 || o1 === 127 || o1 >= 224) return { lines: ['Not a valid host address - ' + a[2]], fail: true };
+    if (plen != null && plen <= 30) {
+      var hv = (NE.ipToInt(a[2]) >>> 0) & (0xffffffff >>> plen), all = (0xffffffff >>> plen) >>> 0;
+      if (hv === 0 || (hv >>> 0) === all) return { lines: ['Bad mask /' + plen + ' for address ' + a[2]], fail: true };
+    }
     var r = vrp(dev, ctx.concat(['ip address ' + a[2] + ' ' + a[3]]));
     if (r.errs.length) {
       var ov = r.errs.join(' ');
-      if (/overlap|conflict|same|already/i.test(ov)) return { lines: ['% ' + a[2] + ' overlaps with ' + (ov.match(/\S+\d+\/\d+\/\d+/) || ['another interface'])[0]], fail: true };
+      if (/overlap|conflict|same|already/i.test(ov)) {
+        var net = plen != null ? NE.intToIp(((NE.ipToInt(a[2]) >>> 0) & (plen ? (0xffffffff << (32 - plen)) >>> 0 : 0)) >>> 0) : a[2];
+        return { lines: ['% ' + net + ' overlaps with ' + (dev.__ipConflictWith ? cName(dev, dev.__ipConflictWith) : 'another interface')], fail: true };
+      }
       return bad('invalid', 2);
     }
     if (fam(dev) === 'asa' && c.mode === 'if') vrp(dev, ctx.concat(['service-manage ping permit']));
@@ -1306,7 +1328,10 @@
     var id = aclIdFor(dev, name, acl ? acl.ext : !/^\d+$/.test(name) || +name >= 100);
     if (!acl) syncAcl(dev, name);
     var dir = a[3] === 'in' ? 'inbound' : 'outbound';
+    // IOS 允许引用还没建的 ACL（不报错，等于不过滤；以后建了 ACL 自动生效）：临时放一个空 ACL 让绑定落下，再拿掉
+    if (!acl) dev.acl.push({ id: id, rules: [] });
     var r = vrp(dev, vrpView(dev).concat(['traffic-filter ' + dir + ' acl ' + id]));
+    if (!acl) dev.acl = dev.acl.filter(function (x) { return x.id !== id; });
     if (r.errs.length) return bad('invalid', 2);
     var k = dev.cisco.mode === 'svi' ? 'Vlanif' + dev.cisco.svi : (dev.cisco.mode === 'subif' ? dev.cisco.ifName + '.' + dev.cisco.sub : dev.cisco.ifName);
     var x = ifx(dev, k); x.ag = x.ag || {}; x.ag[a[3]] = name;
