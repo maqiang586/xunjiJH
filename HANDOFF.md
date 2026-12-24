@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-24 09:40（北京时间）
+最后更新：2026-12-24 10:20（北京时间）
 
 ## 0. 规矩（主人定的，不要改）
 - 参考：拓扑编辑交互参考 GNS3 Web UI（GPL，只参考交互不拷代码）、eNSP 式拓扑（只看）；底座 NE_HWSIM（MIT）。
@@ -20,6 +20,7 @@ node cmd_gap.js && python3 gap_table.py   # 743 条命令真敲 → cmd_gap.json
 node func_partial.js                   # 「部分支持」功能实测（ACL 端口号、syslog、SNMP、NTP，三家）
 node ui_check.js                       # 左侧栏、图标模式、分区框、三入口接口
 python3 zone_persist.py                # 分区框保存（真浏览器，需 pip install playwright && playwright install chromium）
+node acl_default.js                    # 接口 ACL 未命中=拒绝，三家 3/3（华为 traffic-filter / H3C packet-filter / 思科 access-group）
 python3 e2e_web.py                    # 真浏览器端到端 15/15：分区框、命名保存载入、导出→清空→导入、拓扑文件、光纤黄/网线绿接线
 node run.js && node scenes.js          # 回归（不在公开仓库，在主人那边的工作目录）：须 33/33 往返一致、对照差异 0、场景 10/10
 ```
@@ -52,9 +53,12 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 不支持 1 条：`nat (inside,outside) dynamic interface` 在 ASA **全局模式**真机也报错（只能在 object network 里敲），全局等价写法 `nat (inside,outside) source dynamic any interface` 已支持。
 - 原「部分」9 条已补实：LACP/PAgP 协商（两端模式配不上就不成组、不转发，show etherchannel 标 P/I/s）、OSPF 邻居事件与调试输出（思科 %OSPF-5-ADJCHG + debug ip ospf adj；华为 NBR_CHANGE + debugging ospf；H3C OSPF_NBR_CHG）、logging synchronous（模拟器日志本来就不打断输入）。
 - ACL 端口号、SNMP、NTP、syslog、LACP 用 `test/func_partial.js` 实测；OSPF 事件用 `test/dbg_t.js` 实测。
+- **主人 2026-12-24 定的两条判定**：① ping 成功三家说法都认（华为/PC `Reply from x: bytes=`、H3C `56 bytes from x: icmp_seq=`、思科 `!!!!!` / `Success rate is N percent`），统一在 `test/ping_ok.js`，run.js、scenes.js 都用它；H3C 设备的 ping 回显已改成 Comware 原样写法。② 接口 ACL（华为 traffic-filter、H3C packet-filter、思科 access-group）**没命中任何规则=拒绝**，不默认放行；失败原因和中文备注里都写明「ACL 最后要加 permit」。（注：H3C 真机可用 `packet-filter default deny/permit` 改全局缺省，本模拟器统一按拒绝。）
 - 注意：这张表测的是「命令认不认、视图进不进得去」，转发效果靠 run.js / scenes.js / func_partial.js 覆盖。
 
 ## 4. 改了哪些文件
+第九批（2026-12-24 10:20，主人定 ping 判定 + ACL 默认拒绝）：新增 `test/ping_ok.js`（三家 ping 成功判定）、`test/acl_default.js`；`comware.js`（H3C ping 回显改 Comware 写法；H3C 命令补上中文备注，之前 H3C 一条备注都不出）；`cmdlib_vrp.js`（traffic-filter / packet-filter 备注写明未命中即拒绝）；`engine/core/06_ipsec.js`（失败原因措辞）；`ext_cmds.js`（补 H3C `port-security port-mode`，扩展清单里这条之前回退成不支持，已修）；run.js / scenes.js 改用 ping_ok（这两份不上公开仓库）。
+
 第八批（2026-12-24，网页版收尾）：新增 `test/e2e_web.py`（真浏览器端到端，真点按钮、真下载、真选文件，15 项）；`cfg_io.js` 导出文件头「# 时间」改为北京时间 ISO（原来是浏览器英文格式）；`engine/ui/21_export.js` 导出文件名日期按北京时间；HANDOFF 基线 733 统一为 742/743。
 
 第七批（18:05，主人要求光纤黄 / 网线绿、真机接线看得清）：`engine/ui/09_render.js`（按端口类型分光纤/网线、面板端跳线 plugOut/stub、标签挂在跳线下端）、`engine/ui/style.css`（颜色、图例、上层线）、`engine/shell.html`（新增上层 svg #wiresTop）、`side_ui.js`（图例）。

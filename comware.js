@@ -226,6 +226,29 @@
     });
     return out;
   }
+  /* ping 回显改成 Comware 写法：56 bytes from x: icmp_seq=0 ttl=255 time=2.000 ms */
+  function cwPing(lines) {
+    var out = [], dst = '', times = [], sent = 0, recv = 0;
+    (lines || []).forEach(function (l) {
+      if (typeof l !== 'string') { out.push(l); return; }
+      var m;
+      if ((m = /^\s*PING (\S+): (\d+) data bytes/.exec(l))) { dst = m[1]; out.push('Ping ' + dst + ' (' + dst + '): 56 data bytes, press CTRL+C to break'); return; }
+      if ((m = /^\s*Reply from (\S+): bytes=(\d+) Sequence=(\d+) ttl=(\d+) time=(\d+) ms/.exec(l))) { times.push(+m[5]); out.push(m[2] + ' bytes from ' + m[1] + ': icmp_seq=' + (m[3] - 1) + ' ttl=' + m[4] + ' time=' + (+m[5]).toFixed(3) + ' ms'); return; }
+      if (/^\s*Request time out/.test(l)) { out.push('Request time out'); return; }
+      if ((m = /^\s*--- (\S+) ping statistics ---/.exec(l))) { out.push('--- Ping statistics for ' + m[1] + ' ---'); return; }
+      if ((m = /^\s*(\d+) packet\(s\) transmitted/.exec(l))) { sent = +m[1]; return; }
+      if ((m = /^\s*(\d+) packet\(s\) received/.exec(l))) { recv = +m[1]; return; }
+      if ((m = /^\s*([\d.]+)% packet loss/.exec(l))) { out.push(sent + ' packet(s) transmitted, ' + recv + ' packet(s) received, ' + (+m[1]).toFixed(1) + '% packet loss'); return; }
+      if (/^\s*round-trip/.test(l)) {
+        if (times.length) { var mn = Math.min.apply(null, times), mx = Math.max.apply(null, times), av = times.reduce(function (a, b) { return a + b; }, 0) / times.length;
+          var sd = Math.sqrt(times.reduce(function (a, b) { return a + (b - av) * (b - av); }, 0) / times.length);
+          out.push('round-trip min/avg/max/std-dev = ' + [mn, av, mx, sd].map(function (x) { return x.toFixed(3); }).join('/') + ' ms'); }
+        return;
+      }
+      out.push(l);
+    });
+    return out;
+  }
   /* 语义类报错：VRP 是 “Error: xxx”，Comware 不带 Error: 前缀，用自己的说法 */
   var CW_RE = /^Error: (.+)$/;
   var CW_MSG = {
@@ -273,15 +296,17 @@
     // display 带 | include / begin / exclude
     var pipe = null, pm = line.match(/^(.*?)\s*\|\s*(include|exclude|begin|in|ex|be)\s+(.+)$/i);
     if (pm && /^(display|dis)\b/i.test(pm[1])) { line = pm[1]; pipe = { k: pm[2].charAt(0).toLowerCase(), re: new RegExp(pm[3].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') }; }
-    var res, hit = line ? lookup(dev, line) : null;
+    var res, hit = line ? lookup(dev, line) : null, prevView = view(dev), vrpFirst = null;
     if (hit) {
       var r = hit.e.fn(dev, hit.m, line);
+      if (Array.isArray(r)) vrpFirst = r[r.length - 1];
       if (Array.isArray(r)) {
         var lines = [], last = null;
         for (var i = 0; i < r.length; i++) { last = vx(dev, r[i]); lines = lines.concat(last.lines || []); if (last.failed) break; }
         res = Object.assign({}, last || {}); res.lines = lines;
       } else res = r;
     } else {
+      vrpFirst = H3.translateCmd(line)[0];
       res = vx(dev, H3.translateCmd(line).length === 1 ? H3.translateCmd(line)[0] : line);
       if (H3.translateCmd(line).length > 1) {
         var ls = [], lr = null; H3.translateCmd(line).forEach(function (x) { lr = vx(dev, x); ls = ls.concat(lr.lines || []); });
@@ -294,9 +319,17 @@
       try { VX.sendSyslog(dev, 'SHELL/5/SHELL_CMD: -Line=vty0-IPAddr=**-User=**; Command is ' + line); } catch (e) {}
     }
     if (/^(display|dis)\b/i.test(line)) res.lines = toCW(dev, res.lines);
+    if (/^ping\b/i.test(line)) res.lines = cwPing(res.lines);
     // 语义报错去掉 Error: 前缀后，靠 failed 标记告诉导入 / 测试“这条没生效”
     if ((res.lines || []).some(function (l) { return typeof l === 'string' && /^Error: /.test(l); })) res.failed = true;
     res.lines = cwErr(res.lines);
+    // 中文备注（默认开）：先按 H3C 原写法找，找不到再按落地的华为写法找
+    var NX = root.NEX;
+    if (NX && NX.notesOn && NX.noteFor && line && !res.failed && !/\?$/.test(line) && !/^(y|n|yes|no)$/i.test(line) && !(dev.cli && dev.cli.pending)
+      && !(res.lines || []).some(function (l) { return typeof l === 'string' && (/^# 备注/.test(l) || /^%/.test(l)); })) {
+      var nt = NX.noteFor(line, prevView) || (vrpFirst && vrpFirst !== line ? NX.noteFor(vrpFirst, prevView) : '');
+      if (nt) res.lines = (res.lines || []).concat(['# 备注：' + nt]);
+    }
     if (pipe) {
       var L = res.lines.filter(function (l) { return !/^# 备注/.test(l); }), keep = [], on = false;
       if (pipe.k === 'i') keep = L.filter(function (l) { return pipe.re.test(l); });

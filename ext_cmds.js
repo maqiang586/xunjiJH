@@ -458,6 +458,7 @@
     cmd(IFV, /^qos apply policy (\S+) (inbound|outbound)$/i, function (dev, m, line) { return ifl(dev, line, 'qos apply policy ' + m[2]); });
     cmd(IFV, /^ip binding vpn-instance (\S+)$/i, function (dev, m, line) { return ifl(dev, line, 'ip binding vpn-instance'); });
     cmd(IFV, /^undo icmp (host|port)-unreachable send$/i, function (dev, m, line) { return ifl(dev, line, line); });
+    cmd(IFV, /^port-security port-mode (autolearn|secure|noright|userlogin|userlogin-secure|userlogin-withoui|mac-authentication|mac-else-userlogin-secure)$/i, function (dev, m, line) { return ifl(dev, line, 'port-security port-mode'); }); // H3C 端口安全模式（只记配置）
     cmd(IFV, /^port-security aging-time \d+( type (absolute|inactivity))?$/i, function (dev, m, line) { return ifl(dev, line, 'port-security aging-time'); });
     cmd(IFV, /^mac-limit maximum \d+( .*)?$/i, function (dev, m, line) { return ifl(dev, line, 'mac-limit maximum'); });
     cmd(IFV, /^mac-address max-mac-count \d+$/i, function (dev, m, line) { return ifl(dev, line, 'mac-address max-mac-count'); });

@@ -71,7 +71,9 @@
   V("interface-view", "stp edged-port enable", "配置边缘端口");
   V("interface-view", "port-security enable", "开启端口安全");
   V("interface-view", "port-security max-mac-num <n>", "限制 MAC 数量");
-  V("interface-view", "traffic-filter inbound acl <编号>", "应用 ACL 过滤");
+  V("interface-view", "traffic-filter inbound acl <编号>", "在入方向应用 ACL 过滤；没命中任何规则的报文按真机默认「拒绝」丢弃，所以 ACL 最后要加一条 permit");
+  V("interface-view", "packet-filter <编号> inbound", "H3C：在入方向用 ACL 过滤报文；没命中任何规则的报文按真机默认「拒绝」丢弃，所以 ACL 最后要加一条 permit（如 rule permit ip）");
+  V("interface-view", "packet-filter <编号> outbound", "H3C：在出方向用 ACL 过滤报文；没命中任何规则的报文按真机默认「拒绝」丢弃，所以 ACL 最后要加一条 permit（如 rule permit ip）");
   V("interface-view", "nat outbound <ACL编号>", "出口做 NAT（Easy IP）");
   V("portgroup-view", "group-member <起> to <止>", "永久端口组里添加成员口");
   V("portgroup-view", "port link-type access|trunk", "批量设置端口类型");
@@ -170,7 +172,7 @@
   V('interface-view', 'ip address <ip> <掩码>', '给接口配 IP（掩码可写 24 或 255.255.255.0）');
   V('interface-view', 'undo ip address', '删除接口 IP');
   V('interface-view', 'portswitch', '转回二层口（交换口）');
-  V('interface-view', 'traffic-filter outbound acl <编号>', '在出方向应用 ACL 过滤');
+  V('interface-view', 'traffic-filter outbound acl <编号>', '在出方向应用 ACL 过滤；没命中任何规则的报文按真机默认「拒绝」丢弃，所以 ACL 最后要加一条 permit');
   V('interface-view', 'nat server global <公网IP> inside <内网IP>', '把公网地址整个映射到内网服务器');
   V('interface-view', 'nat server protocol tcp global <公网IP> <端口> inside <内网IP> <端口>', '端口映射：公网某端口转到内网服务器');
   V('interface-view', 'dot1q termination vid <id>', '子接口按 VLAN 标签收发（单臂路由）');

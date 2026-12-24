@@ -383,7 +383,7 @@
         }
       }
       if (!matched) {
-        return `ACL ${acl.id} 拒绝了该流量 (${srcIp} -> ${dstIp})：没有命中任何 permit 规则，被 ACL 末尾的缺省规则丢弃`;
+        return `ACL ${acl.id} 拒绝了该流量 (${srcIp} -> ${dstIp})：没有命中任何规则，按真机默认「未命中即拒绝」丢弃（ACL 最后要加 permit）`;
       }
       if (matched.action === 'deny') {
         return `ACL ${acl.id} 拒绝了该流量 (${srcIp} -> ${dstIp})`;
