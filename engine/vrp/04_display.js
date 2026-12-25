@@ -463,7 +463,9 @@
       const role = st.portRole[p.id];
       if (!role || role === 'disabled') continue;
       const roleStr = role === 'root' ? 'ROOT' : role === 'designated' ? 'DESI' : 'ALTE';
-      const stateStr = role === 'alternate' ? 'DISCARDING' : 'FORWARDING';
+      // R15：端口进入转发要经过 Discarding → Learning → Forwarding（stp_timers.js 按虚拟时钟算）
+      const STT = typeof window !== 'undefined' && window.NEX_STPT;
+      const stateStr = role === 'alternate' ? 'DISCARDING' : STT ? STT.state(dev, p) : 'FORWARDING';
       // 保护列：BPDU 保护（边缘口）/ 根保护 / 环路保护，没有写 NONE（VRP display stp brief 样例）
       const xl = ((dev.xcfg && dev.xcfg.ifc && dev.xcfg.ifc[p.name]) || []).map((e) => e.t).join('|');
       const prot = p.stpEdged && ((dev.stp && dev.stp.bpduProtection) || p.bpduProtect) ? 'BPDU' : /root-protection/.test(xl) ? 'ROOT' : /loop-protection/.test(xl) ? 'LOOP' : 'NONE';

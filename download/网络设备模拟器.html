@@ -5875,7 +5875,9 @@
       const role = st.portRole[p.id];
       if (!role || role === 'disabled') continue;
       const roleStr = role === 'root' ? 'ROOT' : role === 'designated' ? 'DESI' : 'ALTE';
-      const stateStr = role === 'alternate' ? 'DISCARDING' : 'FORWARDING';
+      // R15：端口进入转发要经过 Discarding → Learning → Forwarding（stp_timers.js 按虚拟时钟算）
+      const STT = typeof window !== 'undefined' && window.NEX_STPT;
+      const stateStr = role === 'alternate' ? 'DISCARDING' : STT ? STT.state(dev, p) : 'FORWARDING';
       // 保护列：BPDU 保护（边缘口）/ 根保护 / 环路保护，没有写 NONE（VRP display stp brief 样例）
       const xl = ((dev.xcfg && dev.xcfg.ifc && dev.xcfg.ifc[p.name]) || []).map((e) => e.t).join('|');
       const prot = p.stpEdged && ((dev.stp && dev.stp.bpduProtection) || p.bpduProtect) ? 'BPDU' : /root-protection/.test(xl) ? 'ROOT' : /loop-protection/.test(xl) ? 'LOOP' : 'NONE';
@@ -14528,7 +14530,7 @@
   });
   cmd(SYS, /^stp edged-port default$/i, function (dev) { dev.ports.forEach(function (p) { if (p.mode !== 'routed') p.stpEdged = true; }); putG(dev, 'stp edged-port default', 'stp edged-port default'); return ok([]); });
   cmd(SYS, /^stp bpdu-protection$/i, function (dev) { dev.stp.bpduProtection = true; putG(dev, 'stp bpdu-protection', 'stp bpdu-protection'); return ok([]); });
-  cmd(SYS, /^stp (pathcost-standard (dot1d-1998|dot1t|legacy)|timer .+|bridge-diameter \d+|tc-protection.*)$/i, function (dev, m, l) { putG(dev, 'stp|' + l.split(' ')[1], l); return ok([]); });
+  cmd(SYS, /^stp (pathcost-standard (dot1d-1998|dot1t|legacy)|timer (?!forward-delay ).+|bridge-diameter \d+|tc-protection.*)$/i, function (dev, m, l) { putG(dev, 'stp|' + l.split(' ')[1], l); return ok([]); });
   cmd(SYS, /^stp region-configuration$/i, function (dev) { blk(dev, 'mstp', 'stp region-configuration', 10); return enterX(dev, 'mstp', 'mst-region'); });
   cmd(['mstp'], /^region-name (\S+)$/i, function (dev, m) { put(blk(dev, 'mstp').sub, 'region-name', 'region-name ' + m[1]); return ok([]); });
   cmd(['mstp'], /^revision-level (\d+)$/i, function (dev, m) { put(blk(dev, 'mstp').sub, 'revision-level', 'revision-level ' + m[1]); return ok([]); });
@@ -14674,6 +14676,8 @@
 
   /* ---------- 系统：其它全局命令 ---------- */
   storeG(/^(set save-configuration( interval \d+)?|undo info-center enable|dns resolve|dns server \S+|dns domain \S+|ip host \S+ \S+)$/i, function (m, l) { return l.split(' ').slice(0, 2).join(' ') + (/^ip host/i.test(l) ? '|' + l.split(' ')[2] : ''); });
+  // R15：stp timer forward-delay（华为 / H3C 单位为厘秒，400–3000，100 的倍数，缺省 1500；VRP / Comware 命令参考）
+  cmd(SYS, /^stp timer forward-delay (\d+)$/i, function (dev, m, l) { var v = +m[1]; if (v < 400 || v > 3000 || v % 100) return err('wrong'); dev.stp = dev.stp || {}; dev.stp.fd = v / 100; putG(dev, 'stp timer forward-delay', l); return ok([]); });
   cmd(SYS, /^user-interface maximum-vty (\d+)$/i, function (dev, m, l) { putG(dev, 'maximum-vty', l); return ok([]); });
 
   /* ---------- 时间段（ACL 的 time-range 引用） ---------- */
@@ -30753,6 +30757,43 @@ window.NEX_CLI_GAP = [{"厂商":"华为","视图":"用户视图","命令":"displ
   }
   function pending(g) { var S = st[g.vrid + '|' + g.virtualIp]; return S && S.pend ? Math.max(0, Math.ceil((S.pend.at - now()) / 1000)) : 0; }
   root.NEX_VRRPT = { pick: pick, pending: pending, reset: function () { st = {}; } };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* ===== R15：STP 端口状态随 forward-delay 推进（H）（stp_timers.js） · Copyright (c) 2026 MQ ===== */
+/* R15（第二部分）STP 端口状态随 forward-delay 推进（H）· Copyright (c) 2026 MQ
+ * 依据：IEEE 802.1D / 802.1w 与华为 STP/RSTP/MSTP 配置指南：
+ *   STP 模式：端口当上根端口 / 指定端口后，Discarding（Listening）forward-delay → Learning forward-delay → Forwarding，缺省 15 + 15 秒；
+ *   RSTP / MSTP（华为缺省 MSTP）：边缘端口立即转发；点到点链路靠 P/A 机制立即转发；对端是 STP 模式时退回慢速迁移。
+ * 只影响 display stp brief 的 State 列；转发面仍按角色即时生效（简化，见 HANDOFF「仍不对齐」）。
+ * forward-delay：stp timer forward-delay <厘秒>（vrp_plus 记在 dev.stp.fd，单位秒）。 */
+(function (root) {
+  var NE = root.NE; if (!NE) return;
+  var since = {};
+  function now() { return root.NEX_CLOCK ? root.NEX_CLOCK.now() : Date.now(); }
+  function mode(d) { return String((d && d.stp && d.stp.mode) || 'mstp').toLowerCase(); }
+  function peerDev(d, p) { try { var pr = NE.Net.peerOf(d, p); return pr && pr.device; } catch (e) { return null; } }
+  function state(dev, p) {
+    var k = dev.id + '|' + p.id, t = now();
+    // 换了线（重新连上）或模式变了，重新计时
+    var sig = p.cableId + '|' + mode(dev);
+    if (!since[k] || since[k].sig !== sig) since[k] = { t: t, sig: sig };
+    var pd = peerDev(dev, p);
+    var slow = mode(dev) === 'stp' || (pd && pd.type === 'switch' && mode(pd) === 'stp');
+    if (!slow) return 'FORWARDING';
+    if (p.stpEdged) return 'FORWARDING';
+    var fd = ((dev.stp && dev.stp.fd) || 15) * 1000, el = t - since[k].t;
+    return el < fd ? 'DISCARDING' : el < 2 * fd ? 'LEARNING' : 'FORWARDING';
+  }
+  // 角色变成非转发（Alternate / 断线）时清掉计时，下次再当上转发角色重新走一遍
+  var rc = NE.recomputeStp;
+  if (rc) NE.recomputeStp = function () {
+    var r = rc.apply(this, arguments);
+    try { NE.Net.devices.forEach(function (d) { var st = d.stpState || { portRole: {} }; (d.ports || []).forEach(function (p) { var role = st.portRole[p.id]; if (!p.cableId || p.shutdown || !role || role === 'alternate' || role === 'disabled') delete since[d.id + '|' + p.id]; }); }); } catch (e) {}
+    return r;
+  };
+  root.NEX_STPT = { state: state, reset: function () { since = {}; } };
 })(typeof window !== 'undefined' ? window : this);
 
 </script>

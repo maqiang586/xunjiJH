@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-25 21:05（北京时间）
+最后更新：2026-12-25 21:40（北京时间）
 
 ## 0. 工作队列（主人 2026-12-25 16:18 排定，做完一批自动接下一批，额度到 85% 前交接停）
 | # | 批次 | 状态 |
@@ -99,6 +99,14 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 全量回归：742/743；扩展 382/382、往返 3/3；33/33、差异 0、H3C ping 6/6；场景 10/10；诊断通过；三模块 520/520；A 批 58/58；R1–R9、R9 补、R14、H1 全过；R11+R12 71/71；R10+R13 53/53；小哈 PR#3 全过；e2e 全过，无一项失败。
 - Windows v0.30.0；最终单文件 release/网络设备模拟器_20261225h.html。
 
+## 1z. 第三十六批：R15 第二部分 STP 端口状态随 forward-delay 推进（2026-12-25 21:40 北京时间）
+- stp_timers.js（新）：STP 模式下端口当上根/指定端口后，display stp brief 的 State 按虚拟时钟 DISCARDING → LEARNING → FORWARDING（各 forward-delay，缺省 15 秒）；RSTP/MSTP（华为缺省 MSTP）点到点立即 FORWARDING，对端为 STP 模式时退回慢速；边缘端口立即转发；换线或改模式重新计时。依据 IEEE 802.1D/802.1w 与华为 STP/RSTP/MSTP 配置指南。简化：转发面仍按角色即时生效（真机 Learning 结束前不转发），记入「仍不对齐」。
+- vrp_plus.js：新增 `stp timer forward-delay <厘秒>`（400–3000，100 的倍数，越界报 Wrong parameter，写进配置）；原先的 `stp timer .+` 通配记行改为排除 forward-delay。engine/vrp/04_display.js 的 State 列接上。
+- H1 对照清单加 2 行（已修），共 23 行：一致 10、已修 11、待核对 2。
+- 验收 test/r15_stp.js 12/12；全量回归无一项失败（742/743、382/382、33/33、场景 10/10、520/520、诊断通过、R1–R9/R9 补/R14/H1 23/23/R15 VRRP 11/11、R10–R13 53/53、PR#3、e2e 全过）。
+- Windows v0.32.0；最终单文件 release/网络设备模拟器_20261225j.html。
+- R15 剩余：LACP 收发周期与两端 passive、BGP 状态机与 keepalive/hold。
+
 ## 1y. 第三十五批：R15 第一部分 VRRP 抢占与抢占延时（2026-12-25 21:05 北京时间）
 - vrrp_timers.js（新）+ engine/core/05_vrrp.js 选 Master 处加钩子：每个 VRID 记住当前 Master；优先级更高的成员只有允许抢占时才接管，配了 `preempt-mode timer delay N` 则按虚拟时钟等满 N 秒；非抢占时现 Master 一直保持。依据 RFC 3768/5798、华为 VRRP 命令参考（缺省抢占、延时 0）。当前 Master 失效仍为立即接管（真机约 3×通告间隔 + 偏移时间），记入「仍不对齐」。
 - 修 bug（engine/vrp/15_vrrp.js）：`undo vrrp vrid N preempt-mode` / `undo … priority` 等子命令原来会把整个 VRRP 组删掉；现在分别为改非抢占、优先级恢复 100，只有 `undo vrrp vrid N [virtual-ip X]` 才删组。
@@ -108,7 +116,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 
 ## 额度交接（2026-12-25 20:55 北京时间，Monthly 约 94%，Daily 约 55%）
 - 已完成并推送：第二十七至三十四批（见 1s–1x 节）。
-- **未完队列**（按顺序接）：R15 剩余（STP/LACP/BGP，VRRP 已于第三十五批完成）→ R19 故障注入 → R16 表项 → R18 拓扑内对外通信 → R20 固件升级 → R17 加密 → R21 二层安全 → R22 QoS → R23 回滚；每批对涉及的华为命令族补 H1 对照行；H1 剩余待核对 2 条（display vlan summary、ip route-static 掩码不匹配提示）。
+- **未完队列**（按顺序接）：R15 剩余（LACP、BGP；VRRP 第三十五批、STP 第三十六批已完成）→ R19 故障注入 → R16 表项 → R18 拓扑内对外通信 → R20 固件升级 → R17 加密 → R21 二层安全 → R22 QoS → R23 回滚；每批对涉及的华为命令族补 H1 对照行；H1 剩余待核对 2 条（display vlan summary、ip route-static 掩码不匹配提示）。
 - 每批做法与验收口径：见「真机对齐下一阶段计划表」节；全量回归用 test/reg_all.sh（基线：742/743、扩展 382/382、33/33、场景 10/10、三模块 520/520、诊断 84/84、R1–R9/R9 补/R14/H1、R10–R13、小哈 PR#3、e2e 全过）。
 - 与小哈边界：不改 nex_diag/、nex_ops/、nex_hw/、nex_topo/、nex_regress/（r10_r13.js 第 27 行为 H 代改，已注明）；电源/风扇/温度、版本号显示要小哈出接口（dev.hwFault、dev.software）。
 - 给下一个接手人：先读本文件第 0 节与计划表；环境丢了 playwright 按「已知注意」重装；Windows 包每批重打（winpkg/NetSim，改 package.json 版本、README-使用说明.txt，zip 放 download/，README 下载表同步）。
@@ -206,11 +214,11 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 | 场景 · 诊断 | 10/10 · 84/84 |
 | 三模块 · A 批补全 | 520/520 · 58/58（命令表对照达标、模拟器对照一致） |
 | 引擎对照 | LACP / STP 一致 |
-| R1–R9 · R9 补 · R14 · H1 | 14/14、20/20、17/17、17/17、16/16、16/16、27/27、5/5、22/22 · 29/29 · 35/35 · 23/23（清单 21 行） · R15 VRRP 11/11 |
+| R1–R9 · R9 补 · R14 · H1 | 14/14、20/20、17/17、17/17、16/16、16/16、27/27、5/5、22/22 · 29/29 · 35/35 · 23/23（清单 21 行） · R15 VRRP 11/11、STP 12/12 |
 | R11+R12 · R10+R13 · 小哈 PR#3 | 71/71 · 53/53 · 22/22、27/27、35/35、21/21 |
 | ACL · A6 | 3/3 · 8/8 |
 | 真浏览器 | 撤销重做 29/29、命令行入口 6/6、拓扑模块 35/35、拓扑编辑 41/41、双击 30/30、图库 21/21、页面 19/19、重启与保存路径 14/14、连线质量面板 7/7、分区持久化通过、License 10/10、持久化 17/17、用户路径 18/18 |
-| Windows | v0.31.0（含 R1–R14、R15 VRRP、H1 两轮、小哈 PR#3 四模块、连线质量面板、License 演示开关、下次启动文件；102207653 字节，sha256 前16位 5b3fd15f1e52a468），download/ 与 README 已更新 |
+| Windows | v0.32.0（含 R1–R14、R15 VRRP/STP、H1 两轮、小哈 PR#3 四模块、连线质量面板、License 演示开关、下次启动文件；102207653 字节，sha256 前16位 5b3fd15f1e52a468），download/ 与 README 已更新 |
 | 额度 | 19:39 实查：Daily 已用 28%（2026-12-26 16:13 重置）、Monthly 已用 88%（2027-01-05 16:11 重置）；主人定按月额度做完为止，到顶前先推 GitHub + 写 HANDOFF |
 - 回归脚本：test/reg_all.sh（工作区，不进公开仓库）。playwright 丢了：`pip install --user playwright && python3 -m playwright install chromium && sudo env PYTHONPATH=$HOME/.local/lib/python3.12/site-packages python3 -m playwright install-deps chromium`。
 - 还没做：License 演示开关的界面入口（NEX_VER.setLicense，演示用，非必要）；连线质量参数不进导出文本（只在本机持久化）；第 5 批等小哈新 PR。

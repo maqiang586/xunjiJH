@@ -147,6 +147,20 @@
    "依据": "新版 VRP 有自动纠正提示的说法，未找到命令参考原文",
    "期望": "（待定）",
    "结论": "待核对：模拟器静默纠正为 10.0.0.0/24"
+  },
+  {
+   "族": "STP",
+   "命令": "stp timer forward-delay 1550 / 300 / 400",
+   "依据": "S 系列命令参考 stp timer forward-delay：400–3000 厘秒，100 的倍数，缺省 1500",
+   "期望": "越界或非 100 倍数报 Wrong parameter；400 接受并写进配置",
+   "结论": "已修（第三十六批，原来任何值都只记一行）"
+  },
+  {
+   "族": "STP",
+   "命令": "display stp brief（STP 模式刚连上）",
+   "依据": "802.1D 与 S 系列 STP 配置指南：Discarding→Learning→Forwarding 各 forward-delay",
+   "期望": "State 列随时间 DISCARDING→LEARNING→FORWARDING；RSTP/MSTP 点到点立即 FORWARDING",
+   "结论": "已修（第三十六批，原来恒为 FORWARDING）"
   }
  ]
 }

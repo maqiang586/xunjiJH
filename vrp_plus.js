@@ -446,7 +446,7 @@
   });
   cmd(SYS, /^stp edged-port default$/i, function (dev) { dev.ports.forEach(function (p) { if (p.mode !== 'routed') p.stpEdged = true; }); putG(dev, 'stp edged-port default', 'stp edged-port default'); return ok([]); });
   cmd(SYS, /^stp bpdu-protection$/i, function (dev) { dev.stp.bpduProtection = true; putG(dev, 'stp bpdu-protection', 'stp bpdu-protection'); return ok([]); });
-  cmd(SYS, /^stp (pathcost-standard (dot1d-1998|dot1t|legacy)|timer .+|bridge-diameter \d+|tc-protection.*)$/i, function (dev, m, l) { putG(dev, 'stp|' + l.split(' ')[1], l); return ok([]); });
+  cmd(SYS, /^stp (pathcost-standard (dot1d-1998|dot1t|legacy)|timer (?!forward-delay ).+|bridge-diameter \d+|tc-protection.*)$/i, function (dev, m, l) { putG(dev, 'stp|' + l.split(' ')[1], l); return ok([]); });
   cmd(SYS, /^stp region-configuration$/i, function (dev) { blk(dev, 'mstp', 'stp region-configuration', 10); return enterX(dev, 'mstp', 'mst-region'); });
   cmd(['mstp'], /^region-name (\S+)$/i, function (dev, m) { put(blk(dev, 'mstp').sub, 'region-name', 'region-name ' + m[1]); return ok([]); });
   cmd(['mstp'], /^revision-level (\d+)$/i, function (dev, m) { put(blk(dev, 'mstp').sub, 'revision-level', 'revision-level ' + m[1]); return ok([]); });
@@ -592,6 +592,8 @@
 
   /* ---------- 系统：其它全局命令 ---------- */
   storeG(/^(set save-configuration( interval \d+)?|undo info-center enable|dns resolve|dns server \S+|dns domain \S+|ip host \S+ \S+)$/i, function (m, l) { return l.split(' ').slice(0, 2).join(' ') + (/^ip host/i.test(l) ? '|' + l.split(' ')[2] : ''); });
+  // R15：stp timer forward-delay（华为 / H3C 单位为厘秒，400–3000，100 的倍数，缺省 1500；VRP / Comware 命令参考）
+  cmd(SYS, /^stp timer forward-delay (\d+)$/i, function (dev, m, l) { var v = +m[1]; if (v < 400 || v > 3000 || v % 100) return err('wrong'); dev.stp = dev.stp || {}; dev.stp.fd = v / 100; putG(dev, 'stp timer forward-delay', l); return ok([]); });
   cmd(SYS, /^user-interface maximum-vty (\d+)$/i, function (dev, m, l) { putG(dev, 'maximum-vty', l); return ok([]); });
 
   /* ---------- 时间段（ACL 的 time-range 引用） ---------- */
