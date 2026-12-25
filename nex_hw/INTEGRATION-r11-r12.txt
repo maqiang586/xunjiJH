@@ -1,0 +1,13 @@
+集成方法（只需在 shell.html 里加两行，由 H 操作；本包没有改仓库里的任何文件）
+
+1. 把 nex_hw/ 整个目录放到仓库根目录（和 cfg_check.js 同级）。
+2. 在 engine/shell.html 中，找到这一行：
+     <!--@mod cfg_check.js | 配置可搬真机：导出自检（R8）-->
+   在它后面加上下面两行。两个模块都在 NE.execute 外面再包一层，必须放在最后加载：
+     <!--@mod nex_hw/nex_log.js | 日志与告警（R11，小哈 NEX_LOG）-->
+     <!--@mod nex_hw/nex_port.js | 硬件端口与光模块（R12，小哈 NEX_PORT）-->
+3. 运行 python3 build.py。
+   参考结果：dist_preview/网络设备模拟器.html，是按上面步骤在 80b80c7 的副本上构建出来的，sha256 前 16 位为 0f23724368c35a60。
+4. 验收：
+     cd nex_hw && node test/r11_r12.js                                  → 期望退出码 0，71/71
+     python3 nex_hw/test/smoke_browser.py dist/网络设备模拟器.html      → 期望退出码 0，4/4
