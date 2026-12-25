@@ -138,6 +138,9 @@
   c(IFV, /^undo packet-filter (\d+) (inbound|outbound)$/i, function (dev, m) { return ['undo traffic-filter ' + m[2]]; });
   storeIf(/^broadcast-suppression (\d+|pps \d+|kbps \d+)$/i, function () { return 'broadcast-suppression'; });
   storeIf(/^multicast-suppression (\d+|pps \d+|kbps \d+)$/i, function () { return 'multicast-suppression'; });
+  // R15：H3C 成员口 LACP 被动模式与短超时（Comware 7 二层链路聚合命令参考：lacp mode passive、lacp period short；协商效果留给下一片）
+  storeIf(/^lacp mode passive$/i, function () { return "lacp|mode"; });
+  storeIf(/^lacp period short$/i, function () { return "lacp|period"; });
   storeIf(/^unicast-suppression (\d+|pps \d+|kbps \d+)$/i, function () { return 'unicast-suppression'; });
   storeIf(/^loopback-detection enable( vlan .+)?$/i, function () { return 'loopback-detection'; });
   storeIf(/^loopback-detection action (block|no-learning|shutdown)$/i, function () { return 'loopback-detection action'; });
