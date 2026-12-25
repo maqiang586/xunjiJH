@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-25 22:40（北京时间）
+最后更新：2026-12-25 22:45（北京时间）
 
 ## 0. 工作队列（主人 2026-12-25 16:18 排定，做完一批自动接下一批，额度到 85% 前交接停）
 | # | 批次 | 状态 |
@@ -98,6 +98,14 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 对照清单更新为 一致 10、已修 9、待核对 2；r_h1_doc.js 23/23。
 - 全量回归：742/743；扩展 382/382、往返 3/3；33/33、差异 0、H3C ping 6/6；场景 10/10；诊断通过；三模块 520/520；A 批 58/58；R1–R9、R9 补、R14、H1 全过；R11+R12 71/71；R10+R13 53/53；小哈 PR#3 全过；e2e 全过，无一项失败。
 - Windows v0.30.0；最终单文件 release/网络设备模拟器_20261225h.html。
+
+## 1zb. 第三十八批：R15 LACP 第二片 成员 Selected 按对端协商（2026-12-25 22:45 北京时间）
+- engine/vrp/04_display.js：display eth-trunk 的成员 Status 改为「线缆 up 且 NEX_AGG.memberUp 协商通过」才 Selected，否则 Unselect。转发面（04_l2l3.js 63 行）原本已用 NEX_AGG.memberUp（cisco_plus.js），显示与转发现用同一判定：LACP 对手工、对端未聚合、两端 passive 都不成组不转发。
+- comware.js：H3C `lacp mode passive` 同时把端口记为 lacpRole=passive，参与协商（第三十七批只落配置）。
+- H1 清单加 1 行（Eth-Trunk/LACP 已修），共 24 行：一致 10、已修 12、待核对 2。
+- 验收 test/r15_lacp_neg.js 8/8；全量回归 742/743、扩展 382/382、33/33、差异 0、场景 10/10、往返 3/3、520/520、A 批 58/58、R1–R15 各项、R10–R13 53/53、R11+R12 71/71 全过。浏览器 e2e 仍因沙箱缺 playwright 未跑（本片未改页面交互）。
+- Windows v0.34.0；最终单文件 release/网络设备模拟器_20261225l.html。
+- 下一片：LACP timeout 计时（对端成员口 shutdown → 本端按 fast 3 秒 / slow 90 秒后 Unselect，虚拟时钟），然后 BGP 状态机。仍待真机核对：华为 lacp 对端未聚合时成员口 Status 是否显示 Unselect（按配置指南推断）。
 
 ## 1za. 第三十七批：R15 LACP 第一片 H3C 成员口命令（2026-12-25 22:40 北京时间）
 - comware.js：成员口 `lacp mode passive`、`lacp period short` 由 Unrecognized 改为识别并写进成员口配置（重复输入只留一行），导出→导入→再导出一致。依据 Comware 7 二层链路聚合命令参考。只落配置，协商效果（两端 passive 不聚合、短超时 3×1 秒）留到下一片。华为 S 系列无 lacp mode passive，仍报错（测试已覆盖）。
@@ -222,11 +230,11 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 | 场景 · 诊断 | 10/10 · 84/84 |
 | 三模块 · A 批补全 | 520/520 · 58/58（命令表对照达标、模拟器对照一致） |
 | 引擎对照 | LACP / STP 一致 |
-| R1–R9 · R9 补 · R14 · H1 | 14/14、20/20、17/17、17/17、16/16、16/16、27/27、5/5、22/22 · 29/29 · 35/35 · 23/23（清单 21 行） · R15 VRRP 11/11、STP 12/12、LACP H3C 7/7 |
+| R1–R9 · R9 补 · R14 · H1 | 14/14、20/20、17/17、17/17、16/16、16/16、27/27、5/5、22/22 · 29/29 · 35/35 · 23/23（清单 21 行） · R15 VRRP 11/11、STP 12/12、LACP H3C 7/7、LACP 协商 8/8 |
 | R11+R12 · R10+R13 · 小哈 PR#3 | 71/71 · 53/53 · 22/22、27/27、35/35、21/21 |
 | ACL · A6 | 3/3 · 8/8 |
 | 真浏览器 | 撤销重做 29/29、命令行入口 6/6、拓扑模块 35/35、拓扑编辑 41/41、双击 30/30、图库 21/21、页面 19/19、重启与保存路径 14/14、连线质量面板 7/7、分区持久化通过、License 10/10、持久化 17/17、用户路径 18/18 |
-| Windows | v0.33.0（含 R1–R14、R15 VRRP/STP/LACP H3C 命令、H1 两轮、小哈 PR#3 四模块、连线质量面板、License 演示开关、下次启动文件；102207653 字节，sha256 前16位 5b3fd15f1e52a468），download/ 与 README 已更新 |
+| Windows | v0.34.0（含 R1–R14、R15 VRRP/STP/LACP 命令与协商、H1 两轮、小哈 PR#3 四模块、连线质量面板、License 演示开关、下次启动文件；102207653 字节，sha256 前16位 5b3fd15f1e52a468），download/ 与 README 已更新 |
 | 额度 | 19:39 实查：Daily 已用 28%（2026-12-26 16:13 重置）、Monthly 已用 88%（2027-01-05 16:11 重置）；主人定按月额度做完为止，到顶前先推 GitHub + 写 HANDOFF |
 - 回归脚本：test/reg_all.sh（工作区，不进公开仓库）。playwright 丢了：`pip install --user playwright && python3 -m playwright install chromium && sudo env PYTHONPATH=$HOME/.local/lib/python3.12/site-packages python3 -m playwright install-deps chromium`。
 - 还没做：License 演示开关的界面入口（NEX_VER.setLicense，演示用，非必要）；连线质量参数不进导出文本（只在本机持久化）；第 5 批等小哈新 PR。

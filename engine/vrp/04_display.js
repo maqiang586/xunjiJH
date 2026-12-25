@@ -501,7 +501,9 @@
     const trunks = E.ethTrunks(dev).filter((t) => idArg == null || String(t.id) === String(idArg));
     if (!trunks.length) return idArg != null ? [`Error: The Eth-Trunk${idArg} does not exist.`] : [];
     const sysId = (d) => E.macOf(d).replace(/:/g, '').replace(/(.{4})(.{4})(.{4})/, '$1-$2-$3').toLowerCase();
-    const upOf = (m) => !!(m.cableId && !m.shutdown);
+    // R15：成员 Selected 还要看对端协商（两端模式不一致、两端 passive → Unselect），判定与转发面共用 NEX_AGG.memberUp
+    const AG = typeof window !== 'undefined' && window.NEX_AGG;
+    const upOf = (m) => !!(m.cableId && !m.shutdown) && (!AG || AG.memberUp(dev, m));
     const out = [];
     for (const t of trunks) {
       const ups = t.members.filter(upOf).length, bar = '-'.repeat(80);

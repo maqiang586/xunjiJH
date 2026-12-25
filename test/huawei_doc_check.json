@@ -161,6 +161,13 @@
    "依据": "802.1D 与 S 系列 STP 配置指南：Discarding→Learning→Forwarding 各 forward-delay",
    "期望": "State 列随时间 DISCARDING→LEARNING→FORWARDING；RSTP/MSTP 点到点立即 FORWARDING",
    "结论": "已修（第三十六批，原来恒为 FORWARDING）"
+  },
+  {
+   "族": "Eth-Trunk/LACP",
+   "命令": "display eth-trunk 1（本端 mode lacp，对端手工或未聚合）",
+   "依据": "S 系列以太网交换配置指南 链路聚合：LACP 模式需两端交互 LACPDU 协商成功，成员才 Selected",
+   "期望": "ActorPortName 行 Status 为 Unselect，成员不转发",
+   "结论": "已修（第三十八批，原来只看本端线缆，恒为 Selected）"
   }
  ]
 }
