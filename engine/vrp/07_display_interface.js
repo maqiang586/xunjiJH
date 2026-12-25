@@ -11,7 +11,7 @@
     const up = !!p.cableId && !p.shutdown;
     const routed = p.mode === 'routed';
     const out = [];
-    out.push(`${p.name} current state : ${up ? 'UP' : 'DOWN'}`);
+    out.push(`${p.name} current state : ${up ? 'UP' : p.shutdown ? 'Administratively DOWN' : 'DOWN'}`);
     out.push(`Line protocol current state : ${up ? 'UP' : 'DOWN'}`);
     out.push(`Description:${p.desc || ''}`);
 
