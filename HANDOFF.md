@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-25 19:50（北京时间）
+最后更新：2026-12-25 20:00（北京时间）
 
 ## 0. 工作队列（主人 2026-12-25 16:18 排定，做完一批自动接下一批，额度到 85% 前交接停）
 | # | 批次 | 状态 |
@@ -17,6 +17,7 @@
 | 7 | 更新 HANDOFF，附统计表和额度 | 已完成 ✅（2026-12-25 17:20，见 1q 节）；之后小哈新 PR 到了按第 5 批流程做 |
 | 6b | 收尾小批（主人 17:29）：License 演示开关界面入口、修 HANDOFF 过时处、回归、最终单文件 | 已完成 ✅（第二十六批，见 1r 节） |
 | 6c | 主人 18:27：R9 遗留 startup saved-configuration、连线质量进导出/图库、回归、Windows v0.26.0 | 已完成 ✅（第二十七批，见 1s 节） |
+| 7b | 主人 19:49：真机对齐下一阶段 R14–R23，计划表与队列见「真机对齐下一阶段计划表」节 | 进行中：第二十九批计划表已写，第三十批 R14 起自动接 |
 | 6d | 主人 19:28：收尾验收小批（全量回归、真浏览器用户路径、下载入口一致性、统计表） | 已完成 ✅（第二十八批，见 1t 节） |
 接手顺序：从表里第一个「未开始 / 进行中 / 部分」往下做；每批推 GitHub 并更新本表。
 额度规矩（主人 2026-12-25 16:58）：按月额度做完为止，不在 85% 停；只有实在到顶前才推 GitHub、写 HANDOFF 再停。
@@ -90,6 +91,31 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 重启保存：保存/重启/丢失行为按真机（R9）；重启按瞬时完成，不模拟启动耗时与 BootROM 交互。
 - 协议定时器按简化处理（收敛瞬时）；大规模表项容量不模拟；加密只模拟协商结果；SNMP/NTP/Syslog/AAA 只在拓扑内通信；版本间细小差异以基准版本为准。
 - 安排顺序理由：先做二层/三层/安全（R1–R8，配置能不能直接上真机，影响最大）；R9 重启保存紧随其后（影响「配置是否丢」）；R10–R12 是显示类，改动独立、风险小；R13 时延丢包会动 ping 回显，放最后并保证默认值下实验结果不变。
+
+## 真机对齐下一阶段计划表 R14–R23（主人 2026-12-25 19:49 定「继续往真机靠」，H 排，第二十九批写入）
+
+**总原则**：只做网页版与 Windows；不改小哈文件（nex_diag/、nex_ops/、nex_hw/、拓扑累积包）。需要小哈模块配合的显示，只写接口约定、由小哈做，或在外层包一层且注明「待小哈接口替换」。每项写验收依据（手册/原文出处），没依据的写进「待真机核对」，不当成已对齐。时间相关的行为一律用**虚拟时钟**（R14 先建 sim_clock.js：可暂停、可快进 ×1/×10/×60、可「跳过 N 秒」），不做真实长时间计时。
+
+| 编号 | 方向 | 内容（能模拟的） | 验收口径 | 与小哈的边界 |
+|---|---|---|---|---|
+| R14 | 协议定时器与邻居协商 ① | 虚拟时钟；OSPF：hello/dead 间隔、网络类型、区域号、认证、MTU（华为缺省不查）不一致时邻居不起或卡在对应状态（Init / 2-Way / ExStart），DR/BDR 按优先级与 Router ID 选举、priority 0 不参选；`display ospf peer` / `show ip ospf neighbor` 的 Dead timer 随虚拟时钟倒数；断线后 dead 时间到才掉邻居 | test/r14_ospf.js：三家 × 每种不匹配各 1 例 + 选举 + 倒数；原文按三家 OSPF 手册 | 排错模式只读引擎结果，不改 nex_diag |
+| R15 | 协议定时器与邻居协商 ② | STP/RSTP/MSTP：hello / forward-delay / max-age，端口状态 Discarding→Learning→Forwarding 随虚拟时钟推进（RSTP P/A 快速）、边缘端口直接转发；VRRP：通告间隔、抢占与抢占延时、Master/Backup 切换时间；LACP：快/慢周期、两端 active/passive、两端都 passive 不起；BGP：keepalive/hold、Idle→Connect→Active→OpenSent→Established，AS 号/对端地址错停在 Active/Idle | test/r15_timers.js；状态名、display/show 字段按手册 | 同上；小哈 R11 日志只经 NEX_LOG.push 发，不改 nex_log.js |
+| R16 | 表项规模（容量/溢出/老化） | MAC 老化（华为/H3C `mac-address aging-time` 缺省 300 s，思科 `mac address-table aging-time` 300）、ARP 老化（华为 1200 s 等，按手册取）随虚拟时钟老化；`mac-limit` / `port-security maximum` 达上限后不学习或丢弃 + 告警原文；按型号规格表给容量上限（只用数字判断溢出，批量注入测试条目，不真建百万条）；NAT 会话老化与 `display nat session` 计数；DHCP 地址池耗尽原文；`display mac-address summary` / `show mac address-table count` | test/r16_tables.js：老化前后、到上限、溢出提示、计数行 | 无 |
+| R17 | 加密运算模拟 | IKE/IPsec：预共享密钥、提议（加密/认证/DH 组）不一致时协商失败并停在对应阶段，`display ike sa` / `show crypto isakmp sa` 状态与 `display ipsec statistics` / `show crypto ipsec sa` 的加解密包计数随 ping 增长；SSH：RSA/ECC 密钥生成提示与指纹（模拟值，用确定性哈希，不是真实密钥）、`stelnet` / `ssh` 登录拓扑内设备；口令 cipher 显示格式按真机样式 | test/r17_crypto.js；只模拟协商结果、计数与显示格式 | 无 |
+| R18 | 对外通信（拓扑内模拟） | 拓扑内服务器扮演 TFTP/FTP/SNMP/NTP/DNS：`tftp x get/put`、`ftp` 交互、`copy tftp:`、`copy running-config tftp:`（配置备份到服务器、从服务器恢复）；NTP 客户端同步状态 `display ntp status` / `show ntp associations`；SNMP 服务器端 get/walk 读设备 sysName/接口表（PC 上的模拟工具）；可达性走引擎 ping 路径与 ACL | test/r18_comm.js；不可达、ACL 拒绝时报错原文 | Syslog 已由小哈 R11 做，不重复 |
+| R19 | 硬件故障注入 | 连线断 / 光衰（cable.fault，与小哈 NEX_DIAG、NEX_PORT 已用字段一致）、端口物理故障、光模块拔出（port.transceiver.present=false）、设备掉电/上电；**引擎**按故障断链路：邻居掉、路由与 STP 重算、ping 不通；UI 选中连线/设备出「故障注入（演示）」面板 | test/r19_fault.js + e2e；故障前后 ping、邻居、路由逐项 | 电源/风扇/温度的显示归小哈 R12：约定字段 dev.hwFault = { power:[..], fan:[..], temp } 由小哈读取显示（写进接口约定，未接前只在面板与日志体现）；日志经 NEX_LOG.push |
+| R20 | 固件升级流程模拟 | flash 文件：`dir` / `copy` / `delete` / `rename`；从拓扑内 TFTP/FTP 服务器取 .cc/.ipe/.bin；华为 `startup system-software x.cc`、H3C `boot-loader file flash:/x.ipe main`、思科 `boot system flash:x.bin`；`display startup` / `display boot-loader` / `show boot` 的 Next 行；重启后「当前版本」变；补丁 `patch load/active/run` 显示 | test/r20_upgrade.js；不做真实镜像校验与升级耗时 | 版本号显示归小哈 R10（nex_ver.js）：约定 dev.software = { file, version } 由 NEX_VER.info 读取；未接前在外层替换 display/show version 的版本行并注明「待小哈接口替换」 |
+| R21 | 二层安全 | 端口安全（华为 `port-security enable` / 思科 `switchport port-security`，违规 protect/restrict/shutdown 原文）、DHCP Snooping（信任口、非信任口丢 Offer）、ARP 检测/DAI、IP Source Guard | test/r21_l2sec.js | 无 |
+| R22 | QoS 显示与计数 | 华为 traffic classifier/behavior/policy、H3C 同、思科 class-map/policy-map/service-policy；`display traffic policy statistics` / `show policy-map interface` 计数随 ping 增长、限速 CAR 丢包按 R13 时延模型给结果 | test/r22_qos.js | 时延与丢包模型归小哈 R13，只读 NEX_NETQ，不改 |
+| R23 | 配置回滚与归档 | 华为 `configuration commit` 风格之外的回滚点（`display configuration commit list` 视型号）、H3C `archive configuration` / `configuration replace file`、思科 `archive` / `configure replace`；回滚后与目标文件一致 | test/r23_rollback.js | 无 |
+
+**暂不能模拟 / 需真机的部分**：真实电气与光功率物理过程（只给模拟值）；真实转发性能、带宽争用、CPU/内存负载；真实密码学运算与密钥（指纹只为显示）；真实镜像校验、BootROM、升级耗时；拓扑外的真实网络通信（浏览器安全限制，只在拓扑内模拟服务器）；百万级表项真实建表（只按规格数字判断溢出）；各版本间细小差异与全部告警 ID；没有手册原文依据的报错（列「待真机核对」）。IRF/堆叠、MPLS/VPN 实例、组播：能模拟但工作量大，列为 R24 以后候选，本阶段不排。
+
+**队列（自动接，不逐批等确认）**：第二十九批 写本计划表 → 第三十批 R14 → 第三十一批 R15 → 第三十二批 R19（故障注入，依赖 R14/R15 的邻居与定时器）→ 第三十三批 R16 → 第三十四批 R18 → 第三十五批 R20（依赖 R18 文件传输）→ 第三十六批 R17 → 第三十七批 R21 → 第三十八批 R22 → 第三十九批 R23。每批：做 → 本批测试 → 全量回归不回退（742/743、扩展 382/382、33/33、场景 10/10、三模块 520/520、诊断 84/84、e2e 全过）→ 最终单文件 → 推 GitHub → 更新本表状态与 1q 统计表。每两批或有界面改动时重打 Windows 包（v0.27.0 起）。
+
+**额度交接安排**：每批开工前查额度（billing：Daily / Monthly）。Monthly ≥ 96% 不再开新批，直接写交接推送；批中途到 98% 立即提交已完成且测试通过的部分，未完部分写进本表「进行中」，HANDOFF 写清已做/未做/下一步/验收标准后推送再停。Daily 到顶则停到次日 16:13 重置后续做。
+
+**状态**：R14–R23 未开始（第二十九批只写计划表）。
 
 ## 1t. 第二十八批：收尾验收小批（2026-12-25 19:50 北京时间）
 - PR：GitHub maqiang586/xunjiJH 无打开的 PR（19:30 查），topo-align 未到，第 5 批继续等待。
