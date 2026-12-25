@@ -162,6 +162,8 @@
   c(IFV, /^undo stp edged-port( enable)?$/i, function () { return ['undo stp edged-port enable']; });
   c(IFV, /^port hybrid vlan ([\d ]+(?:to [\d ]+)*) (untagged|tagged)$/i, function (dev, m) { return ['port hybrid ' + m[2].toLowerCase() + ' vlan ' + m[1].trim()]; });
   c(IFV, /^link-aggregation mode (dynamic|static)$/i, function (dev, m) { return [m[1].toLowerCase() === 'dynamic' ? 'mode lacp' : 'mode manual load-balance']; });
+  // Comware 7：成员口退出聚合组（undo port link-aggregation group）
+  c(IFV, /^undo port link-aggregation group$/i, function () { return ["undo eth-trunk"]; });
   c(IFV, /^broadcast-suppression$/i, function () { return err('incomplete'); });
   c(IFV, /^ospf (cost|timer hello|timer dead|network-type) (.+)$/i, function (dev, m) { return ['ospf ' + m[1] + ' ' + m[2]]; });
   c(IFV, /^ospf authentication-mode (md5|hmac-md5) (\d+) (plain|cipher) (\S+)$/i, function (dev, m) { return ['ospf authentication-mode ' + m[1] + ' ' + m[2] + ' cipher ' + m[4]]; });

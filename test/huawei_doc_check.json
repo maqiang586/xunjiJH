@@ -168,6 +168,13 @@
    "依据": "S 系列以太网交换配置指南 链路聚合：LACP 模式需两端交互 LACPDU 协商成功，成员才 Selected",
    "期望": "ActorPortName 行 Status 为 Unselect，成员不转发",
    "结论": "已修（第三十八批，原来只看本端线缆，恒为 Selected）"
+  },
+  {
+   "族": "Eth-Trunk/LACP",
+   "命令": "lacp timeout fast（对端成员退出聚合后）",
+   "依据": "S 系列命令参考 lacp timeout：fast 为短超时 3 秒，缺省 slow 为 90 秒；IEEE 802.1AX",
+   "期望": "对端停发 LACPDU 后本端成员保持 Selected 至超时（3 秒 / 90 秒）再 Unselect；物理断开立即 Unselect",
+   "结论": "已修（第三十九批，原来立即 Unselect）"
   }
  ]
 }
