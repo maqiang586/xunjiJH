@@ -101,6 +101,16 @@
     const i = (dev.vrrp || []).findIndex((g) =>
       g.vrid === vrid && (k.vlanifId ? g.vlanifId === k.vlanifId : g.portId === k.portId)
     );
+    // R15：undo vrrp vrid N preempt-mode = 改非抢占；undo … priority = 恢复 100；undo … preempt-mode timer delay = 延时归 0（VRP 命令参考）。
+    // 以前这些子命令都会把整个 VRRP 组删掉。只有 undo vrrp vrid N [virtual-ip X] 才删组。
+    const sub = String(args[4] || '').toLowerCase();
+    if (i >= 0 && sub === 'preempt-mode') {
+      const g = dev.vrrp[i];
+      if (String(args[5] || '').toLowerCase() === 'timer') { g.preempt = true; g.preemptDelay = 0; } else { g.preempt = false; g.preemptDelay = 0; }
+      return { lines: [] };
+    }
+    if (i >= 0 && sub === 'priority') { dev.vrrp[i].priority = 100; return { lines: [] }; }
+    if (i >= 0 && sub && sub !== 'virtual-ip') return { lines: [] };
     if (i >= 0) dev.vrrp.splice(i, 1);
     return { lines: [] };
   }

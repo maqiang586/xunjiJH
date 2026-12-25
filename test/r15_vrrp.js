@@ -1,0 +1,35 @@
+/* R15（第一部分）VRRP 抢占与抢占延时（虚拟时钟） */
+const { JSDOM, VirtualConsole } = require('jsdom'); const fs = require('fs');
+const dom = new JSDOM(fs.readFileSync(__dirname + '/../dist/网络设备模拟器.html', 'utf8'), { runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: new VirtualConsole(), url: 'http://localhost/' });
+setTimeout(() => {
+  const w = dom.window, NE = w.NE, CK = w.NEX_CLOCK, R = {};
+  const X = (d, c) => { const r = NE.execute(d, c) || {}; return (r.lines || []).join('\n'); };
+  const XS = (d, l) => l.map((c) => X(d, c)).join('\n');
+  const st = (d) => (/State : (\w+)/.exec(X(d, 'display vrrp')) || [])[1];
+  NE.UI.clearAll(); w.NEX_VRRPT.reset();
+  const sw = NE.Net.addDevice('S5700', 200, 200), r1 = NE.Net.addDevice('AR6121', 0, 0), r2 = NE.Net.addDevice('AR6121', 400, 0);
+  NE.Net.addCable(r1, r1.ports[0], sw, sw.ports[0]); NE.Net.addCable(r2, r2.ports[0], sw, sw.ports[1]);
+  const IF = r1.ports[0].name;
+  XS(r2, ['system-view', 'interface ' + IF, 'ip address 192.168.1.2 24', 'vrrp vrid 1 virtual-ip 192.168.1.254', 'return']);
+  XS(r1, ['system-view', 'interface ' + IF, 'ip address 192.168.1.1 24', 'vrrp vrid 1 virtual-ip 192.168.1.254', 'return']);
+  R['同优先级：IP 大的 R2 为 Master'] = st(r2) === 'Master' && st(r1) === 'Backup';
+  XS(r1, ['system-view', 'interface ' + IF, 'vrrp vrid 1 priority 120', 'return']);
+  R['缺省抢占、延时 0：R1 优先级 120 立即抢为 Master'] = st(r1) === 'Master' && st(r2) === 'Backup';
+  XS(r1, ['system-view', 'interface ' + IF, 'shutdown', 'return']);
+  R['Master 口 shutdown → R2 接管'] = st(r2) === 'Master';
+  XS(r1, ['system-view', 'interface ' + IF, 'vrrp vrid 1 preempt-mode timer delay 20', 'undo shutdown', 'return']);
+  R['R1 恢复但有抢占延时 20 秒：暂不抢回（R2 仍 Master）'] = st(r2) === 'Master' && st(r1) === 'Backup';
+  CK.advance(10);
+  R['10 秒后仍未抢回'] = st(r2) === 'Master';
+  CK.advance(11);
+  R['满 20 秒后 R1 抢回 Master'] = st(r1) === 'Master' && st(r2) === 'Backup';
+  R['display vrrp 显示 Delay Time : 20 s'] = /Delay Time : 20 s/.test(X(r1, 'display vrrp'));
+  XS(r1, ['system-view', 'interface ' + IF, 'undo vrrp vrid 1 preempt-mode', 'shutdown', 'return']);
+  R['R1 改非抢占后 shutdown → R2 接管'] = st(r2) === 'Master';
+  XS(r1, ['system-view', 'interface ' + IF, 'undo shutdown', 'return']); CK.advance(60);
+  R['非抢占：R1 恢复后即使优先级高也不抢回（R2 保持 Master）'] = st(r2) === 'Master' && st(r1) === 'Backup';
+  R['display vrrp 非抢占显示 Preempt : NO'] = /Preempt : NO/.test(X(r1, 'display vrrp'));
+  R['导出配置有 undo vrrp vrid 1 preempt-mode'] = /undo vrrp vrid 1 preempt-mode/.test(NE.runningConfig(r1).join('\n'));
+  let n = 0; const k = Object.keys(R); k.forEach((x) => { console.log((R[x] ? '✔ ' : '✘ ') + x); if (R[x]) n++; });
+  console.log(`R15 VRRP 抢占与延时：${n}/${k.length}`); process.exit(n === k.length ? 0 : 1);
+}, 1500);

@@ -51,7 +51,9 @@
       if (pa !== pb) return pb - pa;
       return ipToInt(b.iface.ip) - ipToInt(a.iface.ip);
     });
-    return ms[0];
+    // R15：抢占 / 抢占延时按虚拟时钟（vrrp_timers.js）；没有模块时按原来的「谁优先谁当」
+    const VT = typeof window !== 'undefined' && window.NEX_VRRPT;
+    return VT ? VT.pick(g, ms) : ms[0];
   }
 
   /** 这条虚拟地址此刻是否由 dev 应答（Master + 在该二层域内） */
