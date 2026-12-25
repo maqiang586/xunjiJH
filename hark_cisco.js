@@ -1770,6 +1770,10 @@
       if (['id', 'x', 'y', 'ports', 'logs', 'hostname', 'cli', '_mac'].indexOf(k) >= 0) return;
       dev[k] = fresh[k];
     });
+    // LoopBack / Tunnel 等逻辑口是运行中加在 ports 后面的，没连线，重启后去掉
+    dev.ports = dev.ports.filter(function (p, i) { return i < fresh.ports.length || (p.cableId && !p.virtual); });
+    // 运行中才加上的键（LoopBack、聚合、各协议表等）出厂时没有，重启要清掉
+    Object.keys(dev).forEach(function (k) { if (!(k in fresh) && ['id', 'x', 'y', 'ports', 'logs', 'hostname', 'cli', '_mac', 'cisco', 'vendor', 'key', 'model', 'type'].indexOf(k) < 0 && !/^__/.test(k)) delete dev[k]; });
     dev.ports.forEach(function (p, i) {
       var f = fresh.ports[i]; if (!f) return;
       Object.keys(f).forEach(function (k) { if (['id', 'cableId', 'name'].indexOf(k) < 0) p[k] = f[k]; });

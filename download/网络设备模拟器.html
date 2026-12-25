@@ -13665,6 +13665,10 @@
       if (['id', 'x', 'y', 'ports', 'logs', 'hostname', 'cli', '_mac'].indexOf(k) >= 0) return;
       dev[k] = fresh[k];
     });
+    // LoopBack / Tunnel 等逻辑口是运行中加在 ports 后面的，没连线，重启后去掉
+    dev.ports = dev.ports.filter(function (p, i) { return i < fresh.ports.length || (p.cableId && !p.virtual); });
+    // 运行中才加上的键（LoopBack、聚合、各协议表等）出厂时没有，重启要清掉
+    Object.keys(dev).forEach(function (k) { if (!(k in fresh) && ['id', 'x', 'y', 'ports', 'logs', 'hostname', 'cli', '_mac', 'cisco', 'vendor', 'key', 'model', 'type'].indexOf(k) < 0 && !/^__/.test(k)) delete dev[k]; });
     dev.ports.forEach(function (p, i) {
       var f = fresh.ports[i]; if (!f) return;
       Object.keys(f).forEach(function (k) { if (['id', 'cableId', 'name'].indexOf(k) < 0) p[k] = f[k]; });
@@ -14705,10 +14709,41 @@
     if (key === 'ip ip-prefix') out = x.g.filter(function (e) { return /^ip ip-prefix/i.test(e.t); }).map(function (e) { return e.t; });
     return ok(out.length ? out : ['// 还没有相关配置']);
   });
+  /* R9 重启：比较当前配置与保存配置，有改动先问是否保存，再确认重启；重启后按已保存配置启动，未保存的改动丢失。
+   * 华为原文（S 系列 reboot 示例）：Info: The system is now comparing the configuration, please wait. /
+   *   Warning: All the configuration will be saved to the next startup configuration. Continue ? [y/n]: / System will reboot! Continue ? [y/n]:
+   * H3C 原文（Comware 7 基础配置手册 reboot 示例）：Start to check configuration with next startup configuration file, please wait.........DONE! /
+   *   Current configuration may be lost after the reboot, save current configuration? [Y/N]: / This command will reboot the device. Continue? [Y/N]: / Now rebooting, please wait... */
+  function cfgDirty(dev) { var f = function (a) { return JSON.stringify(a.filter(function (l) { return l !== 'return'; })); }; return !dev.savedConfig || f(NE.runningConfig(dev)) !== f(dev.savedConfig); }
+  function isCw(dev) { return dev.vendor === 'H3C'; }
   cmd(['user'], /^reboot( fast)?$/i, function (dev) {
-    dev.cli.pending = { kind: 'x-reboot' };
-    return ok(['Info: The system is now comparing the configuration, please wait.', 'Warning: All the configuration will be saved to the next startup configuration. Continue ? [y/n]:']);
+    var cw = isCw(dev), dirty = cfgDirty(dev);
+    dev.cli.pending = { kind: dirty ? 'x-reboot' : 'x-reboot2' };
+    if (cw) return ok(['Start to check configuration with next startup configuration file, please wait.........DONE!', dirty ? 'Current configuration may be lost after the reboot, save current configuration? [Y/N]:' : 'This command will reboot the device. Continue? [Y/N]:']);
+    return ok(['Info: The system is now comparing the configuration, please wait.', dirty ? 'Warning: All the configuration will be saved to the next startup configuration. Continue ? [y/n]:' : 'System will reboot! Continue ? [y/n]:']);
   });
+  /* 按已保存配置重新启动：恢复出厂（保留连线、主机名、保存的配置），再把保存的配置重放一遍 */
+  function rebootFromSaved(dev) {
+    var saved = dev.savedConfig ? dev.savedConfig.slice() : null, keep = { savedConfig: dev.savedConfig, savedFile: dev.savedFile, lastSaved: dev.lastSaved };
+    var fresh = NE.createDevice(dev.key, dev.x, dev.y);
+    Object.keys(fresh).forEach(function (k) { if (['id', 'x', 'y', 'ports', 'logs', 'hostname', 'cli', '_mac'].indexOf(k) < 0) dev[k] = fresh[k]; });
+    // LoopBack / Tunnel 等逻辑口是运行中加在 ports 后面的，没连线，重启后去掉
+    dev.ports = dev.ports.filter(function (p, i) { return i < fresh.ports.length || (p.cableId && !p.virtual); });
+    Object.keys(dev).forEach(function (k) { if (!(k in fresh) && ['id', 'x', 'y', 'ports', 'logs', 'hostname', 'cli', '_mac', 'vendor', 'key', 'model', 'type'].indexOf(k) < 0 && !/^__/.test(k) && !(k in keep)) delete dev[k]; });
+    dev.ports.forEach(function (p, i) { var f = fresh.ports[i]; if (!f) return; Object.keys(f).forEach(function (k) { if (['id', 'cableId', 'name'].indexOf(k) < 0) p[k] = f[k]; }); });
+    Object.keys(keep).forEach(function (k) { dev[k] = keep[k]; });
+    NE.resetCli && NE.resetCli(dev); dev.cli.pending = null;
+    if (saved && NE.Import && NE.Import.applyConfigText) {
+      var notes = root.NEX && root.NEX.notesOn; if (root.NEX) root.NEX.notesOn = false;
+      try { NE.Import.applyConfigText(['#'].concat(saved.filter(function (l) { return l !== 'return'; }), ['return']).join('\n'), { target: dev }); } finally { if (root.NEX) root.NEX.notesOn = notes; }
+      Object.keys(keep).forEach(function (k) { dev[k] = keep[k]; });
+      NE.resetCli && NE.resetCli(dev); dev.cli.pending = null;
+    }
+    dev.bootAt = Date.now();
+    try { root.NEX_VER && root.NEX_VER.reboot && root.NEX_VER.reboot(dev); } catch (e) {}
+    ['recomputeOspf', 'recomputeRip', 'recomputeStp'].forEach(function (f) { try { NE[f] && NE[f](); } catch (e) {} });
+  }
+  NE.rebootFromSaved = rebootFromSaved;
   cmd(['user'], /^dir( .+)?$/i, function (dev) {
     var d = now(), saved = dev.savedConfig ? (dev.savedFile || 'vrpcfg.zip') : null;
     var rows = ['Directory of flash:/', '', '  Idx  Attr     Size(Byte)  Date        Time(LMT)  FileName',
@@ -15108,9 +15143,17 @@
     dev.cli.pending = null;
     var y = /^y(es)?$/i.test(line.trim());
     if (p.kind === 'x-reboot') {
-      if (!y) return ok(['Info: Reboot canceled.']);
-      dev.savedConfig = NE.runningConfig(dev); dev.lastSaved = Date.now();
-      return ok(['Info: The system is rebooting, please wait...', '', '// 模拟器：设备已按保存的配置重新启动（当前配置已自动保存）。']);
+      var cw1 = isCw(dev);
+      if (!/^[yn](es|o)?$/i.test(line.trim())) { return ok([]); }
+      if (y) { dev.savedConfig = NE.runningConfig(dev); dev.lastSaved = Date.now(); dev.savedFile = dev.savedFile || (cw1 ? 'startup.cfg' : 'vrpcfg.zip'); }
+      dev.cli.pending = { kind: 'x-reboot2' };
+      return ok([cw1 ? 'This command will reboot the device. Continue? [Y/N]:' : 'System will reboot! Continue ? [y/n]:']);
+    }
+    if (p.kind === 'x-reboot2') {
+      if (!y) return ok([]);
+      var cw2 = isCw(dev); rebootFromSaved(dev);
+      return ok([cw2 ? 'Now rebooting, please wait...' : 'Info: system is rebooting ,please wait...', '',
+        dev.savedConfig ? '// 模拟器：已按保存的配置重新启动，未保存的改动已丢失。' : '// 模拟器：没有保存的配置，已按出厂配置启动。']);
     }
     if (p.kind === 'x-self-user') { dev.cli.pending = { kind: 'x-self-pass', user: line.trim() }; return ok(['Password:']); }
     if (p.kind === 'x-self-pass') {

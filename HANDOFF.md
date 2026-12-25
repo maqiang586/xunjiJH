@@ -9,13 +9,14 @@
 | # | 批次 | 状态 |
 |---|---|---|
 | 1 | 合并 PR #1（R11+R12 nex_hw/）、PR #2（R10+R13 nex_ops/），集成回归 | 已完成 ✅：合并 1a986ba、97af506；shell.html 在 cfg_check.js 后接 nex_ver / nex_log / nex_port / nex_netq；R11+R12 71/71、R10+R13 53/53、两份浏览器冒烟 4/4；全量回归不回退（见 1o 节） |
-| 2 | R9 重启与保存（save / write memory 落盘、reboot / reload 从已保存配置启动、未保存改动丢失、重启前保存提示、display saved-configuration / show startup-config） | 未开始 |
-| 3 | 全量回归 + 真浏览器用户路径（双击设备、命令行入口、保存编辑），逐项报数 | 未开始 |
+| 2 | R9 重启与保存（save / write memory 落盘、reboot / reload 从已保存配置启动、未保存改动丢失、重启前保存提示、display saved-configuration / show startup-config） | 已完成 ✅：r9_reboot 22/22，见 1p 节 |
+| 3 | 全量回归 + 真浏览器用户路径（双击设备、命令行入口、保存编辑），逐项报数 | 部分：R9 后全量回归已跑（1p 节数字），真浏览器路径现有 e2e 全过；「重启后保存编辑」的浏览器路径用例未写——**下一位从这里接** |
 | 4 | 重打 Windows 包（含 R1–R13），更新下载入口 | 未开始 |
 | 5 | 集成小哈后续 PR（框选对齐等 4 批，逐个审查、合并、回归、推送） | 未开始（等 PR） |
 | 6 | 网页细节与最终单文件版 | 未开始 |
 | 7 | 更新 HANDOFF，附统计表和额度 | 每批随做 |
-接手顺序：从表里第一个「未开始 / 进行中」往下做；每批推 GitHub 并更新本表。
+接手顺序：从表里第一个「未开始 / 进行中 / 部分」往下做；每批推 GitHub 并更新本表。
+停手记录：2026-12-25 16:45 北京时间，周额度 84%（日 8%），按 85% 规矩停在第 3 批；Windows 包（第 4 批）未重打，download/ 仍是 v0.21.0（R1–R7），网页单文件 download/网络设备模拟器.html 已是 R1–R13+R9。
 
 ## 0. 规矩（主人定的，不要改）
 - 参考：拓扑编辑交互参考 GNS3 Web UI（GPL，只参考交互不拷代码）、eNSP 式拓扑（只看）；底座 NE_HWSIM（MIT）。
@@ -86,6 +87,18 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 重启保存：保存/重启/丢失行为按真机（R9）；重启按瞬时完成，不模拟启动耗时与 BootROM 交互。
 - 协议定时器按简化处理（收敛瞬时）；大规模表项容量不模拟；加密只模拟协商结果；SNMP/NTP/Syslog/AAA 只在拓扑内通信；版本间细小差异以基准版本为准。
 - 安排顺序理由：先做二层/三层/安全（R1–R8，配置能不能直接上真机，影响最大）；R9 重启保存紧随其后（影响「配置是否丢」）；R10–R12 是显示类，改动独立、风险小；R13 时延丢包会动 ping 回显，放最后并保证默认值下实验结果不变。
+
+## 1p. 第二十四批：真机对齐 R9（重启与保存，2026-12-25 16:45 北京时间）
+| 改了什么 | 文件 | 依据 |
+|---|---|---|
+| 华为 / H3C `reboot`：先比较当前与已保存配置；有改动才问是否保存（华为 `Warning: All the configuration will be saved to the next startup configuration. Continue ? [y/n]:`，H3C `Current configuration may be lost after the reboot, save current configuration? [Y/N]:`），再确认重启（华为 `System will reboot! Continue ? [y/n]:`，H3C `This command will reboot the device. Continue? [Y/N]:`）；H3C 开头 `Start to check configuration with next startup configuration file, please wait.........DONE!`、结尾 `Now rebooting, please wait...` | vrp_plus.js | 华为 S 系列 reboot 示例；H3C Comware 7 基础配置手册 reboot 示例 |
+| 重启真正按已保存配置启动：恢复出厂（保留连线、主机名、保存文件），重放 savedConfig；未保存改动丢失；没保存过就按出厂配置启动；原来是「重启=自动保存」，已改掉 | vrp_plus.js `NE.rebootFromSaved` | — |
+| 重启清掉运行中加的逻辑口（LoopBack 等虚拟口）和运行中才出现的键；思科 `reload` 同样修（原来不保存 reload 后 Loopback0 还在） | vrp_plus.js、hark_cisco.js `doReload` | — |
+| 重启后调用小哈 `NEX_VER.reboot(dev)`，运行时间归零 | vrp_plus.js | nex_ops/INTERFACE-r10-r13.md |
+- 验收 `test/r9_reboot.js` 22/22：华为无保存→出厂、save 落盘、`display saved-configuration`、有改动保存提示、不保存丢改动（含 LoopBack0）、一致时直接确认、答 y 先存再重启、`reset saved-configuration`；H3C 原文四句、丢改动、`display saved-configuration`；思科 `show startup-config`、`Save? [yes/no]`、`Proceed with reload? [confirm]`、不保存丢 Loopback0；ASA 不保存丢 nameif。
+- 全量回归（R9 后）：743 条 742/743；扩展 382/382、往返 3/3；33/33、差异 0、H3C ping 6/6；场景 10/10；诊断 84/84；三模块 520/520；A 批 58/58；引擎对照、模拟器对照一致；ACL 3/3；A6 8/8；R1 14、R2 20、R3 17、R4 17、R5 16、R6 16、R7 27、R8 5、R9 22（全过）；R11+R12 71/71；e2e_hist 29/29、e2e_cli 6/6、e2e_topo_mod 35/35、e2e_edit 41/41、e2e_dblclick 30/30、e2e_lib 21/21、e2e_web 19/19。
+- **给小哈**：`nex_ops/test/r10_r13.js` 第 27 行 `X(sw, ['reboot', 'y'])` 按旧流程只答一次；R9 后有改动时要答两次，请改为 `['reboot', 'y', 'y']`（改后 53/53，我们没改小哈文件；不改则 51/53，第二条失败是第一条留下的待答提示吞掉了下一条命令）。
+- 待真机核对：华为 reboot 最后一句原文（现为 `Info: system is rebooting ,please wait...`）；配置未改时华为是否仍出 comparing 一句。
 
 ## 1o. 第二十三批：集成小哈 R10–R13（PR #1、#2，2026-12-25 16:30 北京时间）
 - 合并：PR #1 nex_hw/（R11 日志告警 nex_log.js、R12 端口光模块 nex_port.js）→ 1a986ba；PR #2 nex_ops/（R10 版本 License nex_ver.js、R13 时延丢包 nex_netq.js）→ 97af506。模块原样不改，只在 engine/shell.html 接四行（都包 NE.execute，放在所有命令模块之后）；sync_repo.sh 同步 nex_hw/、nex_ops/。
