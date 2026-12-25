@@ -318,8 +318,9 @@
         continue;
       }
 
-      const alive = !a.ports[ia].shutdown && !b.ports[ib].shutdown;
-      const sel = UI.selCable === c.id ? ' sel' : '';
+      const broken = E.Net.cableBroken ? E.Net.cableBroken(c) : false; // R19：连线故障
+      const alive = !a.ports[ia].shutdown && !b.ports[ib].shutdown && !broken;
+      const sel = (UI.selCable === c.id ? ' sel' : '') + (broken ? ' fault' : '');
       const mx = (pa.x + pb.x) / 2;
       const my = (pa.y + pb.y) / 2;
       const label = `${a.hostname} ${a.ports[ia].name} ↔ ${b.hostname} ${b.ports[ib].name}`;
@@ -329,7 +330,7 @@
         <circle class="wire-dot ${alive ? 'alive' : 'dead'}${media}" cx="${pa.x}" cy="${pa.y}" r="2.4"/>
         <circle class="wire-dot ${alive ? 'alive' : 'dead'}${media}" cx="${pb.x}" cy="${pb.y}" r="2.4"/>
         <line class="wire-hit" x1="${pa.x}" y1="${pa.y}" x2="${pb.x}" y2="${pb.y}"
-          vector-effect="non-scaling-stroke"><title>${esc(label)} —— 点击选中 / 拖动改接 / 右键删除</title></line>
+          vector-effect="non-scaling-stroke"><title>${esc(label)} —— 点击选中 / 拖动改接 / 右键：模拟故障、恢复或删除</title></line>
         <g class="wire-x" data-del="${c.id}" transform="translate(${mx},${my})">
           <g class="wire-x-in">
             <circle r="7.5" vector-effect="non-scaling-stroke"/>
@@ -337,7 +338,8 @@
             <path d="M2.7 -2.7 L-2.7 2.7" vector-effect="non-scaling-stroke"/>
           </g>
           <title>删除这条连线</title>
-        </g>
+        </g>${broken ? `
+        <g class="wire-fault-mark" transform="translate(${mx},${my - 16})"><circle r="7" vector-effect="non-scaling-stroke"/><text y="3.5" text-anchor="middle">⚡</text><title>链路故障：${esc((window.NEX_FAULT && window.NEX_FAULT.TEXT[E.Net.cableFault(c)]) || E.Net.cableFault(c))}（右键可恢复）</title></g>` : ''}
       </g>`;
       // 端口名：默认「悬停显示」（平时不画满屏标签，鼠标停在线 / 端口上才显示这条线的 本端口 → 对端）；可切成「全部显示」或「关」
       if (UI.portLabels !== false && UI.portLabels !== true) labBoxes = []; // 悬停模式一次只显示一条线，不用互相避让
@@ -437,7 +439,7 @@
         },
         onTap: () => selectCable(id),
         onLongPress: () => removeCable(id),
-        onContextMenu: () => removeCable(id)
+        onContextMenu: (ev) => (window.NEX_FAULT ? window.NEX_FAULT.menu(id, ev) : removeCable(id))
       });
     }
     for (const x of svg.querySelectorAll('.wire-x')) {

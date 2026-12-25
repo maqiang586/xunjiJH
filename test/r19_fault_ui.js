@@ -1,0 +1,38 @@
+/* R19 第二片：故障注入界面入口（连线右键菜单断开 / 恢复）、拓扑故障标记、ping 随之变化、保存后仍在 */
+const { JSDOM, VirtualConsole } = require('jsdom'); const fs = require('fs');
+const dom = new JSDOM(fs.readFileSync(__dirname + '/../dist/网络设备模拟器.html', 'utf8'), { runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: new VirtualConsole(), url: 'http://localhost/' });
+setTimeout(() => {
+  const w = dom.window, d = w.document, NE = w.NE, R = {};
+  const X = (dv, c) => (NE.execute(dv, c).lines || []).join('\n');
+  NE.UI.clearAll();
+  const pc1 = NE.Net.addDevice('PC', 0, 0), sw = NE.Net.addDevice('S5700', 250, 0), pc2 = NE.Net.addDevice('PC', 500, 0);
+  NE.Net.addCable(pc1, pc1.ports[0], sw, sw.ports[0]); const c = NE.Net.addCable(sw, sw.ports[1], pc2, pc2.ports[0]).cable;
+  Object.assign(pc1.ports[0], { ip: '192.168.1.1', mask: 24 }); Object.assign(pc2.ports[0], { ip: '192.168.1.2', mask: 24 });
+  NE.UI.render();
+  const pp = () => /bytes from|Reply from/.test(X(pc1, 'ping 192.168.1.2'));
+  const g = () => d.querySelector(`#wires .wire-g[data-cable="${c.id}"]`);
+  const rc = () => { const h = g().querySelector('.wire-hit'); h.dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 300, clientY: 200 })); return d.getElementById('nexFaultCtx'); };
+  const click = (m, txt) => { const b = Array.from(m.querySelectorAll('button')).find((x) => x.textContent.indexOf(txt) === 0); if (b) b.click(); return !!b; };
+  R['正常时：连线无故障标记、ping 通'] = !!g() && !g().classList.contains('fault') && !g().querySelector('.wire-fault-mark') && pp();
+  let m = rc();
+  R['右键连线弹出故障菜单（标题为两端口）'] = !!m && /S5700|↔/.test(m.querySelector('.nc-h').textContent) && /模拟线缆断开/.test(m.textContent) && /删除连线/.test(m.textContent) && !/恢复链路/.test(m.textContent);
+  R['电口线不出现「光模块无光」'] = !!m && !/光模块无光/.test(m.textContent);
+  R['点「模拟线缆断开」后 cable.fault = cut'] = click(m, '模拟线缆断开') && c.fault === 'cut' && !d.getElementById('nexFaultCtx');
+  R['拓扑上该线加 fault 类、线为 dead、中点 ⚡ 标记带故障说明'] = g().classList.contains('fault') && !!g().querySelector('.wire.dead') && /线缆断开/.test((g().querySelector('.wire-fault-mark title') || {}).textContent || '');
+  R['故障时 ping 不通'] = !pp();
+  R['另一条正常线不受影响'] = !d.querySelector('#wires .wire-g.fault:not([data-cable="' + c.id + '"])');
+  NE.UI.persist(); const saved = w.localStorage.getItem(NE.UI.LS_KEY) || '';
+  R['保存的拓扑里带 fault（刷新后仍在）'] = /"fault":"cut"/.test(saved);
+  m = rc();
+  R['故障线菜单出现「恢复链路（当前：线缆断开）」'] = !!m && /恢复链路（当前：线缆断开）/.test(m.textContent);
+  R['点恢复后标记消失、ping 通'] = click(m, '恢复链路') && !c.fault && !g().classList.contains('fault') && !g().querySelector('.wire-fault-mark') && pp();
+  m = rc(); click(m, '模拟大量 CRC');
+  R['CRC 错包：不断链、线不标红、ping 通'] = c.fault === 'crc' && g().classList.contains('fault') === false && pp();
+  NE.NEX_FAULT = w.NEX_FAULT; w.NEX_FAULT.set(c.id, null);
+  sw.ports[1].kind = 'SFP'; NE.UI.render(); m = rc();
+  R['光口线菜单有「模拟光模块无光」，点后断链'] = !!m && click(m, '模拟光模块无光') && c.fault === 'optic-down' && g().classList.contains('fault') && !pp();
+  w.NEX_FAULT.set(c.id, null); m = rc(); click(m, '删除连线');
+  R['菜单「删除连线」仍可删线'] = !NE.Net.getCable(c.id);
+  let n = 0; const k = Object.keys(R); k.forEach((x) => { console.log((R[x] ? '✔ ' : '✘ ') + x); if (R[x]) n++; });
+  console.log(`R19 故障注入界面：${n}/${k.length}`); process.exit(n === k.length ? 0 : 1);
+}, 1500);

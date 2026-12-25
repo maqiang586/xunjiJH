@@ -151,6 +151,7 @@
   UI.render = render;
   UI.setView = setView;
   UI.toggleOpen = toggleOpen;
+  UI.removeCable = removeCable; // R19：fault_ui.js 右键菜单「删除连线」用
   UI.removeDevice = removeDevice; // 删除设备（带确认），给 topo_edit.js 的右键菜单 / 工具条用
   UI.selectDevice = selectDevice;
   UI.portClick = onPortClick;
