@@ -174,47 +174,50 @@
     return out;
   }
 
+  /* display ip interface brief —— H1 按真机版式（华为 S/AR 命令参考输出示例；H3C Comware 7 命令参考 display ip interface brief 示例）：
+   * 华为：图例 4 行 + 物理/协议 UP/DOWN 计数 4 行 + 列 Interface / IP Address/Mask / Physical / Protocol；
+   * 只列三层接口（路由口、子接口、Vlanif、LoopBack、NULL0），交换机的二层口不列；shutdown 为 *down，LoopBack / NULL0 协议为 up(s)。
+   * H3C：图例 2 行 + 列 Interface / Physical / Protocol / IP address/Mask / VPN instance / Description，接口名用缩写。 */
   function cmdDisplayIpInterfaceBrief(dev) {
-    const rows = [
-      padEnd('Interface', 34) + padEnd('PHY', 6) + padEnd('Protocol', 10) + padEnd('IP Address', 17) + 'Mask'
-    ];
-    const ifaces = E.l3Interfaces(dev);
-    const seen = new Set();
-
+    if (isHost(dev)) return [];
+    const rows = [];
+    const portUp = (p) => !!p && !p.shutdown && (!!p.virtual || !!p.cableId);
     for (const p of dev.ports) {
-      if (isHost(dev)) break;
-      const up = p.cableId && !p.shutdown;
-      const ip = p.ip || 'unassigned';
-      const mask = p.ip ? E.prefixToMask(p.mask) : '--';
-      rows.push(padEnd(p.name, 34) + padEnd(up ? 'up' : 'down', 6) + padEnd(up ? 'up' : 'down', 10) + padEnd(ip, 17) + mask);
-      seen.add(p.name);
+      if (p.mode !== 'routed') continue;
+      const phy = p.shutdown ? '*down' : portUp(p) ? 'up' : 'down';
+      const loop = !!p.virtual || /^LoopBack/i.test(p.name);
+      rows.push({ name: p.name, ip: p.ip ? `${p.ip}/${p.mask}` : null, phy, proto: phy === 'up' && (p.ip || loop) ? (loop ? 'up(s)' : 'up') : 'down' });
+    }
+    for (const sb of dev.subifs || []) {
+      const parent = dev.ports.find((p) => p.id === sb.parentPortId);
+      const phy = !sb.enabled || (parent && parent.shutdown) ? '*down' : portUp(parent) ? 'up' : 'down';
+      rows.push({ name: E.subifName(dev, sb), ip: sb.ip ? `${sb.ip}/${sb.mask}` : null, phy, proto: phy === 'up' && sb.ip ? 'up' : 'down' });
     }
     for (const vi of dev.vlanifs) {
-      const up = vi.enabled;
-      rows.push(
-        padEnd(`Vlanif${vi.vlanId}`, 34) +
-          padEnd(up ? 'up' : 'down', 6) +
-          padEnd(up ? 'up' : 'down', 10) +
-          padEnd(vi.ip || 'unassigned', 17) +
-          (vi.ip ? E.prefixToMask(vi.mask) : '--')
-      );
+      const anyUp = dev.ports.some((p) => p.mode !== 'routed' && portUp(p) && E.portPassesVlan(p, vi.vlanId));
+      const phy = !vi.enabled ? '*down' : anyUp ? 'up' : 'down';
+      rows.push({ name: `Vlanif${vi.vlanId}`, ip: vi.ip ? `${vi.ip}/${vi.mask}` : null, phy, proto: phy === 'up' && vi.ip ? 'up' : 'down' });
     }
-    // 子接口（单臂路由）：UP 与否跟随父端口
-    for (const s of dev.subifs || []) {
-      const parent = dev.ports.find((p) => p.id === s.parentPortId);
-      const up = s.enabled && parent && !parent.shutdown && !!parent.cableId;
-      rows.push(
-        padEnd(E.subifName(dev, s), 34) +
-          padEnd(up ? 'up' : 'down', 6) +
-          padEnd(up ? 'up' : 'down', 10) +
-          padEnd(s.ip || 'unassigned', 17) +
-          (s.ip ? E.prefixToMask(s.mask) : '--')
-      );
+    rows.push({ name: 'NULL0', ip: null, phy: 'up', proto: 'up(s)' });
+    const rank = (n) => (/^Eth-Trunk/i.test(n) ? 0 : /^(XGigabit|10GE|GigabitEthernet|Ethernet)/i.test(n) ? 1 : /^LoopBack/i.test(n) ? 2 : /^NULL/i.test(n) ? 3 : /^Vlanif/i.test(n) ? 4 : 5);
+    const nat = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+    rows.sort((a, b) => rank(a.name) - rank(b.name) || nat(a.name, b.name));
+    if (dev.vendor === 'H3C') {
+      const ab = (n) => String(n).replace(/^GigabitEthernet/i, 'GE').replace(/^Ten-GigabitEthernet|^XGigabitEthernet/i, 'XGE').replace(/^Vlanif/i, 'Vlan').replace(/^LoopBack/i, 'Loop');
+      const out = ['*down: administratively down', '(s): spoofing  (l): loopback', padEnd('Interface', 25) + padEnd('Physical', 9) + padEnd('Protocol', 9) + padEnd('IP address/Mask', 19) + padEnd('VPN instance', 13) + 'Description'];
+      for (const r of rows) out.push(padEnd(ab(r.name), 25) + padEnd(r.phy, 9) + padEnd(r.proto, 9) + padEnd(r.ip || '--', 19) + padEnd('--', 13) + '--');
+      return out;
     }
-    if (ifaces.length === 0 && dev.type !== 'pc') {
-      // 无三层接口时也保持表头可读
-    }
-    return rows;
+    const cnt = (k, v) => rows.filter((r) => (k === 'phy' ? r.phy === v : (v === 'up' ? /^up/.test(r.proto) : !/^up/.test(r.proto)))).length;
+    const out = ['*down: administratively down', '^down: standby', '(l): loopback', '(s): spoofing',
+      `The number of interface that is UP in Physical is ${cnt('phy', 'up')}`,
+      `The number of interface that is DOWN in Physical is ${rows.length - cnt('phy', 'up')}`,
+      `The number of interface that is UP in Protocol is ${cnt('proto', 'up')}`,
+      `The number of interface that is DOWN in Protocol is ${cnt('proto', 'down')}`,
+      '',
+      padEnd('Interface', 34) + padEnd('IP Address/Mask', 21) + padEnd('Physical', 11) + 'Protocol  '];
+    for (const r of rows) out.push(padEnd(r.name, 34) + padEnd(r.ip || 'unassigned', 21) + padEnd(r.phy, 11) + padEnd(r.proto, 10));
+    return out;
   }
 
   function cmdDisplayVlan(dev, arg) {

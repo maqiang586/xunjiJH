@@ -1,26 +1,152 @@
 {
-  "说明": "H1 华为官方文档对照清单（第三十三批起）。基准：华为官方命令参考 / 配置指南（S 系列 V200R0xx、AR V300R0xx）；eNSP 只用公开操作记录佐证（本环境不能运行 eNSP）。不参考、不抄任何华为专有代码。结论：一致 = 原本就符合；已修 = 本批改正并有回归用例；待核对 = 文档依据不足或未做，列明原因。",
-  "rows": [
-    {"族": "VLAN", "命令": "vlan 4095 / vlan 0", "依据": "S 系列命令参考 vlan：vlan-id 1–4094", "期望": "Error: Wrong parameter found at '^' position.", "结论": "一致"},
-    {"族": "VLAN", "命令": "interface Vlanif 4095", "依据": "S 系列命令参考 interface vlanif：vlan-id 1–4094", "期望": "Error: Wrong parameter found at '^' position.，且不建出 VLAN 4095", "结论": "已修（原来接受并顺带建出 VLAN 4095，导出成 vlan batch … 4094 to 4095）"},
-    {"族": "VLAN", "命令": "undo vlan 1", "依据": "S 系列命令参考 undo vlan：缺省 VLAN 不能删", "期望": "Error: The default VLAN cannot be deleted.", "结论": "一致"},
-    {"族": "接口", "命令": "port default vlan 10 后 port link-type trunk", "依据": "S 系列命令参考 port link-type 使用指南（改类型前先恢复端口缺省 VLAN 配置）；eNSP 公开操作记录回显", "期望": "Error: Please renew the default configurations.", "结论": "已修（原来直接改成功）"},
-    {"族": "接口", "命令": "undo port default vlan 后 port link-type trunk", "依据": "同上", "期望": "成功，无回显", "结论": "一致"},
-    {"族": "接口", "命令": "port trunk allow-pass vlan 4095", "依据": "S 系列命令参考 port trunk allow-pass vlan：1–4094", "期望": "Error: Wrong parameter found at '^' position.", "结论": "一致"},
-    {"族": "接口", "命令": "display interface brief 图例", "依据": "S 系列命令参考 display interface brief 输出示例", "期望": "PHY: Physical / *down: administratively down / (l): loopback / (s): spoofing / (b): BFD down / ^down: standby / (e): ETHOAM down / (d): Dampening Suppressed / InUti/OutUti: input utility/output utility；物理 down 显示 down，只有 shutdown 显示 *down", "结论": "已修（原图例写成 *down: The physical layer is down，未连线口也显示 *down）"},
-    {"族": "接口", "命令": "display ip interface brief", "依据": "S 系列命令参考 display ip interface brief 输出示例", "期望": "图例 *down/^down/(l)/(s) + UP/DOWN 计数 4 行 + 列 Interface / IP Address/Mask / Physical / Protocol，交换机只列三层接口（Vlanif、NULL0、MEth、LoopBack）", "结论": "待核对→待改：现为 PHY/Protocol/IP Address/Mask 列且列出全部物理口；该输出被思科 show ip interface brief、H3C 转换、诊断、多处测试解析，改格式需一起改解析，列为下一接手第一件"},
-    {"族": "接口", "命令": "ip address 10.1.1.300 255.255.255.0", "依据": "AR/S 命令参考 ip address", "期望": "Error: Wrong parameter found at '^' position.", "结论": "一致"},
-    {"族": "接口", "命令": "两个 Vlanif 配同网段地址", "依据": "R7 已对齐（三家报错原文）", "期望": "Error: The specified address conflicts with another address.", "结论": "一致"},
-    {"族": "STP", "命令": "stp priority 65536", "依据": "S 系列命令参考 stp priority：0–61440，步长 4096", "期望": "Error: Wrong parameter found at '^' position.", "结论": "已修（原来接受 65536）"},
-    {"族": "STP", "命令": "stp priority 4097", "依据": "同上（非 4096 倍数）", "期望": "报错", "结论": "一致（报 Wrong parameter；真机是否另有专门提示句待核对）"},
-    {"族": "OSPF", "命令": "ospf 65536 / ospf 0", "依据": "AR/S 命令参考 ospf：process-id 1–65535", "期望": "Error: Wrong parameter found at '^' position.", "结论": "已修（原来接受 65536，0 走成未识别）"},
-    {"族": "OSPF", "命令": "ospf timer hello 70000", "依据": "命令参考 ospf timer hello：1–65535", "期望": "Error: Wrong parameter found at '^' position.", "结论": "已修（第三十批）"},
-    {"族": "OSPF", "命令": "display ospf peer（Dead timer / up 时长）", "依据": "命令参考 display ospf peer 输出示例", "期望": "Dead timer due in N sec 随时间倒数", "结论": "已修（第三十批，原来写死 37）"},
-    {"族": "AAA/VTY", "命令": "user-interface vty 0 15", "依据": "S/AR 命令参考 user-interface：VTY 编号 0–14", "期望": "Error: Wrong parameter found at '^' position.", "结论": "已修（原来接受）"},
-    {"族": "AAA/VTY", "命令": "user-interface vty 0 4", "依据": "同上", "期望": "进入 VTY 视图", "结论": "一致"},
-    {"族": "保存/重启", "命令": "save / reboot / display startup / startup saved-configuration", "依据": "R9 与第二十七批（S/AR 命令参考与配置示例原文）", "期望": "见 HANDOFF 1p、1s 节", "结论": "一致"},
-    {"族": "报错原文", "命令": "sysname（缺参数）", "依据": "命令行基础：Incomplete command", "期望": "Error: Incomplete command found at '^' position.", "结论": "一致"},
-    {"族": "VLAN", "命令": "display vlan summary", "依据": "S 系列命令参考 display vlan summary", "期望": "静态/动态 VLAN 统计", "结论": "待核对：模拟器报 The VLAN does not exist.（把 summary 当 VLAN 号），手册输出版式未取到原文，未改"},
-    {"族": "静态路由", "命令": "ip route-static 10.0.0.1 24 NULL0（地址与掩码不匹配）", "依据": "新版 VRP 有自动纠正提示的说法，未找到命令参考原文", "期望": "（待定）", "结论": "待核对：模拟器静默纠正为 10.0.0.0/24"}
-  ]
+ "说明": "H1 华为官方文档对照清单（第三十三批起）。基准：华为官方命令参考 / 配置指南（S 系列 V200R0xx、AR V300R0xx）；eNSP 只用公开操作记录佐证（本环境不能运行 eNSP）。不参考、不抄任何华为专有代码。结论：一致 = 原本就符合；已修 = 本批改正并有回归用例；待核对 = 文档依据不足或未做，列明原因。",
+ "rows": [
+  {
+   "族": "VLAN",
+   "命令": "vlan 4095 / vlan 0",
+   "依据": "S 系列命令参考 vlan：vlan-id 1–4094",
+   "期望": "Error: Wrong parameter found at '^' position.",
+   "结论": "一致"
+  },
+  {
+   "族": "VLAN",
+   "命令": "interface Vlanif 4095",
+   "依据": "S 系列命令参考 interface vlanif：vlan-id 1–4094",
+   "期望": "Error: Wrong parameter found at '^' position.，且不建出 VLAN 4095",
+   "结论": "已修（原来接受并顺带建出 VLAN 4095，导出成 vlan batch … 4094 to 4095）"
+  },
+  {
+   "族": "VLAN",
+   "命令": "undo vlan 1",
+   "依据": "S 系列命令参考 undo vlan：缺省 VLAN 不能删",
+   "期望": "Error: The default VLAN cannot be deleted.",
+   "结论": "一致"
+  },
+  {
+   "族": "接口",
+   "命令": "port default vlan 10 后 port link-type trunk",
+   "依据": "S 系列命令参考 port link-type 使用指南（改类型前先恢复端口缺省 VLAN 配置）；eNSP 公开操作记录回显",
+   "期望": "Error: Please renew the default configurations.",
+   "结论": "已修（原来直接改成功）"
+  },
+  {
+   "族": "接口",
+   "命令": "undo port default vlan 后 port link-type trunk",
+   "依据": "同上",
+   "期望": "成功，无回显",
+   "结论": "一致"
+  },
+  {
+   "族": "接口",
+   "命令": "port trunk allow-pass vlan 4095",
+   "依据": "S 系列命令参考 port trunk allow-pass vlan：1–4094",
+   "期望": "Error: Wrong parameter found at '^' position.",
+   "结论": "一致"
+  },
+  {
+   "族": "接口",
+   "命令": "display interface brief 图例",
+   "依据": "S 系列命令参考 display interface brief 输出示例",
+   "期望": "PHY: Physical / *down: administratively down / (l): loopback / (s): spoofing / (b): BFD down / ^down: standby / (e): ETHOAM down / (d): Dampening Suppressed / InUti/OutUti: input utility/output utility；物理 down 显示 down，只有 shutdown 显示 *down",
+   "结论": "已修（原图例写成 *down: The physical layer is down，未连线口也显示 *down）"
+  },
+  {
+   "族": "接口",
+   "命令": "display ip interface brief",
+   "依据": "S 系列命令参考 display ip interface brief 输出示例",
+   "期望": "图例 *down/^down/(l)/(s) + UP/DOWN 计数 4 行 + 列 Interface / IP Address/Mask / Physical / Protocol，交换机只列三层接口（Vlanif、NULL0、MEth、LoopBack）",
+   "结论": "已修（第三十四批）：原为 PHY/Protocol/IP Address/Mask 列且列出全部物理口；现按示例版式，只列三层接口，含 NULL0，LoopBack/NULL0 协议 up(s)；H3C 改为 Comware 7 版式（Interface/Physical/Protocol/IP address/Mask/VPN instance/Description，接口缩写）。交换机 MEth0/0/1 未列（模拟器无管理口），列宽按示例目测，待真机核对"
+  },
+  {
+   "族": "接口",
+   "命令": "ip address 10.1.1.300 255.255.255.0",
+   "依据": "AR/S 命令参考 ip address",
+   "期望": "Error: Wrong parameter found at '^' position.",
+   "结论": "一致"
+  },
+  {
+   "族": "接口",
+   "命令": "两个 Vlanif 配同网段地址",
+   "依据": "R7 已对齐（三家报错原文）",
+   "期望": "Error: The specified address conflicts with another address.",
+   "结论": "一致"
+  },
+  {
+   "族": "STP",
+   "命令": "stp priority 65536",
+   "依据": "S 系列命令参考 stp priority：0–61440，步长 4096",
+   "期望": "Error: Wrong parameter found at '^' position.",
+   "结论": "已修（原来接受 65536）"
+  },
+  {
+   "族": "STP",
+   "命令": "stp priority 4097",
+   "依据": "同上（非 4096 倍数）",
+   "期望": "报错",
+   "结论": "一致（报 Wrong parameter；真机是否另有专门提示句待核对）"
+  },
+  {
+   "族": "OSPF",
+   "命令": "ospf 65536 / ospf 0",
+   "依据": "AR/S 命令参考 ospf：process-id 1–65535",
+   "期望": "Error: Wrong parameter found at '^' position.",
+   "结论": "已修（原来接受 65536，0 走成未识别）"
+  },
+  {
+   "族": "OSPF",
+   "命令": "ospf timer hello 70000",
+   "依据": "命令参考 ospf timer hello：1–65535",
+   "期望": "Error: Wrong parameter found at '^' position.",
+   "结论": "已修（第三十批）"
+  },
+  {
+   "族": "OSPF",
+   "命令": "display ospf peer（Dead timer / up 时长）",
+   "依据": "命令参考 display ospf peer 输出示例",
+   "期望": "Dead timer due in N sec 随时间倒数",
+   "结论": "已修（第三十批，原来写死 37）"
+  },
+  {
+   "族": "AAA/VTY",
+   "命令": "user-interface vty 0 15",
+   "依据": "S/AR 命令参考 user-interface：VTY 编号 0–14",
+   "期望": "Error: Wrong parameter found at '^' position.",
+   "结论": "已修（原来接受）"
+  },
+  {
+   "族": "AAA/VTY",
+   "命令": "user-interface vty 0 4",
+   "依据": "同上",
+   "期望": "进入 VTY 视图",
+   "结论": "一致"
+  },
+  {
+   "族": "保存/重启",
+   "命令": "save / reboot / display startup / startup saved-configuration",
+   "依据": "R9 与第二十七批（S/AR 命令参考与配置示例原文）",
+   "期望": "见 HANDOFF 1p、1s 节",
+   "结论": "一致"
+  },
+  {
+   "族": "报错原文",
+   "命令": "sysname（缺参数）",
+   "依据": "命令行基础：Incomplete command",
+   "期望": "Error: Incomplete command found at '^' position.",
+   "结论": "一致"
+  },
+  {
+   "族": "VLAN",
+   "命令": "display vlan summary",
+   "依据": "S 系列命令参考 display vlan summary",
+   "期望": "静态/动态 VLAN 统计",
+   "结论": "待核对：模拟器报 The VLAN does not exist.（把 summary 当 VLAN 号），手册输出版式未取到原文，未改"
+  },
+  {
+   "族": "静态路由",
+   "命令": "ip route-static 10.0.0.1 24 NULL0（地址与掩码不匹配）",
+   "依据": "新版 VRP 有自动纠正提示的说法，未找到命令参考原文",
+   "期望": "（待定）",
+   "结论": "待核对：模拟器静默纠正为 10.0.0.0/24"
+  }
+ ]
 }

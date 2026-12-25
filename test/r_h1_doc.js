@@ -31,6 +31,12 @@ setTimeout(() => {
   const ib = X(s, 'display interface brief');
   R['display interface brief 图例原文（*down: administratively down 等 9 行）'] = /^\*down: administratively down$/m.test(ib) && /^\^down: standby$/m.test(ib) && /^InUti\/OutUti: input utility\/output utility$/m.test(ib) && !/physical layer is down/.test(ib);
   R['未连线口显示 down，shutdown 口显示 *down'] = /^GigabitEthernet0\/0\/3\s+down\s/m.test(ib) && /^GigabitEthernet0\/0\/2\s+\*down\s/m.test(ib);
+  X(s, 'system-view'); X(s, 'interface Vlanif10'); X(s, 'ip address 192.168.10.1 24'); X(s, 'return');
+  const ipb = X(s, 'display ip interface brief');
+  R['display ip interface brief 华为版式：图例 + 计数 4 行 + 列头'] = /^\*down: administratively down$/m.test(ipb) && /^The number of interface that is UP in Physical is \d+$/m.test(ipb) && /^Interface\s+IP Address\/Mask\s+Physical\s+Protocol/m.test(ipb);
+  R['display ip interface brief 交换机只列三层接口（无 GigabitEthernet 二层口，有 Vlanif10 与 NULL0 up(s)）'] = !/^GigabitEthernet/m.test(ipb) && /^Vlanif10\s+192\.168\.10\.1\/24\s+down\s+down/m.test(ipb) && /^NULL0\s+unassigned\s+up\s+up\(s\)/m.test(ipb);
+  const h3 = NE.Net.addDevice('S5130', 300, 0); X(h3, 'system-view'); X(h3, 'interface Vlan-interface 1'); X(h3, 'ip address 192.168.2.1 24'); X(h3, 'return');
+  R['H3C display ip interface brief 为 Comware 7 版式（Vlan1 缩写、VPN instance 列）'] = /^Interface\s+Physical\s+Protocol\s+IP address\/Mask\s+VPN instance\s+Description$/m.test(X(h3, 'display ip interface brief')) && /^Vlan1\s+down\s+down\s+192\.168\.2\.1\/24/m.test(X(h3, 'display ip interface brief'));
   R['导出配置无 vlan 4095'] = !/4095/.test(NE.runningConfig(s).join('\n'));
   const doc = JSON.parse(fs.readFileSync(__dirname + '/huawei_doc_check.json', 'utf8'));
   R['对照清单每行都有依据与结论'] = doc.rows.length >= 20 && doc.rows.every((r) => r['依据'] && r['结论']);
