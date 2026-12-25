@@ -1,0 +1,76 @@
+/* R9 补：startup saved-configuration / boot config 指定下次启动文件，重启按指定文件启动 */
+const { JSDOM, VirtualConsole } = require('jsdom'); const fs = require('fs');
+const dom = new JSDOM(fs.readFileSync(__dirname + '/../dist/网络设备模拟器.html', 'utf8'), { runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: new VirtualConsole(), url: 'http://localhost/' });
+setTimeout(() => {
+  const w = dom.window, NE = w.NE, R = {};
+  const X = (d, c) => { const r = NE.execute(d, c) || {}; return (r.lines || []).concat(r.prompt ? [r.prompt] : []).join('\n'); };
+  const XS = (d, l) => l.map((c) => X(d, c)).join('\n');
+  const vl = (d) => NE.runningConfig(d).join('\n');
+  NE.UI.clearAll();
+  // ---------- 华为 ----------
+  const hw = NE.Net.addDevice('S5700', 0, 0);
+  XS(hw, ['system-view', 'sysname HW', 'vlan 10', 'quit', 'return', 'save a.cfg']);
+  let o = X(hw, 'display startup');
+  R['华为 首次 save a.cfg → 成为下次启动文件（display startup Next = flash:/a.cfg）'] = /Next startup saved-configuration file:\s+flash:\/a\.cfg/.test(o);
+  XS(hw, ['system-view', 'vlan 20', 'quit', 'return', 'save b.cfg']);
+  R['华为 save b.cfg 只建文件，下次启动仍是 a.cfg'] = /Next startup saved-configuration file:\s+flash:\/a\.cfg/.test(X(hw, 'display startup'));
+  R['华为 dir 列出 a.cfg 与 b.cfg'] = /a\.cfg/.test(X(hw, 'dir')) && /b\.cfg/.test(X(hw, 'dir'));
+  R['华为 display saved-configuration 显示下次启动文件 a.cfg 内容（无 vlan 20）'] = !/\b20\b/.test(X(hw, 'display saved-configuration').split('\n').filter((l) => /^vlan/.test(l)).join(' '));
+  o = X(hw, 'startup saved-configuration b.cfg');
+  R['华为 startup saved-configuration 回显原文'] = /This operation will take several minutes, please wait/.test(o) && /Info: Succeeded in setting the file for booting system/.test(o);
+  R['华为 display startup Next 改为 flash:/b.cfg'] = /Next startup saved-configuration file:\s+flash:\/b\.cfg/.test(X(hw, 'display startup'));
+  R['华为 文件不存在报错、不改下次启动'] = /Error: The file does not exist\./.test(X(hw, 'startup saved-configuration zz.cfg')) && /flash:\/b\.cfg/.test(X(hw, 'display startup'));
+  R['华为 扩展名不对报错'] = /Error:/.test(X(hw, 'startup saved-configuration abc.txt'));
+  R['华为 非用户视图不认'] = (() => { X(hw, 'system-view'); const r = X(hw, 'startup saved-configuration b.cfg'); X(hw, 'return'); return /Error|Unrecognized/.test(r); })();
+  XS(hw, ['system-view', 'vlan 30', 'quit', 'return', 'reboot', 'n', 'y']);
+  let c = vl(hw).split('\n').filter((l) => /^vlan/.test(l)).join(' ');
+  R['华为 重启按 b.cfg 启动：vlan 10、20 在，未保存的 30 丢失'] = /10/.test(c) && /20/.test(c) && !/30/.test(c);
+  o = X(hw, 'display startup');
+  R['华为 重启后 Startup 与 Next 都是 b.cfg'] = /Startup saved-configuration file:\s+flash:\/b\.cfg/.test(o) && /Next startup saved-configuration file:\s+flash:\/b\.cfg/.test(o);
+  XS(hw, ['startup saved-configuration a.cfg', 'reboot']); XS(hw, ['n', 'y']);
+  c = vl(hw).split('\n').filter((l) => /^vlan/.test(l)).join(' ');
+  R['华为 改回 a.cfg 重启：只有 vlan 10'] = /10/.test(c) && !/20/.test(c);
+  o = X(hw, 'save'); o += X(hw, 'y');
+  R['华为 save 默认文件名为下次启动文件 a.cfg'] = /\[a\.cfg\]/.test(o);
+  X(hw, '');
+  R['华为 文件在重启后仍保留（dir 有 b.cfg）'] = /b\.cfg/.test(X(hw, 'dir'));
+  // ---------- H3C ----------
+  const h3 = NE.Net.addDevice('S5130', 300, 0);
+  XS(h3, ['system-view', 'sysname H3', 'vlan 10', 'quit', 'return', 'save', 'y', '']);
+  o = X(h3, 'display startup');
+  R['H3C 首次 save 存 startup.cfg，display startup 三行原文'] = /Current startup saved-configuration file: NULL/.test(o) && /Next main startup saved-configuration file: flash:\/startup\.cfg/.test(o) && /Next backup startup saved-configuration file: NULL/.test(o);
+  XS(h3, ['system-view', 'vlan 20', 'quit', 'return', 'save lab2.cfg']);
+  R['H3C save lab2.cfg 只建文件，下次主用仍 startup.cfg'] = /Next main startup saved-configuration file: flash:\/startup\.cfg/.test(X(h3, 'display startup'));
+  o = X(h3, 'startup saved-configuration lab2.cfg');
+  R['H3C startup saved-configuration 回显 Please wait ....... Done.'] = /Please wait \.+ Done\./.test(o);
+  R['H3C 只认 .cfg'] = !/Done/.test(X(h3, 'startup saved-configuration lab2.zip'));
+  R['H3C 设备用文件 backup'] = /Done/.test(X(h3, 'startup saved-configuration startup.cfg backup')) && /Next backup startup saved-configuration file: flash:\/startup\.cfg/.test(X(h3, 'display startup'));
+  XS(h3, ['system-view', 'vlan 30', 'quit', 'return', 'reboot', 'n', 'y']);
+  c = vl(h3).split('\n').filter((l) => /^vlan/.test(l)).join(' ');
+  R['H3C 重启按 lab2.cfg 启动：vlan 20 在、30 丢失'] = /20/.test(c) && !/30/.test(c);
+  R['H3C 重启后 Current = flash:/lab2.cfg'] = /Current startup saved-configuration file: flash:\/lab2\.cfg/.test(X(h3, 'display startup'));
+  XS(h3, ['undo startup saved-configuration']);
+  R['H3C undo 后下次主用 NULL'] = /Next main startup saved-configuration file: NULL/.test(X(h3, 'display startup'));
+  // ---------- 思科 ----------
+  const cs = NE.Net.addDevice('ISR4331', 600, 0);
+  XS(cs, ['enable', 'configure terminal', 'hostname CS', 'interface Loopback0', 'ip address 1.1.1.1 255.255.255.255', 'end', 'write memory']);
+  XS(cs, ['configure terminal', 'interface Loopback1', 'ip address 2.2.2.2 255.255.255.255', 'end']);
+  X(cs, 'copy running-config flash:lab1.cfg');
+  R['思科 copy running-config flash:lab1.cfg 问 Destination filename [lab1.cfg]?'] = /Destination filename \[lab1\.cfg\]\?/.test((cs.cisco.pending || {}).prompt || '');
+  o = X(cs, '');
+  R['思科 拷贝完成 bytes copied'] = /bytes copied in/.test(o);
+  XS(cs, ['configure terminal', 'boot config flash:lab1.cfg', 'end', 'write memory']);
+  R['思科 show running-config 有 boot config flash:lab1.cfg（在 boot-start-marker 段内）'] = /boot-start-marker\nboot config flash:lab1\.cfg\nboot-end-marker/.test(X(cs, 'show running-config'));
+  XS(cs, ['configure terminal', 'interface Loopback1', 'no ip address', 'end']);
+  XS(cs, ['configure terminal', 'no interface Loopback1', 'interface Loopback2', 'ip address 3.3.3.3 255.255.255.255', 'end', 'write memory', 'reload', '']);
+  o = X(cs, 'show running-config');
+  R['思科 reload 按 lab1.cfg 启动：Loopback1 在、Loopback2 不在'] = /interface Loopback1/.test(o) && !/interface Loopback2/.test(o);
+  R['思科 reload 后 boot config 仍在'] = /boot config flash:lab1\.cfg/.test(o);
+  XS(cs, ['enable', 'configure terminal', 'no boot config', 'end', 'reload', 'no', '', 'enable']);
+  R['思科 no boot config 后按 startup-config 启动（Loopback2 在）'] = /interface Loopback2/.test(X(cs, 'show running-config'));
+  // ---------- 持久化 ----------
+  const snap = JSON.parse(JSON.stringify(NE.Net.devices.find((d) => d.hostname === 'HW')));
+  R['存档（localStorage/图库）带走文件表与下次启动文件'] = snap.cfgFiles && snap.cfgFiles['a.cfg'] && snap.cfgFiles['b.cfg'] && snap.nextStartup === 'a.cfg';
+  let n = 0, k = Object.keys(R); k.forEach((x) => { console.log((R[x] ? '✔ ' : '✘ ') + x); if (R[x]) n++; });
+  console.log(`R9 补 下次启动文件：${n}/${k.length}`); process.exit(n === k.length ? 0 : 1);
+}, 1500);

@@ -119,6 +119,8 @@
   V('*', 'display acl <编号>', '查看某个 ACL 的规则');
   V('*', 'reboot', '重启设备（没保存的配置会丢）');
   V('*', 'reset saved-configuration', '清空已保存的配置（恢复出厂，慎用）');
+  V('*', 'startup saved-configuration vrpcfg.zip', '指定下次启动用的配置文件（文件须先 save 过；H3C 只认 .cfg，可加 main / backup）');
+  V('*', 'display startup', '查看本次与下次启动用的配置文件');
   V('system-view', 'interface vlanif <id>', '进入 VLAN 三层接口（Vlanif），用来配网关/管理 IP');
   V('system-view', 'undo interface vlanif <id>', '删除 Vlanif 接口');
   V('system-view', 'undo ip route-static <目的> <掩码> <下一跳>', '删除静态路由');

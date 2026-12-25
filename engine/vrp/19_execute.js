@@ -47,7 +47,7 @@
     if (p.kind === 'save-confirm') {
       if (low === 'y' || low === 'yes') {
         dev.cli.pending = { kind: 'save-name' };
-        return { lines: ['Info: Please input the file name(*.cfg, *.zip)[vrpcfg.zip]:'] };
+        return { lines: ['Info: Please input the file name(*.cfg, *.zip)[' + (dev.nextStartup || 'vrpcfg.zip') + ']:'] };
       }
       // 选 n 或直接回车：真实 VRP 静默返回提示符
       return { lines: [] };
@@ -56,7 +56,7 @@
     if (p.kind === 'save-name') {
       dev.savedConfig = E.runningConfig(dev);
       dev.lastSaved = Date.now();
-      dev.savedFile = ans || 'vrpcfg.zip';
+      dev.savedFile = String(ans || dev.nextStartup || (dev.vendor === 'H3C' ? 'startup.cfg' : 'vrpcfg.zip')).replace(/^flash:\/?/i, '');
       return {
         lines: [
           'Now saving the current configuration to the slot 0.',
@@ -190,7 +190,7 @@
         // 直接带文件名（save vrpcfg.cfg）→ 跳过交互
         dev.savedConfig = E.runningConfig(dev);
         dev.lastSaved = Date.now();
-        dev.savedFile = args[1];
+        dev.savedFile = String(args[1]).replace(/^flash:\/?/i, '');
         return {
           lines: [
             'Now saving the current configuration to the slot 0.',

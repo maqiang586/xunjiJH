@@ -8493,7 +8493,7 @@
     if (p.kind === 'save-confirm') {
       if (low === 'y' || low === 'yes') {
         dev.cli.pending = { kind: 'save-name' };
-        return { lines: ['Info: Please input the file name(*.cfg, *.zip)[vrpcfg.zip]:'] };
+        return { lines: ['Info: Please input the file name(*.cfg, *.zip)[' + (dev.nextStartup || 'vrpcfg.zip') + ']:'] };
       }
       // 选 n 或直接回车：真实 VRP 静默返回提示符
       return { lines: [] };
@@ -8502,7 +8502,7 @@
     if (p.kind === 'save-name') {
       dev.savedConfig = E.runningConfig(dev);
       dev.lastSaved = Date.now();
-      dev.savedFile = ans || 'vrpcfg.zip';
+      dev.savedFile = String(ans || dev.nextStartup || (dev.vendor === 'H3C' ? 'startup.cfg' : 'vrpcfg.zip')).replace(/^flash:\/?/i, '');
       return {
         lines: [
           'Now saving the current configuration to the slot 0.',
@@ -8636,7 +8636,7 @@
         // 直接带文件名（save vrpcfg.cfg）→ 跳过交互
         dev.savedConfig = E.runningConfig(dev);
         dev.lastSaved = Date.now();
-        dev.savedFile = args[1];
+        dev.savedFile = String(args[1]).replace(/^flash:\/?/i, '');
         return {
           lines: [
             'Now saving the current configuration to the slot 0.',
@@ -10348,6 +10348,7 @@
  *   @device <序号> <型号key> <x> <y> <主机名>
  *   @os <序号> linux                   ← 可选，只给 Linux 服务器
  *   @cable <序号A> <端口A> <序号B> <端口B>
+ *   @netq <序号A> <端口A> <序号B> <端口B> <单程时延ms> <抖动ms> <丢包%>   ← 连线质量（模拟值，可选；旧版导入会忽略这一行）
  *   @note <x> <y> "<JSON 字符串>"
  *   @zone <x> <y> <宽> <高> <颜色> "<名称>"   ← 分区框（可选）
  *   @end
@@ -10408,6 +10409,7 @@
       if ((m = t.match(/^@device\s+(\d+)\s+(\S+)\s+(-?\d+)\s+(-?\d+)\s+(.+)$/))) topo.devices.push({ idx: +m[1], key: m[2], x: +m[3], y: +m[4], hostname: trim(m[5]) });
       else if ((m = t.match(/^@os\s+(\d+)\s+(\S+)$/))) os[+m[1]] = m[2].toLowerCase();
       else if ((m = t.match(/^@cable\s+(\d+)\s+(\S+)\s+(\d+)\s+(\S+)$/))) topo.cables.push({ a: +m[1], aPort: m[2], b: +m[3], bPort: m[4] });
+      else if ((m = t.match(/^@netq\s+(\d+)\s+(\S+)\s+(\d+)\s+(\S+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)$/))) (topo.netq = topo.netq || []).push({ a: +m[1], aPort: m[2], b: +m[3], bPort: m[4], delay: +m[5], jitter: +m[6], loss: +m[7] });
       else if ((m = t.match(/^@note\s+(-?\d+)\s+(-?\d+)\s+(.+)$/))) {
         var txt = m[3]; try { txt = JSON.parse(txt); } catch (e) { /* 不是 JSON 就当原文 */ }
         topo.notes.push({ x: +m[1], y: +m[2], text: String(txt == null ? '' : txt) });
@@ -10581,6 +10583,8 @@
       var pa = devs[a].ports.filter(function (p) { return p.id === c.aPortId; })[0];
       var pb = devs[b].ports.filter(function (p) { return p.id === c.bPortId; })[0];
       if (pa && pb) out.push('@cable ' + a + ' ' + pa.name + ' ' + b + ' ' + pb.name);
+      var q = c.netq;
+      if (pa && pb && q && (+q.delay || +q.jitter || +q.loss)) out.push('@netq ' + a + ' ' + pa.name + ' ' + b + ' ' + pb.name + ' ' + (+q.delay || 0) + ' ' + (+q.jitter || 0) + ' ' + (+q.loss || 0));
     });
     (N.labels || []).forEach(function (n) {
       if (trim(n.text)) out.push('@note ' + Math.round(n.x) + ' ' + Math.round(n.y) + ' ' + JSON.stringify(String(n.text)));
@@ -10683,6 +10687,14 @@
             if (x[1] !== x[2]) { if (!legacy.has(x[0].id)) legacy.set(x[0].id, new Map()); legacy.get(x[0].id).set(x[1], x[2]); }
           });
         } else warnings.push(A.hostname + ' ' + pa.name + ' ↔ ' + B.hostname + ' ' + pb.name + '：' + ((r && r.message) || '连不上'));
+      });
+      // 连线质量（@netq，模拟值）：按两端设备序号 + 端口名找到连线再写回 cable.netq
+      (parsed.topo.netq || []).forEach(function (q) {
+        var A = byIdx[q.a], B = byIdx[q.b]; if (!A || !B) return;
+        var pa = portOf(A, q.aPort), pb = portOf(B, q.bPort); if (!pa || !pb || !pa.cableId || pa.cableId !== pb.cableId) { warnings.push('连线质量 ' + q.aPort + ' ↔ ' + q.bPort + '：连线不存在，已跳过'); return; }
+        var v = { delay: Math.max(0, Math.min(10000, q.delay)), jitter: Math.max(0, Math.min(10000, q.jitter)), loss: Math.max(0, Math.min(100, q.loss)) };
+        if (root.NEX_NETQ && root.NEX_NETQ.setLink) root.NEX_NETQ.setLink(pa.cableId, v);
+        else { var cb = N.cables.filter(function (x) { return x.id === pa.cableId; })[0]; if (cb) cb.netq = v; }
       });
       (parsed.topo.zones || []).forEach(function (z) {
         N.zones = N.zones || [];
@@ -11070,6 +11082,8 @@
   V('*', 'display acl <编号>', '查看某个 ACL 的规则');
   V('*', 'reboot', '重启设备（没保存的配置会丢）');
   V('*', 'reset saved-configuration', '清空已保存的配置（恢复出厂，慎用）');
+  V('*', 'startup saved-configuration vrpcfg.zip', '指定下次启动用的配置文件（文件须先 save 过；H3C 只认 .cfg，可加 main / backup）');
+  V('*', 'display startup', '查看本次与下次启动用的配置文件');
   V('system-view', 'interface vlanif <id>', '进入 VLAN 三层接口（Vlanif），用来配网关/管理 IP');
   V('system-view', 'undo interface vlanif <id>', '删除 Vlanif 接口');
   V('system-view', 'undo ip route-static <目的> <掩码> <下一跳>', '删除静态路由');
@@ -11267,6 +11281,9 @@
   c('all', 'priv', 'write memory', 'save', '保存配置（华为的 save）');
   c('all', 'priv', 'write', 'save', '保存配置');
   c('all', 'priv', 'copy running-config startup-config', 'copyrs', '保存配置：把运行配置拷到启动配置');
+  c('all', 'priv', 'copy running-config <w>', 'copyf', '把运行配置另存为文件，如 copy running-config flash:lab1.cfg');
+  c('all', 'config', 'boot config <w>', 'bootcfg', '指定下次启动用的配置文件，如 boot config flash:lab1.cfg（文件不在则用 startup-config）');
+  c('all', 'config', 'no boot config', 'bootcfg', '取消指定的启动配置文件，下次用 startup-config');
   c('all', 'priv', 'erase startup-config', 'erase', '清空启动配置（恢复出厂，重启后生效）');
   c('ios', 'priv', 'write erase', 'erase', '清空启动配置');
   c('all', 'priv', 'reload', 'reload', '重启设备（没保存的配置会丢）');
@@ -12425,6 +12442,20 @@
     dev.savedConfig = NE.runningConfig(dev); dev.lastSaved = Date.now();
     return ok(fam(dev) === 'asa' ? ['Building configuration...', 'Cryptochecksum: 3f1c9a2b 7d04e5c1 9a6b2f80 11d3c7e4', '', '2846 bytes copied in 0.210 secs', '[OK]'] : ['Building configuration...', '[OK]']);
   };
+  /* R9 补：copy running-config flash:名 存成文件，boot config 指定下次启动用哪个文件（IOS 配置基础手册 boot config / copy 写法） */
+  R.copyf = function (dev, a) {
+    var dst = a[a.length - 1];
+    if (/^(startup-config|nvram:startup-config)$/i.test(dst)) return R.copyrs(dev);
+    if (!/^(flash|bootflash|disk0|slot0):\/?[\w.\-]+$/i.test(dst)) return ok(['%Error opening ' + dst + ' (Invalid argument)']);
+    var nm = dst.replace(/:\/?/, ':').split(':')[1];
+    dev.cisco.pending = { kind: 'copyf', fs: dst.split(':')[0].toLowerCase(), prompt: 'Destination filename [' + nm + ']? ' }; return ok([]);
+  };
+  R.bootcfg = function (dev, a) {
+    var f = a[a.length - 1];
+    if (/^no$/i.test(a[0])) { dev.cfgBoot = null; return ok([]); }
+    if (!/^(flash|bootflash|disk0|slot0):\/?[\w.\-]+$/i.test(f)) return bad('invalid', a.length - 1);
+    dev.cfgBoot = f.replace(/:\/?/, ':').toLowerCase().replace(/^(\w+):/, '$1:'); return ok([]);
+  };
   R.copyrs = function (dev) { dev.cisco.pending = { kind: 'copy', prompt: 'Destination filename [startup-config]? ' }; return ok([]); };
   R.erase = function (dev) { dev.cisco.pending = { kind: 'erase', prompt: 'Erasing the nvram filesystem will remove all configuration files! Continue? [confirm]' }; return ok([]); };
   R.reload = function (dev) {
@@ -13363,7 +13394,7 @@
     L('!'); L('version 17.9'); L('service timestamps debug datetime msec'); L('service timestamps log datetime msec');
     if (c.pwenc) L('service password-encryption');
     if (dev.type === 'router') L('platform qfp utilization monitor load 80');
-    L('!'); L('hostname ' + dev.hostname); L('!'); L('boot-start-marker'); L('boot-end-marker'); L('!');
+    L('!'); L('hostname ' + dev.hostname); L('!'); L('boot-start-marker'); if (dev.cfgBoot) L('boot config ' + dev.cfgBoot); L('boot-end-marker'); L('!');
     if (c.enable) L(c.enableKind === 'password' ? 'enable password ' + enc(c, c.enable) : 'enable secret ' + secretHash(c.enable));
     if (c.enable) L('!');
     L('no aaa new-model');
@@ -13637,6 +13668,13 @@
       if (ans && ans !== 'startup-config') return { lines: ['%Error opening ' + ans + ' (Permission denied)'] };
       var r = R.save(dev); return r;
     }
+    if (p.kind === 'copyf') {
+      var nm = ans || p.prompt.replace(/^.*\[|\]\? $/g, ''), key = p.fs + ':' + nm;
+      dev.cfgFiles = dev.cfgFiles || {};
+      var txt = runningConfig(dev, true); dev.cfgFiles[key] = { log: c.log.slice(), text: txt };
+      var n = String(Array.isArray(txt) ? txt.join('\n') : txt || '').length;
+      return { lines: [n + ' bytes copied in 0.312 secs (' + Math.round(n / 0.312) + ' bytes/sec)'] };
+    }
     if (p.kind === 'erase') {
       if (low && low !== 'y' && low !== 'yes') return { lines: [] };
       c.startup = []; c.startupText = null; dev.savedConfig = null;
@@ -13660,6 +13698,9 @@
   /* 重启：恢复出厂（保留连线），再把启动配置重放一遍 */
   function doReload(dev) {
     var c = dev.cisco, startup = (c.startup || []).slice(), startupText = c.startupText, savedAt = c.savedAt;
+    // boot config 指定了文件且文件在：按该文件启动；文件不在则退回 NVRAM 的 startup-config
+    var bootF = dev.cfgBoot && dev.cfgFiles && dev.cfgFiles[dev.cfgBoot], keepF = { cfgFiles: dev.cfgFiles, cfgBoot: dev.cfgBoot };
+    var replay = bootF ? bootF.log.slice() : startup;
     var fresh = NE.createDevice(dev.key, dev.x, dev.y);
     Object.keys(fresh).forEach(function (k) {
       if (['id', 'x', 'y', 'ports', 'logs', 'hostname', 'cli', '_mac'].indexOf(k) >= 0) return;
@@ -13668,7 +13709,7 @@
     // LoopBack / Tunnel 等逻辑口是运行中加在 ports 后面的，没连线，重启后去掉
     dev.ports = dev.ports.filter(function (p, i) { return i < fresh.ports.length || (p.cableId && !p.virtual); });
     // 运行中才加上的键（LoopBack、聚合、各协议表等）出厂时没有，重启要清掉
-    Object.keys(dev).forEach(function (k) { if (!(k in fresh) && ['id', 'x', 'y', 'ports', 'logs', 'hostname', 'cli', '_mac', 'cisco', 'vendor', 'key', 'model', 'type'].indexOf(k) < 0 && !/^__/.test(k)) delete dev[k]; });
+    Object.keys(dev).forEach(function (k) { if (!(k in fresh) && ['id', 'x', 'y', 'ports', 'logs', 'hostname', 'cli', '_mac', 'cisco', 'vendor', 'key', 'model', 'type'].indexOf(k) < 0 && !/^__/.test(k) && !(k in keepF)) delete dev[k]; });
     dev.ports.forEach(function (p, i) {
       var f = fresh.ports[i]; if (!f) return;
       Object.keys(f).forEach(function (k) { if (['id', 'cableId', 'name'].indexOf(k) < 0) p[k] = f[k]; });
@@ -13678,10 +13719,11 @@
     var nc = dev.cisco;
     nc.__replay = true;
     var saveNotes = root.NEX && root.NEX.notesOn; if (root.NEX) root.NEX.notesOn = false;
-    startup.forEach(function (x) { Object.keys(x.st).forEach(function (k) { nc[k] = x.st[k]; }); run(dev, x.cmd, true); });
+    Object.keys(keepF).forEach(function (k) { if (keepF[k] !== undefined) dev[k] = keepF[k]; });
+    replay.forEach(function (x) { Object.keys(x.st).forEach(function (k) { nc[k] = x.st[k]; }); run(dev, x.cmd, true); });
     if (root.NEX) root.NEX.notesOn = saveNotes;
     nc.__replay = false;
-    nc.log = startup.slice(); nc.startup = startup; nc.startupText = startupText; nc.savedAt = savedAt; nc.mode = 'user'; nc.bootAt = Date.now();
+    nc.log = replay.slice(); nc.startup = startup; dev.cfgBootUsed = bootF ? dev.cfgBoot : null; nc.startupText = startupText; nc.savedAt = savedAt; nc.mode = 'user'; nc.bootAt = Date.now();
     ['recomputeOspf', 'recomputeRip', 'recomputeStp'].forEach(function (f) { try { NE[f] && NE[f](); } catch (e) {} });
   }
 
@@ -14724,7 +14766,7 @@
   });
   /* 按已保存配置重新启动：恢复出厂（保留连线、主机名、保存的配置），再把保存的配置重放一遍 */
   function rebootFromSaved(dev) {
-    var saved = dev.savedConfig ? dev.savedConfig.slice() : null, keep = { savedConfig: dev.savedConfig, savedFile: dev.savedFile, lastSaved: dev.lastSaved };
+    var saved = dev.savedConfig ? dev.savedConfig.slice() : null, keep = { savedConfig: dev.savedConfig, savedFile: dev.savedFile, lastSaved: dev.lastSaved, cfgFiles: dev.cfgFiles, nextStartup: dev.nextStartup, nextBackup: dev.nextBackup, bootFile: saved ? (dev.nextStartup || dev.savedFile || null) : null };
     var fresh = NE.createDevice(dev.key, dev.x, dev.y);
     Object.keys(fresh).forEach(function (k) { if (['id', 'x', 'y', 'ports', 'logs', 'hostname', 'cli', '_mac'].indexOf(k) < 0) dev[k] = fresh[k]; });
     // LoopBack / Tunnel 等逻辑口是运行中加在 ports 后面的，没连线，重启后去掉
@@ -14750,7 +14792,9 @@
       '    0  -rw-     ' + ('    ' + 41820480).slice(-11) + '  ' + ymd(d) + '  08:00:00   ' + (dev.type === 'router' ? 'ar6100-v300r021.cc' : 's5700-v200r022.cc'),
       '    1  drw-               -  ' + ymd(d) + '  08:00:00   logfile',
       '    2  -rw-          ' + ('     ' + 2268).slice(-5) + '  ' + ymd(d) + '  08:00:00   private-data.txt'];
-    if (saved) rows.push('    3  -rw-          ' + ('     ' + (dev.savedConfig.join('\n').length)).slice(-5) + '  ' + ymd(d) + '  ' + hms(d) + '   ' + saved);
+    // 配置文件：save 存过的每个文件都列出来（startup saved-configuration 可指定其中一个下次启动）
+    var files = dev.cfgFiles && Object.keys(dev.cfgFiles).length ? Object.keys(dev.cfgFiles) : (saved ? [saved] : []);
+    files.forEach(function (f, k) { var body = (dev.cfgFiles && dev.cfgFiles[f]) || dev.savedConfig || []; rows.push('    ' + (3 + k) + '  -rw-          ' + ('     ' + (body.join('\n').length)).slice(-5) + '  ' + ymd(d) + '  ' + hms(d) + '   ' + f); });
     rows.push('', '510,484 KB total available (469,028 KB free)');
     return ok(rows);
   });
@@ -16747,7 +16791,7 @@
       .replace(/Vlanif(\d+)/g, 'Vlan-interface$1').replace(/Eth-Trunk(\d+)/g, 'Bridge-Aggregation$1')
       .replace(/^Please (.+)$/, 'Please $1');
   }
-  function cwErr(lines) {
+  function cwErr(lines, dev) {
     var out = (lines || []).map(function (l) {
       if (typeof l !== 'string') return l;
       // telnet 连不上：Comware 是 Press CTRL+K to abort + Can't connect to the remote host!（H3C 命令手册 telnet 示例）
@@ -16765,7 +16809,7 @@
     for (var z = 0; z + 1 < out.length; z++) if (out[z] === 'The current configuration will be written to the device.' && out[z + 1] === 'Are you sure to continue? (y/n)[n]:') out.splice(z, 2, 'The current configuration will be written to the device. Are you sure? [Y/N]:');
     for (var z2 = 0; z2 < out.length; z2++) {
       if (out[z2] === 'Now saving the current configuration to the slot 0.') out[z2] = 'Validating file. Please wait...';
-      if (/^Info: Please input the file name\(\*\.cfg, \*\.zip\)\[vrpcfg\.zip\]:$/.test(out[z2])) out.splice(z2, 1, 'Please input the file name(*.cfg)[flash:/startup.cfg]', '(To leave the existing filename unchanged, press the enter key):');
+      if (/^Info: Please input the file name\(\*\.cfg, \*\.zip\)\[[^\]]*\]:$/.test(out[z2])) out.splice(z2, 1, 'Please input the file name(*.cfg)[flash:/' + ((dev && dev.nextStartup) || 'startup.cfg') + ']', '(To leave the existing filename unchanged, press the enter key):');
       if (out[z2] === 'Save the configuration successfully.') out[z2] = 'Saved the current configuration to mainboard device successfully.';
     }
     // Comware 顺序是 Trying 在前、Press CTRL+K 在后
@@ -16778,7 +16822,7 @@
     if (!isH3C(dev) || dev.__vrp || (dev.fs && dev.fs.editing)) return prev.apply(this, arguments);
     var line = String(rawLine == null ? '' : rawLine).replace(/\s+/g, ' ').trim();
     // 待答提示（save 确认、文件名等）的回应也按 Comware 原文改写
-    if (dev.cli && dev.cli.pending) { var pr = Object.assign({}, vx(dev, rawLine)); pr.lines = cwErr(pr.lines); return pr; }
+    if (dev.cli && dev.cli.pending) { var pr = Object.assign({}, vx(dev, rawLine)); pr.lines = cwErr(pr.lines, dev); return pr; }
     // display 带 | include / begin / exclude
     var pipe = null, pm = line.match(/^(.*?)\s*\|\s*(include|exclude|begin|in|ex|be)\s+(.+)$/i);
     if (pm && /^(display|dis)\b/i.test(pm[1])) { line = pm[1]; pipe = { k: pm[2].charAt(0).toLowerCase(), re: new RegExp(pm[3].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') }; }
@@ -16808,7 +16852,7 @@
     if (/^ping\b/i.test(line)) res.lines = cwPing(res.lines);
     // 语义报错去掉 Error: 前缀后，靠 failed 标记告诉导入 / 测试“这条没生效”
     if ((res.lines || []).some(function (l) { return typeof l === 'string' && /^Error: /.test(l); })) res.failed = true;
-    res.lines = cwErr(res.lines);
+    res.lines = cwErr(res.lines, dev);
     // 中文备注（默认开）：先按 H3C 原写法找，找不到再按落地的华为写法找
     var NX = root.NEX;
     if (NX && NX.notesOn && NX.noteFor && line && !res.failed && !/\?$/.test(line) && !/^(y|n|yes|no)$/i.test(line) && !(dev.cli && dev.cli.pending)
@@ -17237,7 +17281,9 @@
       return ok(b.map(function (k) { return ' NQA entry(' + X(dev).blk[k].head.replace(/^nqa (test-instance|entry) /, '').replace(' ', ', ') + ') :testflag is inactive ,testtype is icmp'; }).concat(['  1 . Test 1 result   The test is finished', '   Send operation times: 3              Receive response times: 3', '   Completion:success                   RTD OverThresholds number: 0', '   Min/Max/Average Completion Time: 1/3/2']));
     });
     cmd('*', /^display startup$/i, function (dev) {
-      return ok(['MainBoard:', '  Configured startup system software:        flash:/' + (isH3C(dev) ? 'S5130EI-CMW710-R3208P08.ipe' : dev.model.replace(/\W/g, '') + '-V200R010C10SPC500.cc'), '  Startup system software:                   flash:/' + (isH3C(dev) ? 'S5130EI-CMW710-R3208P08.ipe' : dev.model.replace(/\W/g, '') + '-V200R010C10SPC500.cc'), '  Next startup system software:              flash:/' + (isH3C(dev) ? 'S5130EI-CMW710-R3208P08.ipe' : dev.model.replace(/\W/g, '') + '-V200R010C10SPC500.cc'), '  Startup saved-configuration file:          flash:/vrpcfg.zip', '  Next startup saved-configuration file:     flash:/vrpcfg.zip', '  Startup paf file:                          default', '  Startup patch package:                     NULL']);
+      // H3C Comware 7 原文（H3C 配置文件管理命令参考 display startup 示例）
+      if (isH3C(dev)) return ok([' Current startup saved-configuration file: ' + (dev.bootFile ? 'flash:/' + dev.bootFile : 'NULL'), ' Next main startup saved-configuration file: ' + (dev.nextStartup ? 'flash:/' + dev.nextStartup : 'NULL'), ' Next backup startup saved-configuration file: ' + (dev.nextBackup ? 'flash:/' + dev.nextBackup : 'NULL')]);
+      return ok(['MainBoard:', '  Configured startup system software:        flash:/' + (isH3C(dev) ? 'S5130EI-CMW710-R3208P08.ipe' : dev.model.replace(/\W/g, '') + '-V200R010C10SPC500.cc'), '  Startup system software:                   flash:/' + (isH3C(dev) ? 'S5130EI-CMW710-R3208P08.ipe' : dev.model.replace(/\W/g, '') + '-V200R010C10SPC500.cc'), '  Next startup system software:              flash:/' + (isH3C(dev) ? 'S5130EI-CMW710-R3208P08.ipe' : dev.model.replace(/\W/g, '') + '-V200R010C10SPC500.cc'), '  Startup saved-configuration file:          ' + (dev.bootFile ? 'flash:/' + dev.bootFile : 'NULL'), '  Next startup saved-configuration file:     ' + (dev.nextStartup ? 'flash:/' + dev.nextStartup : 'NULL'), '  Startup paf file:                          default', '  Startup patch package:                     NULL']);
     });
     cmd('*', /^display patch-information$/i, function () { return ok(['Info: No patch exists.', 'The state of the patch state file is: Idle', 'The current state is: Idle']); });
     cmd('*', /^compare configuration$/i, function (dev) {
@@ -29785,6 +29831,58 @@ window.NEX_CLI_GAP = [{"厂商":"华为","视图":"用户视图","命令":"displ
   }
   setInterval(function () { try { sync(); } catch (e) {} }, 300);
   NE.LicUI = { sync: sync };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* ===== R9 补：下次启动配置文件 startup saved-configuration（H）（startup_cfg.js） · Copyright (c) 2026 MQ ===== */
+/* R9 补：下次启动配置文件（startup saved-configuration）· Copyright (c) 2026 MQ
+ * 华为 / H3C：save 存过的文件都记在 dev.cfgFiles（文件名 → 配置行），dev.nextStartup 是下次启动文件，
+ * 恒有 dev.savedConfig = cfgFiles[nextStartup]（重启、display saved-configuration、重启前比对都沿用它）。
+ * 依据：华为 S/AR 命令参考 startup saved-configuration（文件须存在，扩展名 .zip/.cfg，用户视图）及示例回显
+ *   "This operation will take several minutes, please wait....." / "Info: Succeeded in setting the file for booting system"；
+ *   display startup 的 Startup / Next startup saved-configuration file 两行（未指定为 NULL）。
+ *   H3C Comware 7 配置文件管理命令参考：startup saved-configuration cfgfile [ backup | main ]，仅 .cfg，示例回显 "Please wait ....... Done."；
+ *   save 带文件名只建文件、不改下次启动文件；display startup 三行 Current / Next main / Next backup。
+ * 文件不存在时的报错原文没找到手册依据，写成 HANDOFF「待真机核对」。 */
+(function (root) {
+  var NE = root.NE; if (!NE || !NE.execute) return;
+  var prev = NE.execute;
+  function norm(f) { return String(f || '').replace(/^flash:\/?/i, ''); }
+  function isCw(d) { return d.vendor === 'H3C'; }
+  function inUser(d) { return d.cli && d.cli.view === 'user-view'; }
+  function lines(a) { return { lines: a }; }
+  NE.execute = function (dev, raw) {
+    if (!dev || dev.vendor === 'Cisco' || dev.type === 'pc' || dev.type === 'server' || dev.cisco || (dev.fs && dev.fs.editing)) return prev.apply(this, arguments);
+    var line = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
+    if (!(dev.cli && dev.cli.pending) && inUser(dev)) {
+      var m = line.match(/^st(?:a(?:r(?:t(?:up?)?)?)?)? s(?:a(?:v(?:e(?:d(?:-(?:c\w*)?)?)?)?)?)? (\S+)(?: (main|backup))?$/i);
+      var u = /^undo st\S* s\S*$/i.test(line);
+      if (m || u) {
+        var cw = isCw(dev);
+        dev.cfgFiles = dev.cfgFiles || {};
+        if (dev.savedConfig && dev.savedFile && !dev.cfgFiles[norm(dev.savedFile)]) dev.cfgFiles[norm(dev.savedFile)] = dev.savedConfig.slice();
+        if (u) { dev.nextStartup = null; dev.nextBackup = null; dev.savedConfig = null; return lines(cw ? [] : ['Info: Succeeded in clearing the configuration for booting system.']); }
+        var f = norm(m[1]);
+        if (cw ? !/\.cfg$/i.test(f) : !/\.(cfg|zip|dat)$/i.test(f)) return lines([cw ? 'The file must be a .cfg file.' : 'Error: The file name is invalid. The extension must be .zip or .cfg.']);
+        if (!dev.cfgFiles[f]) return lines([cw ? 'The file does not exist.' : 'Error: The file does not exist.']);
+        if (cw && /^backup$/i.test(m[2] || '')) { dev.nextBackup = f; return lines(['Please wait ....... Done.']); }
+        dev.nextStartup = f; dev.savedFile = f; dev.savedConfig = dev.cfgFiles[f].slice();
+        return lines(cw ? ['Please wait ....... Done.'] : ['This operation will take several minutes, please wait.....', 'Info: Succeeded in setting the file for booting system']);
+      }
+    }
+    var ls = dev.lastSaved, had = !!dev.savedConfig;
+    var r = prev.apply(this, arguments);
+    if (dev.lastSaved !== ls && dev.savedConfig) {
+      var F = norm(dev.savedFile) || (isCw(dev) ? 'startup.cfg' : 'vrpcfg.zip');
+      dev.cfgFiles = dev.cfgFiles || {}; dev.cfgFiles[F] = dev.savedConfig.slice();
+      if (!dev.nextStartup || F === dev.nextStartup || (!isCw(dev) && !dev.cfgFiles[dev.nextStartup])) { dev.nextStartup = F; dev.savedFile = F; }
+      else { dev.savedConfig = dev.cfgFiles[dev.nextStartup].slice(); dev.savedFile = dev.nextStartup; }
+    } else if (had && !dev.savedConfig) { dev.nextStartup = null; dev.nextBackup = null; }
+    // H3C：主用文件没有了、备用在 → 下次按备用启动（命令参考 main 参数说明）
+    if (isCw(dev) && !dev.savedConfig && dev.nextBackup && dev.cfgFiles && dev.cfgFiles[dev.nextBackup]) dev.savedConfig = dev.cfgFiles[dev.nextBackup].slice();
+    return r;
+  };
 })(typeof window !== 'undefined' ? window : this);
 
 </script>

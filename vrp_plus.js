@@ -735,7 +735,7 @@
   });
   /* 按已保存配置重新启动：恢复出厂（保留连线、主机名、保存的配置），再把保存的配置重放一遍 */
   function rebootFromSaved(dev) {
-    var saved = dev.savedConfig ? dev.savedConfig.slice() : null, keep = { savedConfig: dev.savedConfig, savedFile: dev.savedFile, lastSaved: dev.lastSaved };
+    var saved = dev.savedConfig ? dev.savedConfig.slice() : null, keep = { savedConfig: dev.savedConfig, savedFile: dev.savedFile, lastSaved: dev.lastSaved, cfgFiles: dev.cfgFiles, nextStartup: dev.nextStartup, nextBackup: dev.nextBackup, bootFile: saved ? (dev.nextStartup || dev.savedFile || null) : null };
     var fresh = NE.createDevice(dev.key, dev.x, dev.y);
     Object.keys(fresh).forEach(function (k) { if (['id', 'x', 'y', 'ports', 'logs', 'hostname', 'cli', '_mac'].indexOf(k) < 0) dev[k] = fresh[k]; });
     // LoopBack / Tunnel 等逻辑口是运行中加在 ports 后面的，没连线，重启后去掉
@@ -761,7 +761,9 @@
       '    0  -rw-     ' + ('    ' + 41820480).slice(-11) + '  ' + ymd(d) + '  08:00:00   ' + (dev.type === 'router' ? 'ar6100-v300r021.cc' : 's5700-v200r022.cc'),
       '    1  drw-               -  ' + ymd(d) + '  08:00:00   logfile',
       '    2  -rw-          ' + ('     ' + 2268).slice(-5) + '  ' + ymd(d) + '  08:00:00   private-data.txt'];
-    if (saved) rows.push('    3  -rw-          ' + ('     ' + (dev.savedConfig.join('\n').length)).slice(-5) + '  ' + ymd(d) + '  ' + hms(d) + '   ' + saved);
+    // 配置文件：save 存过的每个文件都列出来（startup saved-configuration 可指定其中一个下次启动）
+    var files = dev.cfgFiles && Object.keys(dev.cfgFiles).length ? Object.keys(dev.cfgFiles) : (saved ? [saved] : []);
+    files.forEach(function (f, k) { var body = (dev.cfgFiles && dev.cfgFiles[f]) || dev.savedConfig || []; rows.push('    ' + (3 + k) + '  -rw-          ' + ('     ' + (body.join('\n').length)).slice(-5) + '  ' + ymd(d) + '  ' + hms(d) + '   ' + f); });
     rows.push('', '510,484 KB total available (469,028 KB free)');
     return ok(rows);
   });

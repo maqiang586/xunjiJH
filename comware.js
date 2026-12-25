@@ -301,7 +301,7 @@
       .replace(/Vlanif(\d+)/g, 'Vlan-interface$1').replace(/Eth-Trunk(\d+)/g, 'Bridge-Aggregation$1')
       .replace(/^Please (.+)$/, 'Please $1');
   }
-  function cwErr(lines) {
+  function cwErr(lines, dev) {
     var out = (lines || []).map(function (l) {
       if (typeof l !== 'string') return l;
       // telnet 连不上：Comware 是 Press CTRL+K to abort + Can't connect to the remote host!（H3C 命令手册 telnet 示例）
@@ -319,7 +319,7 @@
     for (var z = 0; z + 1 < out.length; z++) if (out[z] === 'The current configuration will be written to the device.' && out[z + 1] === 'Are you sure to continue? (y/n)[n]:') out.splice(z, 2, 'The current configuration will be written to the device. Are you sure? [Y/N]:');
     for (var z2 = 0; z2 < out.length; z2++) {
       if (out[z2] === 'Now saving the current configuration to the slot 0.') out[z2] = 'Validating file. Please wait...';
-      if (/^Info: Please input the file name\(\*\.cfg, \*\.zip\)\[vrpcfg\.zip\]:$/.test(out[z2])) out.splice(z2, 1, 'Please input the file name(*.cfg)[flash:/startup.cfg]', '(To leave the existing filename unchanged, press the enter key):');
+      if (/^Info: Please input the file name\(\*\.cfg, \*\.zip\)\[[^\]]*\]:$/.test(out[z2])) out.splice(z2, 1, 'Please input the file name(*.cfg)[flash:/' + ((dev && dev.nextStartup) || 'startup.cfg') + ']', '(To leave the existing filename unchanged, press the enter key):');
       if (out[z2] === 'Save the configuration successfully.') out[z2] = 'Saved the current configuration to mainboard device successfully.';
     }
     // Comware 顺序是 Trying 在前、Press CTRL+K 在后
@@ -332,7 +332,7 @@
     if (!isH3C(dev) || dev.__vrp || (dev.fs && dev.fs.editing)) return prev.apply(this, arguments);
     var line = String(rawLine == null ? '' : rawLine).replace(/\s+/g, ' ').trim();
     // 待答提示（save 确认、文件名等）的回应也按 Comware 原文改写
-    if (dev.cli && dev.cli.pending) { var pr = Object.assign({}, vx(dev, rawLine)); pr.lines = cwErr(pr.lines); return pr; }
+    if (dev.cli && dev.cli.pending) { var pr = Object.assign({}, vx(dev, rawLine)); pr.lines = cwErr(pr.lines, dev); return pr; }
     // display 带 | include / begin / exclude
     var pipe = null, pm = line.match(/^(.*?)\s*\|\s*(include|exclude|begin|in|ex|be)\s+(.+)$/i);
     if (pm && /^(display|dis)\b/i.test(pm[1])) { line = pm[1]; pipe = { k: pm[2].charAt(0).toLowerCase(), re: new RegExp(pm[3].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') }; }
@@ -362,7 +362,7 @@
     if (/^ping\b/i.test(line)) res.lines = cwPing(res.lines);
     // 语义报错去掉 Error: 前缀后，靠 failed 标记告诉导入 / 测试“这条没生效”
     if ((res.lines || []).some(function (l) { return typeof l === 'string' && /^Error: /.test(l); })) res.failed = true;
-    res.lines = cwErr(res.lines);
+    res.lines = cwErr(res.lines, dev);
     // 中文备注（默认开）：先按 H3C 原写法找，找不到再按落地的华为写法找
     var NX = root.NEX;
     if (NX && NX.notesOn && NX.noteFor && line && !res.failed && !/\?$/.test(line) && !/^(y|n|yes|no)$/i.test(line) && !(dev.cli && dev.cli.pending)

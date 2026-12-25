@@ -23,6 +23,9 @@
   c('all', 'priv', 'write memory', 'save', '保存配置（华为的 save）');
   c('all', 'priv', 'write', 'save', '保存配置');
   c('all', 'priv', 'copy running-config startup-config', 'copyrs', '保存配置：把运行配置拷到启动配置');
+  c('all', 'priv', 'copy running-config <w>', 'copyf', '把运行配置另存为文件，如 copy running-config flash:lab1.cfg');
+  c('all', 'config', 'boot config <w>', 'bootcfg', '指定下次启动用的配置文件，如 boot config flash:lab1.cfg（文件不在则用 startup-config）');
+  c('all', 'config', 'no boot config', 'bootcfg', '取消指定的启动配置文件，下次用 startup-config');
   c('all', 'priv', 'erase startup-config', 'erase', '清空启动配置（恢复出厂，重启后生效）');
   c('ios', 'priv', 'write erase', 'erase', '清空启动配置');
   c('all', 'priv', 'reload', 'reload', '重启设备（没保存的配置会丢）');

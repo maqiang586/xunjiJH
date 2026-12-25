@@ -7,6 +7,7 @@
  *   @device <序号> <型号key> <x> <y> <主机名>
  *   @os <序号> linux                   ← 可选，只给 Linux 服务器
  *   @cable <序号A> <端口A> <序号B> <端口B>
+ *   @netq <序号A> <端口A> <序号B> <端口B> <单程时延ms> <抖动ms> <丢包%>   ← 连线质量（模拟值，可选；旧版导入会忽略这一行）
  *   @note <x> <y> "<JSON 字符串>"
  *   @zone <x> <y> <宽> <高> <颜色> "<名称>"   ← 分区框（可选）
  *   @end
@@ -67,6 +68,7 @@
       if ((m = t.match(/^@device\s+(\d+)\s+(\S+)\s+(-?\d+)\s+(-?\d+)\s+(.+)$/))) topo.devices.push({ idx: +m[1], key: m[2], x: +m[3], y: +m[4], hostname: trim(m[5]) });
       else if ((m = t.match(/^@os\s+(\d+)\s+(\S+)$/))) os[+m[1]] = m[2].toLowerCase();
       else if ((m = t.match(/^@cable\s+(\d+)\s+(\S+)\s+(\d+)\s+(\S+)$/))) topo.cables.push({ a: +m[1], aPort: m[2], b: +m[3], bPort: m[4] });
+      else if ((m = t.match(/^@netq\s+(\d+)\s+(\S+)\s+(\d+)\s+(\S+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)$/))) (topo.netq = topo.netq || []).push({ a: +m[1], aPort: m[2], b: +m[3], bPort: m[4], delay: +m[5], jitter: +m[6], loss: +m[7] });
       else if ((m = t.match(/^@note\s+(-?\d+)\s+(-?\d+)\s+(.+)$/))) {
         var txt = m[3]; try { txt = JSON.parse(txt); } catch (e) { /* 不是 JSON 就当原文 */ }
         topo.notes.push({ x: +m[1], y: +m[2], text: String(txt == null ? '' : txt) });
@@ -240,6 +242,8 @@
       var pa = devs[a].ports.filter(function (p) { return p.id === c.aPortId; })[0];
       var pb = devs[b].ports.filter(function (p) { return p.id === c.bPortId; })[0];
       if (pa && pb) out.push('@cable ' + a + ' ' + pa.name + ' ' + b + ' ' + pb.name);
+      var q = c.netq;
+      if (pa && pb && q && (+q.delay || +q.jitter || +q.loss)) out.push('@netq ' + a + ' ' + pa.name + ' ' + b + ' ' + pb.name + ' ' + (+q.delay || 0) + ' ' + (+q.jitter || 0) + ' ' + (+q.loss || 0));
     });
     (N.labels || []).forEach(function (n) {
       if (trim(n.text)) out.push('@note ' + Math.round(n.x) + ' ' + Math.round(n.y) + ' ' + JSON.stringify(String(n.text)));
@@ -342,6 +346,14 @@
             if (x[1] !== x[2]) { if (!legacy.has(x[0].id)) legacy.set(x[0].id, new Map()); legacy.get(x[0].id).set(x[1], x[2]); }
           });
         } else warnings.push(A.hostname + ' ' + pa.name + ' ↔ ' + B.hostname + ' ' + pb.name + '：' + ((r && r.message) || '连不上'));
+      });
+      // 连线质量（@netq，模拟值）：按两端设备序号 + 端口名找到连线再写回 cable.netq
+      (parsed.topo.netq || []).forEach(function (q) {
+        var A = byIdx[q.a], B = byIdx[q.b]; if (!A || !B) return;
+        var pa = portOf(A, q.aPort), pb = portOf(B, q.bPort); if (!pa || !pb || !pa.cableId || pa.cableId !== pb.cableId) { warnings.push('连线质量 ' + q.aPort + ' ↔ ' + q.bPort + '：连线不存在，已跳过'); return; }
+        var v = { delay: Math.max(0, Math.min(10000, q.delay)), jitter: Math.max(0, Math.min(10000, q.jitter)), loss: Math.max(0, Math.min(100, q.loss)) };
+        if (root.NEX_NETQ && root.NEX_NETQ.setLink) root.NEX_NETQ.setLink(pa.cableId, v);
+        else { var cb = N.cables.filter(function (x) { return x.id === pa.cableId; })[0]; if (cb) cb.netq = v; }
       });
       (parsed.topo.zones || []).forEach(function (z) {
         N.zones = N.zones || [];

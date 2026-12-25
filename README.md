@@ -7,7 +7,7 @@
 ## ⬇ 下载（先用起来）
 | 版本 | 文件 | 怎么用 |
 |---|---|---|
-| **Windows 软件 v0.25.0**（2026-12-25，含真机对齐 R1–R13） | [download/NetSim-win64-v0.25.0.zip](download/NetSim-win64-v0.25.0.zip)（约 98 MB） | 解压整个文件夹 → 双击 `NetSim.exe` |
+| **Windows 软件 v0.26.0**（2026-12-25，含真机对齐 R1–R13、License 演示开关、下次启动文件、连线质量随导出带走） | [download/NetSim-win64-v0.26.0.zip](download/NetSim-win64-v0.26.0.zip)（约 98 MB） | 解压整个文件夹 → 双击 `NetSim.exe` |
 | 单文件网页版（同一版本） | [download/网络设备模拟器.html](download/网络设备模拟器.html)（约 1.8 MB，随每批更新） | 下载后用 Edge / Chrome 打开 |
 
 - 打开 GitHub 上的文件页后点右侧「Download raw file」（下载图标）即可下载。旧版发布说明见 [Releases v0.14.0](https://github.com/maqiang586/xunjiJH/releases/tag/v0.14.0)。

@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-25 17:50（北京时间）
+最后更新：2026-12-25 18:50（北京时间）
 
 ## 0. 工作队列（主人 2026-12-25 16:18 排定，做完一批自动接下一批，额度到 85% 前交接停）
 | # | 批次 | 状态 |
@@ -16,6 +16,7 @@
 | 6 | 网页细节与最终单文件版 | 已完成 ✅：选中连线出「连线质量（模拟值）」面板（时延 / 抖动 / 丢包，调 NEX_NETQ.setLink，全 0 = 不设置，netq_ui.js，e2e_netq_ui 7/7）；华为 shutdown 口 `display interface` 首行改为 `current state : Administratively DOWN`（小哈 R11 转来的差异，已一致）；单文件 release/网络设备模拟器_20261225b.html = download/网络设备模拟器.html |
 | 7 | 更新 HANDOFF，附统计表和额度 | 已完成 ✅（2026-12-25 17:20，见 1q 节）；之后小哈新 PR 到了按第 5 批流程做 |
 | 6b | 收尾小批（主人 17:29）：License 演示开关界面入口、修 HANDOFF 过时处、回归、最终单文件 | 已完成 ✅（第二十六批，见 1r 节） |
+| 6c | 主人 18:27：R9 遗留 startup saved-configuration、连线质量进导出/图库、回归、Windows v0.26.0 | 已完成 ✅（第二十七批，见 1s 节） |
 接手顺序：从表里第一个「未开始 / 进行中 / 部分」往下做；每批推 GitHub 并更新本表。
 额度规矩（主人 2026-12-25 16:58）：按月额度做完为止，不在 85% 停；只有实在到顶前才推 GitHub、写 HANDOFF 再停。
 
@@ -74,7 +75,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 | R6 | 思科 IOS / ASA：`show running-config` 顺序与缺省行（`!` 分隔、`no shutdown` 呈现）、`show ip interface brief` / `show vlan brief` / `show ip route` 格式、ASA nameif/security-level | 输出逐行对照；思科 262/263 不回退 | 已完成 ✅（第二十批） |
 | R7 | 报错与提示原文：三家报错全面核对（A 批对照表 typical 20 格逐条按手册定稿），不自创说法 | ERRORS_TABLE 每格有依据；cw_err、a6_check、sim_check 全过 | 已完成 ✅（第二十一批；H3C 部分原文待真机核对，见 1m） |
 | R8 | 配置可搬真机：导出配置自检（按厂商语法逐行校验、默认值不重复写、视图顺序正确），出一份「上真机前核对清单」 | 33 实验导出全部过自检；清单写进 README | 已完成 ✅（第二十二批） |
-| R9 | 重启与保存：`save` / `write memory` 落盘、`reboot` / `reload` 后从已保存配置启动、未保存的改动丢失、重启前「配置已更改，是否保存」提示、`display saved-configuration` / `show startup-config`、`startup saved-configuration` 指定下次启动文件 | 改配置→不保存→重启→配置回到上次保存；保存后重启不变；三家提示原文对照手册；导出/图库存的是运行配置还是保存配置写清 | 已完成 ✅（第二十四批；浏览器路径 e2e_reboot 14/14 第二十五批；`startup saved-configuration` 指定下次启动文件未做） |
+| R9 | 重启与保存：`save` / `write memory` 落盘、`reboot` / `reload` 后从已保存配置启动、未保存的改动丢失、重启前「配置已更改，是否保存」提示、`display saved-configuration` / `show startup-config`、`startup saved-configuration` 指定下次启动文件 | 改配置→不保存→重启→配置回到上次保存；保存后重启不变；三家提示原文对照手册；导出/图库存的是运行配置还是保存配置写清 | 已完成 ✅（第二十四批；浏览器路径 e2e_reboot 14/14 第二十五批；`startup saved-configuration` / 思科 `boot config` 指定下次启动文件第二十七批） |
 | R10 | 固件版本与 License：`display version` / `show version` 按真机格式（版本号、补丁、运行时间、型号、内存/Flash 行）随型号变化；`display license` / `show license`；未授权功能（如 AR 的部分高级特性、防火墙 IPS）给真机式受限提示 | 三家版本输出逐行对照手册样例；运行时间随模拟时间增长；受限提示原文有依据 | 已完成 ✅（小哈 PR #2 nex_ops/nex_ver.js，第二十三批集成；License 演示开关界面入口 lic_ui.js 第二十六批） |
 | R11 | 日志与告警：`display logbuffer` / `display trapbuffer` / `show logging` 格式（时间戳、模块/级别/助记符）；端口 up/down、OSPF 邻居变化、STP 拓扑变化、登录/配置变更等常见日志按真机原文生成；`info-center` / `logging` 级别过滤生效 | 拔线、改配置、邻居变化各产生一条真机格式日志；级别过滤对照手册；Syslog 服务器收到同样内容 | 已完成 ✅（小哈 PR #1 nex_hw/nex_log.js，第二十三批集成） |
 | R12 | 硬件端口与光模块：`display interface` / `show interfaces` 的物理状态、速率、双工、协商、MTU、计数器格式；光口 `display transceiver` / `show interfaces transceiver` 的模块类型、波长、收发光功率、温度（模拟值）；电源/风扇/温度 `display device` / `show environment` | 输出格式逐行对照；拔线/shutdown 状态变化正确；光功率标注为模拟值 | 已完成 ✅（小哈 PR #1 nex_hw/nex_port.js，第二十三批集成；华为 shutdown 口 Administratively DOWN 第二十五批修） |
@@ -88,6 +89,18 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 重启保存：保存/重启/丢失行为按真机（R9）；重启按瞬时完成，不模拟启动耗时与 BootROM 交互。
 - 协议定时器按简化处理（收敛瞬时）；大规模表项容量不模拟；加密只模拟协商结果；SNMP/NTP/Syslog/AAA 只在拓扑内通信；版本间细小差异以基准版本为准。
 - 安排顺序理由：先做二层/三层/安全（R1–R8，配置能不能直接上真机，影响最大）；R9 重启保存紧随其后（影响「配置是否丢」）；R10–R12 是显示类，改动独立、风险小；R13 时延丢包会动 ping 回显，放最后并保证默认值下实验结果不变。
+
+## 1s. 第二十七批：下次启动文件 + 连线质量持久化（2026-12-25 18:50 北京时间）
+- startup_cfg.js（新，接在 lic_ui.js 后）：华为/H3C save 存过的文件都记在 dev.cfgFiles，dev.nextStartup 为下次启动文件，恒有 savedConfig = cfgFiles[nextStartup]，重启按它启动。
+  - 华为（依据：S/AR 命令参考 startup saved-configuration，用户视图，文件须存在，.zip/.cfg；回显 `This operation will take several minutes, please wait.....` / `Info: Succeeded in setting the file for booting system`）；`display startup` 的 Startup / Next startup saved-configuration file 随之变（未指定 NULL）；`save` 默认文件名改为下次启动文件；`save x.cfg` 首次存时成为下次启动文件，之后只建文件；`dir` 列全部配置文件；`undo startup saved-configuration`。
+  - H3C（依据：Comware 7 配置文件管理命令参考）：只认 .cfg，`[ main | backup ]`，回显 `Please wait ....... Done.`；`display startup` 三行 Current / Next main / Next backup；`save 文件名` 只建文件不改下次启动；主用没有时用备用。
+  - 思科：`copy running-config flash:x.cfg`（问 `Destination filename [x.cfg]?`，回 `N bytes copied in …`）；全局 `boot config flash:x.cfg` / `no boot config`，show running-config 写在 boot-start-marker 段内；reload 时文件在就按文件启动，不在用 startup-config。
+  - engine/vrp/19_execute.js save 默认名、comware.js 文件名提示、ext_cmds.js display startup、vrp_plus.js 重启保留文件表与 dir、hark_cisco.js copyf/bootcfg/doReload、cmdlib_cisco.js / cmdlib_vrp.js 命令表。
+  - 验收 test/r9b_startup.js 29/29。
+- 连线质量持久化：cfg_io.js 导出文本对设了质量的连线多写一行 `@netq 序号A 端口A 序号B 端口B 时延 抖动 丢包`（旧版导入忽略这一行），导入时按两端端口找到连线写回 cable.netq；本地存档与拓扑图库本来就整份存连线对象，已核实带走。验收 test/e2e_persist_b27.py 17/17（导出、导入恢复、旧格式、坏行跳过、R8 自检不变、localStorage 恢复、图库打开恢复、面板读回、下次启动文件随图库保留）。
+- 全量回归：743 条 742/743；扩展 382/382（华为 123、H3C 84、思科 175）、往返 3/3；33/33、差异 0、H3C ping 6/6；场景 10/10；诊断 84/84；三模块 520/520；A 批 58/58；引擎对照、模拟器对照一致；ACL 3/3；A6 8/8；R1–R9 14/20/17/17/16/16/27/5/22、R9 补 29/29；R11+R12 71/71；R10+R13 51/53（小哈测试第 27 行待改）；e2e 撤销重做 29/29（首轮 28/29 偶发，重跑过）、命令行 6/6、拓扑模块 35/35、拓扑编辑 41/41、双击 30/30、图库 21/21、页面 19/19、重启保存 14/14、连线质量 7/7、License 10/10、持久化 17/17、分区持久化通过。
+- Windows v0.26.0：download/NetSim-win64-v0.26.0.zip（102,184,179 字节，sha256 前16位 78a1d4455318eb9d），已删 v0.25.0；Electron 33.2.1，未签名，未在真 Windows 实测。最终单文件 release/网络设备模拟器_20261225d.html。
+- 待真机核对（新增）：华为/H3C 指定不存在文件、扩展名不对的报错原文（现为 `Error: The file does not exist.` / `The file does not exist.` 等，无手册依据）；华为 `save 别名` 在已有下次启动文件时是否另有提示；华为 undo 回显；思科 boot config 是否需 write memory 才生效（模拟器即时生效、跨重启保留）。
 
 ## 1r. 第二十六批：收尾小批（2026-12-25 17:50 北京时间）
 - License 演示开关（lic_ui.js，接在 netq_ui.js 后）：选中一台网络设备（PC/服务器除外）右上角出「License（演示用）· 主机名」面板，列各项与当前状态（已激活 / 试用中 / 已过期 / 未激活），勾选即 `NEX_VER.setLicense(dev, id, { active, expire: null })`，「过期」按钮把该项设为已过期；只改 display license / show license 回显和受限提示，不做真实校验。小哈 nex_ver.js 不改。验收 test/e2e_lic_ui.py 10/10。
@@ -108,7 +121,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 | R11+R12 · R10+R13 | 71/71 · 51/53（小哈测试第 27 行 reboot 只答一次，改成 `['reboot','y','y']` 即 53/53） |
 | ACL · A6 | 3/3 · 8/8 |
 | 真浏览器 | 撤销重做 29/29、命令行入口 6/6、拓扑模块 35/35、拓扑编辑 41/41、双击 30/30、图库 21/21、页面 19/19、重启与保存路径 14/14、连线质量面板 7/7、分区持久化通过 |
-| Windows | v0.25.0（含 R1–R13、R9、连线质量面板），download/ 与 README 已更新 |
+| Windows | v0.26.0（含 R1–R13、连线质量面板、License 演示开关、下次启动文件），download/ 与 README 已更新 |
 | 额度 | 见对话回报（周额度约 85%，主人 16:58 定：按月额度做完为止） |
 - 回归脚本：test/reg_all.sh（工作区，不进公开仓库）。playwright 丢了：`pip install --user playwright && python3 -m playwright install chromium && sudo env PYTHONPATH=$HOME/.local/lib/python3.12/site-packages python3 -m playwright install-deps chromium`。
 - 还没做：License 演示开关的界面入口（NEX_VER.setLicense，演示用，非必要）；连线质量参数不进导出文本（只在本机持久化）；第 5 批等小哈新 PR。

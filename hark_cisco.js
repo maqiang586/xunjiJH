@@ -530,6 +530,20 @@
     dev.savedConfig = NE.runningConfig(dev); dev.lastSaved = Date.now();
     return ok(fam(dev) === 'asa' ? ['Building configuration...', 'Cryptochecksum: 3f1c9a2b 7d04e5c1 9a6b2f80 11d3c7e4', '', '2846 bytes copied in 0.210 secs', '[OK]'] : ['Building configuration...', '[OK]']);
   };
+  /* R9 补：copy running-config flash:名 存成文件，boot config 指定下次启动用哪个文件（IOS 配置基础手册 boot config / copy 写法） */
+  R.copyf = function (dev, a) {
+    var dst = a[a.length - 1];
+    if (/^(startup-config|nvram:startup-config)$/i.test(dst)) return R.copyrs(dev);
+    if (!/^(flash|bootflash|disk0|slot0):\/?[\w.\-]+$/i.test(dst)) return ok(['%Error opening ' + dst + ' (Invalid argument)']);
+    var nm = dst.replace(/:\/?/, ':').split(':')[1];
+    dev.cisco.pending = { kind: 'copyf', fs: dst.split(':')[0].toLowerCase(), prompt: 'Destination filename [' + nm + ']? ' }; return ok([]);
+  };
+  R.bootcfg = function (dev, a) {
+    var f = a[a.length - 1];
+    if (/^no$/i.test(a[0])) { dev.cfgBoot = null; return ok([]); }
+    if (!/^(flash|bootflash|disk0|slot0):\/?[\w.\-]+$/i.test(f)) return bad('invalid', a.length - 1);
+    dev.cfgBoot = f.replace(/:\/?/, ':').toLowerCase().replace(/^(\w+):/, '$1:'); return ok([]);
+  };
   R.copyrs = function (dev) { dev.cisco.pending = { kind: 'copy', prompt: 'Destination filename [startup-config]? ' }; return ok([]); };
   R.erase = function (dev) { dev.cisco.pending = { kind: 'erase', prompt: 'Erasing the nvram filesystem will remove all configuration files! Continue? [confirm]' }; return ok([]); };
   R.reload = function (dev) {
@@ -1468,7 +1482,7 @@
     L('!'); L('version 17.9'); L('service timestamps debug datetime msec'); L('service timestamps log datetime msec');
     if (c.pwenc) L('service password-encryption');
     if (dev.type === 'router') L('platform qfp utilization monitor load 80');
-    L('!'); L('hostname ' + dev.hostname); L('!'); L('boot-start-marker'); L('boot-end-marker'); L('!');
+    L('!'); L('hostname ' + dev.hostname); L('!'); L('boot-start-marker'); if (dev.cfgBoot) L('boot config ' + dev.cfgBoot); L('boot-end-marker'); L('!');
     if (c.enable) L(c.enableKind === 'password' ? 'enable password ' + enc(c, c.enable) : 'enable secret ' + secretHash(c.enable));
     if (c.enable) L('!');
     L('no aaa new-model');
@@ -1742,6 +1756,13 @@
       if (ans && ans !== 'startup-config') return { lines: ['%Error opening ' + ans + ' (Permission denied)'] };
       var r = R.save(dev); return r;
     }
+    if (p.kind === 'copyf') {
+      var nm = ans || p.prompt.replace(/^.*\[|\]\? $/g, ''), key = p.fs + ':' + nm;
+      dev.cfgFiles = dev.cfgFiles || {};
+      var txt = runningConfig(dev, true); dev.cfgFiles[key] = { log: c.log.slice(), text: txt };
+      var n = String(Array.isArray(txt) ? txt.join('\n') : txt || '').length;
+      return { lines: [n + ' bytes copied in 0.312 secs (' + Math.round(n / 0.312) + ' bytes/sec)'] };
+    }
     if (p.kind === 'erase') {
       if (low && low !== 'y' && low !== 'yes') return { lines: [] };
       c.startup = []; c.startupText = null; dev.savedConfig = null;
@@ -1765,6 +1786,9 @@
   /* 重启：恢复出厂（保留连线），再把启动配置重放一遍 */
   function doReload(dev) {
     var c = dev.cisco, startup = (c.startup || []).slice(), startupText = c.startupText, savedAt = c.savedAt;
+    // boot config 指定了文件且文件在：按该文件启动；文件不在则退回 NVRAM 的 startup-config
+    var bootF = dev.cfgBoot && dev.cfgFiles && dev.cfgFiles[dev.cfgBoot], keepF = { cfgFiles: dev.cfgFiles, cfgBoot: dev.cfgBoot };
+    var replay = bootF ? bootF.log.slice() : startup;
     var fresh = NE.createDevice(dev.key, dev.x, dev.y);
     Object.keys(fresh).forEach(function (k) {
       if (['id', 'x', 'y', 'ports', 'logs', 'hostname', 'cli', '_mac'].indexOf(k) >= 0) return;
@@ -1773,7 +1797,7 @@
     // LoopBack / Tunnel 等逻辑口是运行中加在 ports 后面的，没连线，重启后去掉
     dev.ports = dev.ports.filter(function (p, i) { return i < fresh.ports.length || (p.cableId && !p.virtual); });
     // 运行中才加上的键（LoopBack、聚合、各协议表等）出厂时没有，重启要清掉
-    Object.keys(dev).forEach(function (k) { if (!(k in fresh) && ['id', 'x', 'y', 'ports', 'logs', 'hostname', 'cli', '_mac', 'cisco', 'vendor', 'key', 'model', 'type'].indexOf(k) < 0 && !/^__/.test(k)) delete dev[k]; });
+    Object.keys(dev).forEach(function (k) { if (!(k in fresh) && ['id', 'x', 'y', 'ports', 'logs', 'hostname', 'cli', '_mac', 'cisco', 'vendor', 'key', 'model', 'type'].indexOf(k) < 0 && !/^__/.test(k) && !(k in keepF)) delete dev[k]; });
     dev.ports.forEach(function (p, i) {
       var f = fresh.ports[i]; if (!f) return;
       Object.keys(f).forEach(function (k) { if (['id', 'cableId', 'name'].indexOf(k) < 0) p[k] = f[k]; });
@@ -1783,10 +1807,11 @@
     var nc = dev.cisco;
     nc.__replay = true;
     var saveNotes = root.NEX && root.NEX.notesOn; if (root.NEX) root.NEX.notesOn = false;
-    startup.forEach(function (x) { Object.keys(x.st).forEach(function (k) { nc[k] = x.st[k]; }); run(dev, x.cmd, true); });
+    Object.keys(keepF).forEach(function (k) { if (keepF[k] !== undefined) dev[k] = keepF[k]; });
+    replay.forEach(function (x) { Object.keys(x.st).forEach(function (k) { nc[k] = x.st[k]; }); run(dev, x.cmd, true); });
     if (root.NEX) root.NEX.notesOn = saveNotes;
     nc.__replay = false;
-    nc.log = startup.slice(); nc.startup = startup; nc.startupText = startupText; nc.savedAt = savedAt; nc.mode = 'user'; nc.bootAt = Date.now();
+    nc.log = replay.slice(); nc.startup = startup; dev.cfgBootUsed = bootF ? dev.cfgBoot : null; nc.startupText = startupText; nc.savedAt = savedAt; nc.mode = 'user'; nc.bootAt = Date.now();
     ['recomputeOspf', 'recomputeRip', 'recomputeStp'].forEach(function (f) { try { NE[f] && NE[f](); } catch (e) {} });
   }
 
