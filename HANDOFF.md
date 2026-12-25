@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-24 21:00（北京时间）
+最后更新：2026-12-25 17:50（北京时间）
 
 ## 0. 工作队列（主人 2026-12-25 16:18 排定，做完一批自动接下一批，额度到 85% 前交接停）
 | # | 批次 | 状态 |
@@ -15,6 +15,7 @@
 | 5 | 集成小哈后续 PR（框选对齐等 4 批，逐个审查、合并、回归、推送） | 等待：2026-12-25 17:05 查 GitHub 无打开的 PR，到了就审查合并 |
 | 6 | 网页细节与最终单文件版 | 已完成 ✅：选中连线出「连线质量（模拟值）」面板（时延 / 抖动 / 丢包，调 NEX_NETQ.setLink，全 0 = 不设置，netq_ui.js，e2e_netq_ui 7/7）；华为 shutdown 口 `display interface` 首行改为 `current state : Administratively DOWN`（小哈 R11 转来的差异，已一致）；单文件 release/网络设备模拟器_20261225b.html = download/网络设备模拟器.html |
 | 7 | 更新 HANDOFF，附统计表和额度 | 已完成 ✅（2026-12-25 17:20，见 1q 节）；之后小哈新 PR 到了按第 5 批流程做 |
+| 6b | 收尾小批（主人 17:29）：License 演示开关界面入口、修 HANDOFF 过时处、回归、最终单文件 | 已完成 ✅（第二十六批，见 1r 节） |
 接手顺序：从表里第一个「未开始 / 进行中 / 部分」往下做；每批推 GitHub 并更新本表。
 额度规矩（主人 2026-12-25 16:58）：按月额度做完为止，不在 85% 停；只有实在到顶前才推 GitHub、写 HANDOFF 再停。
 
@@ -73,11 +74,11 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 | R6 | 思科 IOS / ASA：`show running-config` 顺序与缺省行（`!` 分隔、`no shutdown` 呈现）、`show ip interface brief` / `show vlan brief` / `show ip route` 格式、ASA nameif/security-level | 输出逐行对照；思科 262/263 不回退 | 已完成 ✅（第二十批） |
 | R7 | 报错与提示原文：三家报错全面核对（A 批对照表 typical 20 格逐条按手册定稿），不自创说法 | ERRORS_TABLE 每格有依据；cw_err、a6_check、sim_check 全过 | 已完成 ✅（第二十一批；H3C 部分原文待真机核对，见 1m） |
 | R8 | 配置可搬真机：导出配置自检（按厂商语法逐行校验、默认值不重复写、视图顺序正确），出一份「上真机前核对清单」 | 33 实验导出全部过自检；清单写进 README | 已完成 ✅（第二十二批） |
-| R9 | 重启与保存：`save` / `write memory` 落盘、`reboot` / `reload` 后从已保存配置启动、未保存的改动丢失、重启前「配置已更改，是否保存」提示、`display saved-configuration` / `show startup-config`、`startup saved-configuration` 指定下次启动文件 | 改配置→不保存→重启→配置回到上次保存；保存后重启不变；三家提示原文对照手册；导出/图库存的是运行配置还是保存配置写清 | 未开始 |
-| R10 | 固件版本与 License：`display version` / `show version` 按真机格式（版本号、补丁、运行时间、型号、内存/Flash 行）随型号变化；`display license` / `show license`；未授权功能（如 AR 的部分高级特性、防火墙 IPS）给真机式受限提示 | 三家版本输出逐行对照手册样例；运行时间随模拟时间增长；受限提示原文有依据 | 未开始 |
-| R11 | 日志与告警：`display logbuffer` / `display trapbuffer` / `show logging` 格式（时间戳、模块/级别/助记符）；端口 up/down、OSPF 邻居变化、STP 拓扑变化、登录/配置变更等常见日志按真机原文生成；`info-center` / `logging` 级别过滤生效 | 拔线、改配置、邻居变化各产生一条真机格式日志；级别过滤对照手册；Syslog 服务器收到同样内容 | 未开始 |
-| R12 | 硬件端口与光模块：`display interface` / `show interfaces` 的物理状态、速率、双工、协商、MTU、计数器格式；光口 `display transceiver` / `show interfaces transceiver` 的模块类型、波长、收发光功率、温度（模拟值）；电源/风扇/温度 `display device` / `show environment` | 输出格式逐行对照；拔线/shutdown 状态变化正确；光功率标注为模拟值 | 未开始 |
-| R13 | 时延与丢包模拟：ping/tracert 时延按链路类型与跳数给出带波动的数值，链路可设丢包率/时延（拓扑连线属性），ping 结果的统计行随之变化 | 可调参数生效、有波动；回显注明为模拟值；默认值下 33 实验连通结果不变 | 未开始 |
+| R9 | 重启与保存：`save` / `write memory` 落盘、`reboot` / `reload` 后从已保存配置启动、未保存的改动丢失、重启前「配置已更改，是否保存」提示、`display saved-configuration` / `show startup-config`、`startup saved-configuration` 指定下次启动文件 | 改配置→不保存→重启→配置回到上次保存；保存后重启不变；三家提示原文对照手册；导出/图库存的是运行配置还是保存配置写清 | 已完成 ✅（第二十四批；浏览器路径 e2e_reboot 14/14 第二十五批；`startup saved-configuration` 指定下次启动文件未做） |
+| R10 | 固件版本与 License：`display version` / `show version` 按真机格式（版本号、补丁、运行时间、型号、内存/Flash 行）随型号变化；`display license` / `show license`；未授权功能（如 AR 的部分高级特性、防火墙 IPS）给真机式受限提示 | 三家版本输出逐行对照手册样例；运行时间随模拟时间增长；受限提示原文有依据 | 已完成 ✅（小哈 PR #2 nex_ops/nex_ver.js，第二十三批集成；License 演示开关界面入口 lic_ui.js 第二十六批） |
+| R11 | 日志与告警：`display logbuffer` / `display trapbuffer` / `show logging` 格式（时间戳、模块/级别/助记符）；端口 up/down、OSPF 邻居变化、STP 拓扑变化、登录/配置变更等常见日志按真机原文生成；`info-center` / `logging` 级别过滤生效 | 拔线、改配置、邻居变化各产生一条真机格式日志；级别过滤对照手册；Syslog 服务器收到同样内容 | 已完成 ✅（小哈 PR #1 nex_hw/nex_log.js，第二十三批集成） |
+| R12 | 硬件端口与光模块：`display interface` / `show interfaces` 的物理状态、速率、双工、协商、MTU、计数器格式；光口 `display transceiver` / `show interfaces transceiver` 的模块类型、波长、收发光功率、温度（模拟值）；电源/风扇/温度 `display device` / `show environment` | 输出格式逐行对照；拔线/shutdown 状态变化正确；光功率标注为模拟值 | 已完成 ✅（小哈 PR #1 nex_hw/nex_port.js，第二十三批集成；华为 shutdown 口 Administratively DOWN 第二十五批修） |
+| R13 | 时延与丢包模拟：ping/tracert 时延按链路类型与跳数给出带波动的数值，链路可设丢包率/时延（拓扑连线属性），ping 结果的统计行随之变化 | 可调参数生效、有波动；回显注明为模拟值；默认值下 33 实验连通结果不变 | 已完成 ✅（小哈 PR #2 nex_ops/nex_netq.js，第二十三批集成；连线质量面板 netq_ui.js 第二十五批） |
 
 **模拟到什么程度 / 仍不对齐什么**：
 - 硬件：端口状态、光模块、电源风扇温度按真机格式显示（R12），数值为模拟值；不模拟板卡热插拔、硬件故障的真实电气表现。
@@ -87,6 +88,12 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 重启保存：保存/重启/丢失行为按真机（R9）；重启按瞬时完成，不模拟启动耗时与 BootROM 交互。
 - 协议定时器按简化处理（收敛瞬时）；大规模表项容量不模拟；加密只模拟协商结果；SNMP/NTP/Syslog/AAA 只在拓扑内通信；版本间细小差异以基准版本为准。
 - 安排顺序理由：先做二层/三层/安全（R1–R8，配置能不能直接上真机，影响最大）；R9 重启保存紧随其后（影响「配置是否丢」）；R10–R12 是显示类，改动独立、风险小；R13 时延丢包会动 ping 回显，放最后并保证默认值下实验结果不变。
+
+## 1r. 第二十六批：收尾小批（2026-12-25 17:50 北京时间）
+- License 演示开关（lic_ui.js，接在 netq_ui.js 后）：选中一台网络设备（PC/服务器除外）右上角出「License（演示用）· 主机名」面板，列各项与当前状态（已激活 / 试用中 / 已过期 / 未激活），勾选即 `NEX_VER.setLicense(dev, id, { active, expire: null })`，「过期」按钮把该项设为已过期；只改 display license / show license 回显和受限提示，不做真实校验。小哈 nex_ver.js 不改。验收 test/e2e_lic_ui.py 10/10。
+- HANDOFF：最后更新日期改为 2026-12-25；真机对齐计划表 R9–R13 由「未开始」改为已完成并注明批次（README 简表此前已改）。
+- 全量回归：743 条 742/743；扩展 382/382（华为 123、H3C 84、思科 175）、往返 3/3；33/33、差异 0、H3C ping 6/6；场景 10/10；诊断 84/84；三模块 520/520；A 批 58/58；引擎对照、模拟器对照一致；ACL 3/3；A6 8/8；R1–R9 14/20/17/17/16/16/27/5/22；R11+R12 71/71；R10+R13 51/53（小哈测试第 27 行待改）；e2e 撤销重做 29/29、命令行入口 6/6、拓扑模块 35/35、拓扑编辑 41/41、双击 30/30、图库 21/21、页面 19/19、重启保存 14/14、连线质量 7/7、License 10/10、分区持久化通过。
+- 最终单文件 release/网络设备模拟器_20261225c.html = download/网络设备模拟器.html。Windows 包未重打（仍 v0.25.0，不含 License 面板），下次有引擎改动时一起重打。
 
 ## 1q. 第二十五批：队列第 3–7 批收尾统计（2026-12-25 17:20 北京时间）
 | 指标 | 结果 |
