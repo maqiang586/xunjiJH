@@ -15473,6 +15473,18 @@
             else { st = 'Established'; out.push({ a: a, b: b, peerIp: pip, backIp: back, ebgp: +ba.as !== +bb.as, cfg: pr }); }
           }
         }
+        // R15：保持时间。已建立的会话因路由丢失（非直连口断开）收不到 Keepalive 时，等协商保持时间（两端取小，缺省 180 秒，0 表示不超时）到期才 Down；按虚拟时钟。
+        // 简化：保持期间只保留邻居状态显示，BGP 路由按当前可达性即时重算（见 HANDOFF 1zd）。
+        var tnow = root.NEX_CLOCK ? root.NEX_CLOCK.now() : Date.now();
+        if (st === 'Established') { pr.estab = true; pr.lostAt = null; }
+        else if (pr.estab && /没有路由/.test(why)) {
+          var hb = bb && back && bb.peers[back] && bb.peers[back].hold, ha = pr.hold;
+          var hold = (ha === 0 || hb === 0) ? 0 : Math.min(ha == null ? 180 : ha, hb == null ? 180 : hb);
+          if (pr.lostAt == null) pr.lostAt = tnow;
+          if (hold === 0 || tnow - pr.lostAt < hold * 1000) { st = 'Established'; why = ''; }
+          else { pr.estab = false; pr.lostAt = null; why += '（保持时间 ' + hold + ' 秒到期，邻居 Down）'; }
+        } else { pr.estab = false; pr.lostAt = null; }
+        back = undefined;
         pr.state = st; pr.why = why;
       });
     });
@@ -15553,6 +15565,7 @@
       if (p.multihop) L.push({ k: 'peer|' + ip + '|hop', t: 'peer ' + ip + ' ebgp-max-hop ' + p.multihop });
       if (p.connectIf) L.push({ k: 'peer|' + ip + '|if', t: 'peer ' + ip + ' connect-interface ' + p.connectIf });
       if (p.desc) L.push({ k: 'peer|' + ip + '|desc', t: 'peer ' + ip + ' description ' + p.desc });
+      if (p.hold != null) L.push({ k: 'peer|' + ip + '|timer', t: 'peer ' + ip + ' timer keepalive ' + p.keepalive + ' hold ' + p.hold });
     });
     L.push({ k: 'ipv4-family unicast', t: 'ipv4-family unicast' }, { k: 'undo synchronization', t: '  undo synchronization' });
     (b.networks || []).forEach(function (n) { L.push({ k: 'net|' + n.dest, t: '  network ' + n.dest + ' ' + NE.prefixToMask(n.mask) }); });
@@ -15586,6 +15599,9 @@
     if (m[5]) p.connectIf = VX.normIf(m[5]);
     if (k === 'next-hop-local') p.nextHopLocal = true;
     if (m[6]) p.desc = m[6];
+    // R15：BGP 定时器（华为命令参考 peer timer：keepalive 0–21845，hold 0 或 3–65535，缺省 60 / 180）
+    var tm = /^timer keepalive (\d+) hold (\d+)$/.exec(k);
+    if (tm) { var ka = +tm[1], ho = +tm[2]; if (ka > 21845 || ho > 65535 || (ho > 0 && ho < 3)) return err('wrong'); p.keepalive = ka; p.hold = ho; }
     bgpLines(dev); recompute(); return ok([]);
   });
   cmd(['bgp', 'bgpaf'], /^network (\S+)( (\S+))?$/i, function (dev, m) {

@@ -175,6 +175,13 @@
    "依据": "S 系列命令参考 lacp timeout：fast 为短超时 3 秒，缺省 slow 为 90 秒；IEEE 802.1AX",
    "期望": "对端停发 LACPDU 后本端成员保持 Selected 至超时（3 秒 / 90 秒）再 Unselect；物理断开立即 Unselect",
    "结论": "已修（第三十九批，原来立即 Unselect）"
+  },
+  {
+   "族": "BGP",
+   "命令": "peer 2.2.2.2 timer keepalive 10 hold 30 / keepalive 1 hold 2",
+   "依据": "AR 系列命令参考 peer timer：keepalive 0–21845、hold 0 或 3–65535，缺省 60/180；协商保持时间取两端较小值，保持时间内收不到报文则断开",
+   "期望": "越界报错；接受后写进配置；路由丢失后按协商保持时间到期 Down",
+   "结论": "已修（第四十批，原来只接受不存不导出、路由丢失立即 Down）；hold 须 ≥3×keepalive 的真机提示待真机核对"
   }
  ]
 }
