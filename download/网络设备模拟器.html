@@ -28748,5 +28748,913 @@ window.NEX_CLI_GAP = [{"厂商":"华为","视图":"用户视图","命令":"displ
 })(typeof window !== 'undefined' ? window : this);
 
 </script>
+<script>
+/* ===== 固件版本与 License（R10，小哈 NEX_VER）（nex_ops/nex_ver.js） · Copyright (c) 2026 MQ ===== */
+/* Copyright (c) 2026 MQ. All rights reserved. */
+/*
+ * 模块：固件版本与 License（R10，NEX_VER）—— 小哈 2026-12-25
+ * ------------------------------------------------------------
+ * 只新增，不改引擎 / UI / shell.html：在 NE.execute 外面再接一层，只接下面这些命令，其余原样交给原来的命令层。
+ *   华为：display version（按型号：S5700 / S3700 / CloudEngine S16700 / AR6121E / USG6000V）、display license、display license esn
+ *   H3C ：display version（Comware 7 版式；基线原来对 H3C 输出的是华为 VRP 版式）、display license
+ *   思科：show version 保留原命令层的输出，只在里面补上 License 段（ISR / C9300 / C9600 的 Technology Package License Information，
+ *         ASA 的 Licensed features for this platform）；show license summary|usage|feature、show license（同 summary）、show activation-key（ASA）
+ * 运行时间：按模拟时钟增长。华为 / H3C 从模块第一次见到这台设备算起，reboot 确认后归零；思科沿用原命令层的 bootAt。
+ * 未授权功能的受限提示：功能的 License 未激活或已过期时，相关配置命令给真机式提示（见 GATES，HANDOFF 写明了每条的依据和可信度）。
+ *   缺省状态不挡任何 33 个实验用到的功能（ISR 的 securityk9 缺省已激活）；要演示「没授权 / 过期」时用 setLicense() 改。
+ * 模拟值：版本号、序列号 / ESN、内存 / Flash 大小、License 文件名与到期日都是模拟值，回显末尾带一行「// 注：…为模拟值」。
+ * 状态（License、开机时间）存在模块内，按设备 id，不写进设备对象，不进存档 / 导出。
+ *
+ * 对外：NEX_VER = {
+ *   info(dev)                         型号对应的版本信息（模拟值）
+ *   licenses(dev)                     该设备的 License 项数组 [{ id, name, desc, active, expire(null=永久), trial }]
+ *   setLicense(dev, id, { active?, expire? })   改某项（expire：Date / 时间戳 / null）；返回改后的项或 null
+ *   licensed(dev, id)                 该项当前是否可用（已激活且未过期）
+ *   uptimeSec(dev)                    当前运行秒数
+ *   reboot(dev)                       运行时间归零（华为 reboot 确认后自动调用）
+ *   simNote                           模拟值说明行
+ * }
+ */
+(function (root) {
+  'use strict';
+  var NE = root.NE;
+  if (!NE || !NE.execute || root.NEX_VER) return;
+  var NOTE = '// 注：版本号、序列号 / ESN、内存 / Flash、License 文件与到期日均为模拟值（按该型号常见发行版本编写），不是真机读数';
+  var clock = function () { return Date.now(); };
+  function vendor(dev) { return dev.vendor === 'Cisco' ? 'cisco' : dev.vendor === 'H3C' ? 'h3c' : 'huawei'; }
+  function isNet(dev) { return dev && dev.type !== 'pc' && dev.type !== 'server'; }
+  function hash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function pad(s, n) { s = String(s); while (s.length < n) s += ' '; return s; }
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(t) { var d = new Date(t); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+  var DAY = 86400000;
+  /* ---------------- 型号表（模拟值：取该系列常见发行版本） ---------------- */
+  var MODELS = {
+    'S5700-28C-EI': { os: 'vrp', ver: '5.170', rel: 'V200R019C10SPC500', line: 'S5700', kind: 'Routing Switch', ram: 256, flash: 64, pcb: 'VER.B', boot: '020b.0001' },
+    'S3700-28TP-EI': { os: 'vrp', ver: '5.170', rel: 'V200R019C10SPC500', line: 'S3700', kind: 'Routing Switch', ram: 256, flash: 64, pcb: 'VER.A', boot: '020a.0001' },
+    'CloudEngine S16700-4': { os: 'vrp8', ver: '8.211', rel: 'V600R022C10SPC500', line: 'S16700', kind: 'Switch', ram: 8192, flash: 4096, pcb: 'VER.A' },
+    'AR6121E': { os: 'vrpar', ver: '5.170', rel: 'V300R021C10SPC100', line: 'AR6100', kind: 'Router', ram: 2048, flash: 2048, pcb: 'AR01SRU2D VER.A' },
+    'USG6000V': { os: 'vsp', rel: 'V500R005C20SPC300', line: 'USG6000V1', kind: 'Firewall', ram: 8192, flash: 2048 },
+    'S5130-52S-EI': { os: 'cmw', ver: '7.1.070', rel: '6126P20', img: 's5130ei', ram: 1024, flash: 512, sub: '48GE+4SFP Plus' },
+    'S7506E': { os: 'cmw', ver: '7.1.045', rel: '7577P01', img: 's7500e', ram: 4096, flash: 1024, sub: 'LSQM1SRP2X2 (Main Processing Unit)' }
+  };
+  function info(dev) { return MODELS[dev.model] || (vendor(dev) === 'h3c' ? MODELS['S5130-52S-EI'] : MODELS['S5700-28C-EI']); }
+  /* ---------------- License 缺省表 ----------------
+   * active：缺省是否可用；trialDays：试用期天数（从第一次见到设备算起，到期后不可用）；expire 为 null 表示永久。 */
+  var LIC = {
+    huawei_sw: [{ id: 'base', name: 'Basic software', desc: 'Basic function', active: true }],
+    huawei_ce: [{ id: 'base', name: 'Basic software', desc: 'Basic function', active: true }, { id: 'n1', name: 'N1-CE-Basic', desc: 'CloudCampus N1 basic software package', active: false }],
+    huawei_ar: [{ id: 'base', name: 'AR6100-Basic', desc: 'Basic function', active: true }, { id: 'sec', name: 'LAR0SECP00', desc: 'AR6100 Value-Added Security Package (IPS/URL/AV)', active: false }, { id: 'voice', name: 'LAR0VOIC00', desc: 'AR6100 Voice Package', active: false }],
+    huawei_fw: [{ id: 'base', name: 'USG6000V1-Basic', desc: 'Basic function (firewall / NAT / IPSec)', active: true }, { id: 'ips', name: 'LIC-IPS', desc: 'IPS signature database update', active: false }, { id: 'av', name: 'LIC-AV', desc: 'Antivirus signature database update', active: false }, { id: 'url', name: 'LIC-URL', desc: 'URL remote query', active: false }, { id: 'sslvpn', name: 'LIC-SSLVPN-100', desc: 'SSL VPN 100 users', active: true, trialDays: 60 }],
+    h3c: [{ id: 'base', name: 'Basic', desc: 'Basic features', active: true }],
+    cisco_isr: [{ id: 'ipbasek9', name: 'ipbasek9', active: true }, { id: 'securityk9', name: 'securityk9', active: true }, { id: 'appxk9', name: 'appxk9', active: false }, { id: 'uck9', name: 'uck9', active: false }],
+    cisco_cat: [{ id: 'network-advantage', name: 'network-advantage', active: true }, { id: 'dna-advantage', name: 'dna-advantage', active: true, trialDays: 90 }],
+    cisco_asa: [{ id: 'base', name: 'Base', active: true }, { id: 'anyconnect', name: 'AnyConnect Premium Peers', active: true, value: '2' }, { id: 'security-plus', name: 'Security Plus', active: false }]
+  };
+  function family(dev) {
+    var v = vendor(dev), m = String(dev.model || '');
+    if (v === 'h3c') return 'h3c';
+    if (v === 'cisco') return /ASA/i.test(m) ? 'cisco_asa' : /ISR/i.test(m) ? 'cisco_isr' : 'cisco_cat';
+    if (dev.type === 'firewall' || /USG/i.test(m)) return 'huawei_fw';
+    if (dev.type === 'router' || /^AR/i.test(m)) return 'huawei_ar';
+    return /CloudEngine/i.test(m) ? 'huawei_ce' : 'huawei_sw';
+  }
+  var ST = {};
+  function S(dev) {
+    var s = ST[dev.id];
+    if (!s) {
+      var now = clock();
+      s = ST[dev.id] = { boot: now, lic: (LIC[family(dev)] || []).map(function (l) { return { id: l.id, name: l.name, desc: l.desc || '', active: !!l.active, value: l.value, trial: !!l.trialDays, expire: l.trialDays ? now + l.trialDays * DAY : null }; }) };
+    }
+    return s;
+  }
+  function find(dev, id) { return S(dev).lic.filter(function (l) { return l.id === id; })[0] || null; }
+  function licensed(dev, id) { var l = find(dev, id); return !!(l && l.active && (l.expire == null || l.expire > clock())); }
+  function state(l) { return !l.active ? 'inactive' : (l.expire != null && l.expire <= clock()) ? 'expired' : l.trial ? 'trial' : 'active'; }
+  function uptimeSec(dev) { return Math.max(0, Math.floor((clock() - S(dev).boot) / 1000)); }
+  function hwUp(sec) { var m = Math.floor(sec / 60), h = Math.floor(m / 60), d = Math.floor(h / 24), w = Math.floor(d / 7); return w + ' week' + (w === 1 ? '' : 's') + ', ' + (d % 7) + ' day' + (d % 7 === 1 ? '' : 's') + ', ' + (h % 24) + ' hour' + (h % 24 === 1 ? '' : 's') + ', ' + (m % 60) + ' minute' + (m % 60 === 1 ? '' : 's'); }
+  // 华为原文：0 / 1 用单数，大于 1 用复数（如 0 week, 0 day, 0 hour, 36 minutes / 6 weeks, 3 days, 22 hours, 46 minutes）
+  function hwUpShort(sec) { var m = Math.floor(sec / 60), h = Math.floor(m / 60), d = Math.floor(h / 24), w = Math.floor(d / 7), u = function (n, s) { return n + ' ' + s + (n > 1 ? 's' : ''); }; return u(w, 'week') + ', ' + u(d % 7, 'day') + ', ' + u(h % 24, 'hour') + ', ' + u(m % 60, 'minute'); }
+  function cmwUp(sec) { var m = Math.floor(sec / 60), h = Math.floor(m / 60), d = Math.floor(h / 24), w = Math.floor(d / 7); return w + ' weeks, ' + (d % 7) + ' days, ' + (h % 24) + ' hours, ' + (m % 60) + ' minutes'; }
+  function esn(dev) { return '2102' + String(hash(dev.id + 'esn') % 1e8).padStart(8, '0') + String.fromCharCode(65 + hash(dev.id) % 26) + String(hash(dev.id + 'x') % 1e6).padStart(6, '0'); }
+  /* ---------------- 华为 display version ---------------- */
+  function hwVersion(dev) {
+    var m = info(dev), up = uptimeSec(dev), up2 = Math.max(0, up - 50);
+    if (m.os === 'vsp') return ['Huawei Versatile Security Platform Software', 'Software Version: ' + m.line + ' ' + m.rel + ' (VRP (R) Software, Version 5.30)', 'Copyright (C) 2014-2020 Huawei Technologies Co., Ltd', m.line + ' uptime is ' + hwUpShort(up), 'Patch Version: ' + m.rel.replace(/SPC\d+$/, '') + 'SPH001', NOTE];
+    if (m.os === 'vrp8') return ['Huawei Versatile Routing Platform Software', 'VRP (R) software, Version ' + m.ver + ' (' + m.line + ' ' + m.rel + ')', 'Copyright (C) 2012-2023 Huawei Technologies Co., Ltd.', 'HUAWEI ' + dev.model + ' uptime is ' + Math.floor(up / 86400) + ' days, ' + Math.floor(up % 86400 / 3600) + ' hours, ' + Math.floor(up % 3600 / 60) + ' minutes', 'Patch Version: ' + m.rel.replace(/SPC\d+$/, '') + 'SPH200', '', 'MPU(Master) 9 : uptime is ' + Math.floor(up2 / 86400) + ' days, ' + Math.floor(up2 % 86400 / 3600) + ' hours, ' + Math.floor(up2 % 3600 / 60) + ' minutes',
+      '        StartupTime ' + ymd(S(dev).boot) + '   ' + new Date(S(dev).boot).toTimeString().slice(0, 8), 'Memory     Size    : ' + m.ram + ' M bytes', 'Flash      Size    : ' + m.flash + ' M bytes', 'MPU version information:', '1. PCB      Version : ' + m.pcb, NOTE];
+    if (m.os === 'vrpar') return ['Huawei Versatile Routing Platform Software', 'VRP (R) software, Version ' + m.ver + ' (' + m.line + ' ' + m.rel + ')', 'Copyright (C) 2011-2021 HUAWEI TECH CO., LTD', 'Huawei ' + dev.model + ' Router uptime is ' + hwUpShort(up), 'BKP 0 version information:', '1. PCB      Version  : AR01BAK2D VER.A', '2. If Supporting PoE : No', '3. Board    Type     : ' + dev.model, '4. MPU Slot  Quantity : 1', '5. LPU Slot  Quantity : 0', '',
+      'MPU 0(Master) : uptime is ' + hwUpShort(up2), 'SDRAM Memory Size    : ' + m.ram + '    M bytes', 'Flash 0 Memory Size  : ' + m.flash + '    M bytes', 'MPU version information : ', '1. PCB      Version  : ' + m.pcb, '2. MAB      Version  : 0', '3. Board    Type     : ' + dev.model, '4. CPLD0    Version  : 0', '5. BootROM  Version  : 0', NOTE];
+    return ['Huawei Versatile Routing Platform Software', 'VRP (R) software, Version ' + m.ver + ' (' + m.line + ' ' + m.rel + ')', 'Copyright (C) 2000-2021 HUAWEI TECH Co., Ltd.', 'HUAWEI ' + dev.model + ' ' + m.kind + ' uptime is ' + hwUpShort(up), '',
+      'EMFE 0(Master) : uptime is ' + hwUpShort(up2), 'DDR             Memory Size : ' + pad(m.ram, 5) + ' M bytes', 'FLASH Total     Memory Size : ' + pad(m.flash, 5) + ' M bytes', 'FLASH Available Memory Size : ' + pad(Math.floor(m.flash * 0.48), 5) + ' M bytes',
+      'Pcb           Version   : ' + m.pcb, 'BootROM       Version   : ' + m.boot, 'BootLoad      Version   : ' + m.boot, 'CPLD          Version   : 0102', 'Software      Version   : VRP (R) Software, Version ' + m.ver + ' (' + m.rel + ')', 'FLASH         Version   : 0000.0000', NOTE];
+  }
+  function hwLicense(dev) {
+    var s = S(dev), m = info(dev), fam = family(dev), any = s.lic.some(function (l) { return l.id !== 'base' && l.active; });
+    var head = ['Active License     : ' + (any ? 'flash:/LIC' + ymd(s.boot).replace(/-/g, '') + '_' + String(dev.model).replace(/\W/g, '') + '.dat' : 'NULL'), 'License state      : ' + (any ? 'Normal' : 'Default'), 'Revoke ticket      : No ticket', 'RD of Master board : ' + esn(dev), 'Product name       : ' + dev.model, 'Product version    : ' + (m.rel || '').replace(/C\d+SPC\d+$/, ''), '',
+      '--------------------------------------------------------------------------------', 'Item name        Item type  Value   Expired date   Description', '--------------------------------------------------------------------------------'];
+    s.lic.forEach(function (l) { var st = state(l); head.push(pad(l.name, 16) + ' ' + pad('Function', 11) + pad(st === 'active' || st === 'trial' ? 'YES' : 'NO', 8) + pad(l.expire == null ? 'PERMANENT' : ymd(l.expire) + (st === 'expired' ? '(E)' : ''), 15) + l.desc); });
+    head.push('', 'Master board license state: ' + (any ? 'Normal' : 'Default') + '.', NOTE);
+    return head;
+  }
+  /* ---------------- H3C ---------------- */
+  function h3Version(dev) {
+    var m = info(dev), up = uptimeSec(dev), up2 = Math.max(0, up - 40);
+    return ['H3C Comware Software, Version ' + m.ver + ', Release ' + m.rel, 'Copyright (c) 2004-2021 New H3C Technologies Co., Ltd. All rights reserved.', 'H3C ' + dev.model + ' uptime is ' + cmwUp(up), 'Last reboot reason : ' + (S(dev).rebooted ? 'User reboot' : 'Cold reboot'), '',
+      'Boot image: flash:/' + m.img + '-cmw710-boot-r' + m.rel.toLowerCase() + '.bin', 'Boot image version: ' + m.ver + ', Release ' + m.rel, '  Compiled Mar 10 2021 14:00:00', 'System image: flash:/' + m.img + '-cmw710-system-r' + m.rel.toLowerCase() + '.bin', 'System image version: ' + m.ver + ', Release ' + m.rel, '  Compiled Mar 10 2021 14:00:00', '',
+      'Slot 1:', 'Uptime is ' + cmwUp(up2).replace(/, /g, ','), dev.model + ' with 1 Processor', 'BOARD TYPE:         ' + dev.model, 'DRAM:               ' + m.ram + 'M bytes', 'FLASH:              ' + m.flash + 'M bytes', 'PCB 1 Version:      VER.A', 'Bootrom Version:    151', 'CPLD 1 Version:     002', 'Release Version:    H3C ' + dev.model + '-' + m.rel, 'Patch Version  :    None', 'Reboot Cause  :     ' + (S(dev).rebooted ? 'UserReboot' : 'ColdReboot'), '[SubSlot 0] ' + m.sub, NOTE];
+  }
+  function h3License(dev) {
+    var s = S(dev), out = ['Slot 1:', 'Feature             Licensed    State       Expired date'];
+    s.lic.forEach(function (l) { var st = state(l); out.push(pad(l.name, 20) + pad(l.active ? 'Yes' : 'No', 12) + pad(st === 'expired' ? 'Expired' : st === 'inactive' ? 'Inactive' : st === 'trial' ? 'Trial' : 'In use', 12) + (l.expire == null ? 'Never' : ymd(l.expire))); });
+    out.push(NOTE); return out;
+  }
+  /* ---------------- 思科 ---------------- */
+  function csLicBlock(dev) {
+    var fam = family(dev), s = S(dev);
+    if (fam === 'cisco_isr') {
+      var row = function (id, cur) { var l = find(dev, id), on = licensed(dev, id); return pad(id, 14) + pad('Smart License', 15) + pad(on ? cur : 'None', 25) + (on ? cur : 'None'); };
+      return ['', 'Technology Package License Information:', '', '-----------------------------------------------------------------', 'Technology    Type           Technology-package       Technology-package', '                             Current                  Next Reboot', '-----------------------------------------------------------------',
+        row('appxk9', 'appxk9'), row('uck9', 'uck9'), row('securityk9', 'securityk9'), row('ipbase', 'ipbasek9').replace(/^ipbase {8}Smart License  None/, 'ipbase        Smart License  ipbasek9'), '', 'The current crypto throughput level is ' + (licensed(dev, 'securityk9') ? '250000' : '0') + ' kbps', '', 'Smart Licensing Status: Smart Licensing Using Policy', ''];
+    }
+    if (fam === 'cisco_cat') {
+      var na = licensed(dev, 'network-advantage'), dna = licensed(dev, 'dna-advantage');
+      return ['', 'Technology Package License Information:', '', '------------------------------------------------------------------------------', 'Technology-package                                     Technology-package', 'Current                        Type                       Next reboot', '------------------------------------------------------------------------------',
+        pad(na ? 'network-advantage' : 'network-essentials', 31) + pad('Smart License', 27) + (na ? 'network-advantage' : 'network-essentials'), pad(dna ? 'dna-advantage' : 'None', 31) + pad('Subscription Smart License', 27) + (dna ? 'dna-advantage' : 'None'), '', 'Smart Licensing Status: Smart Licensing Using Policy', ''];
+    }
+    var ac = find(dev, 'anyconnect'), sp = licensed(dev, 'security-plus');
+    return ['Licensed features for this platform:', 'Maximum Physical Interfaces       : Unlimited      perpetual', 'Maximum VLANs                     : ' + pad(sp ? 30 : 5, 15) + 'perpetual', 'Inside Hosts                      : Unlimited      perpetual', 'Failover                          : ' + pad(sp ? 'Active/Standby' : 'Disabled', 15) + 'perpetual', 'Encryption-DES                    : Enabled        perpetual', 'Encryption-3DES-AES               : Enabled        perpetual',
+      'Carrier                           : Disabled       perpetual', 'AnyConnect Premium Peers          : ' + pad(licensed(dev, 'anyconnect') ? (ac.value || 2) : 0, 15) + 'perpetual', 'AnyConnect Essentials             : Disabled       perpetual', 'Other VPN Peers                   : 10             perpetual', 'Total VPN Peers                   : 12             perpetual', '', 'This platform has a' + (sp ? ' Security Plus' : ' Base') + ' license.', '', 'Serial Number: JAD' + String(hash(dev.id) % 1e8).padStart(8, '0')];
+  }
+  function csAugmentVersion(dev, res) {
+    var lines = (res.lines || []).slice(), fam = family(dev), blk = csLicBlock(dev);
+    if (fam === 'cisco_asa') {
+      var i = lines.findIndex(function (l) { return /^License mode:/.test(l); });
+      if (i >= 0) lines.splice(i, 1, ...blk); else { var j = lines.findIndex(function (l) { return /^Configuration register/.test(l); }); lines.splice(j >= 0 ? j : lines.length, 0, ...blk, ''); }
+    } else {
+      var k = lines.findIndex(function (l) { return /^cisco /.test(l); });
+      lines.splice(k >= 0 ? k : lines.length, 0, ...blk.slice(1));
+    }
+    lines = lines.filter(function (l) { return !/^# 备注：/.test(l); }).concat([NOTE]);
+    return { lines: lines };
+  }
+  function csLicense(dev, sub) {
+    var fam = family(dev), s = S(dev), out;
+    if (fam === 'cisco_asa') return null;
+    if (sub === 'feature') {
+      out = ['Feature name             Enforcement  Evaluation  Subscription   Enabled  RightToUse'];
+      s.lic.forEach(function (l) { out.push(pad(l.name, 25) + pad(l.id === 'ipbasek9' ? 'no' : 'yes', 13) + pad(l.trial ? 'yes' : 'no', 12) + pad(/dna/.test(l.id) ? 'yes' : 'no', 15) + pad(licensed(dev, l.id) ? 'yes' : 'no', 9) + (l.id === 'ipbasek9' ? 'no' : 'yes')); });
+      return out.concat([NOTE]);
+    }
+    var used = s.lic.filter(function (l) { return licensed(dev, l.id); });
+    if (sub === 'usage') {
+      out = ['License Authorization: ', '  Status: Not Applicable', ''];
+      used.forEach(function (l) { out.push(l.name + ' (' + dev.model.replace(/\/K9$/, '') + ' ' + l.name + '):', '  Description: ' + l.name, '  Count: 1', '  Version: 1.0', '  Status: IN USE', '  Export status: ' + (l.id === 'securityk9' ? 'RESTRICTED - ALLOWED' : 'NOT RESTRICTED'), '  Feature Name: ' + l.name, '  Feature Description: ' + l.name, '  Enforcement type: ' + (l.id === 'securityk9' ? 'EXPORT RESTRICTED' : 'NOT ENFORCED'), '  License type: ' + (l.trial ? 'Subscription' : 'Perpetual'), ''); });
+      return out.concat([NOTE]);
+    }
+    out = ['Account Information:', '  Smart Account: <none>', '  Virtual Account: <none>', '', 'License Usage:', '  License                 Entitlement Tag               Count Status', '  -----------------------------------------------------------------------------'];
+    used.forEach(function (l) { out.push('  ' + pad(l.name, 24) + pad('(' + (dev.model.replace(/\/K9$/, '') + ' ' + l.name).slice(0, 26) + ')', 30) + pad(1, 6) + 'IN USE'); });
+    return out.concat(['', NOTE]);
+  }
+  /* ---------------- 受限提示（未授权 / 过期） ---------------- */
+  var GATES = [
+    // 华为 USG：IPS / AV / URL 远程查询要对应 License（提示为常见格式，见 HANDOFF 可信度）
+    { fam: 'huawei_fw', re: /^profile type (ips|av|url-filter) name \S+/i, lic: function (m) { return m[1].toLowerCase() === 'url-filter' ? 'url' : m[1].toLowerCase(); },
+      msg: function (m, st) { return ['Error: The ' + m[1].toUpperCase() + ' function is unavailable because the license ' + (st === 'expired' ? 'has expired' : 'is not activated') + '.']; } },
+    // 华为 AR：增值安全包（IPS / URL / AV）
+    { fam: 'huawei_ar', re: /^profile type (ips|av|url-filter) name \S+/i, lic: function () { return 'sec'; },
+      msg: function (m, st) { return ['Error: The value-added security service is unavailable because the license ' + (st === 'expired' ? 'has expired' : 'is not activated') + '.']; } },
+    // 思科 ISR：securityk9 没开时 crypto 命令按真机直接不认（思科配置指南 Unlicensed Feature 示例原文）
+    { fam: 'cisco_isr', re: /^crypto\s+(isakmp|ipsec|map|ikev2|dynamic-map)\b/i, lic: function () { return 'securityk9'; }, caret: true,
+      msg: function (m, st, dev) { var pl = 0; try { pl = NE.promptOf ? String(NE.promptOf(dev)).length : 0; } catch (e) {} return [new Array(pl + 1).join(' ') + '^', '% Invalid input detected at \'^\' marker.', '']; } }
+  ];
+  function gate(dev, line) {
+    var fam = family(dev), t = line.trim();
+    for (var i = 0; i < GATES.length; i++) {
+      var g = GATES[i], m; if (g.fam !== fam || !(m = g.re.exec(t))) continue;
+      var id = g.lic(m); if (licensed(dev, id)) return null;
+      var l = find(dev, id), lines = g.msg(m, l ? state(l) : 'inactive', dev);
+      return { lines: lines.concat(['// 提示：这项功能要 License（' + (l ? l.name : id) + '）。模拟器里可用 NEX_VER.setLicense 打开；真机上要先导入并激活 License 文件。']), failed: true };
+    }
+    return null;
+  }
+  /* ---------------- 命令分发 ---------------- */
+  var DISP = /^dis(?:p(?:l(?:a(?:y)?)?)?)?$/i;
+  function handle(dev, line) {
+    var t = line.trim(), w = t.split(/\s+/), v = vendor(dev);
+    if (v !== 'cisco') {
+      var g = gate(dev, t); if (g) return g;
+      if (!DISP.test(w[0] || '')) return null;
+      if (/^ver(s(i(o(n)?)?)?)?$/i.test(w[1] || '') && w.length === 2) return { lines: v === 'h3c' ? h3Version(dev) : hwVersion(dev) };
+      if (/^lic(e(n(s(e)?)?)?)?$/i.test(w[1] || '')) {
+        if (w.length === 2) return { lines: v === 'h3c' ? h3License(dev) : hwLicense(dev) };
+        if (v === 'huawei' && w.length === 3 && /^esn$/i.test(w[2])) return { lines: ['MainBoard:', '  ESN: ' + esn(dev), NOTE] };
+      }
+      return null;
+    }
+    var mode = dev.cisco && dev.cisco.mode;
+    if (mode && mode !== 'user' && mode !== 'priv') { var g2 = gate(dev, t); if (g2) return g2; if (/^do$/i.test(w[0])) { w = w.slice(1); } else return null; }
+    if (!/^sh(?:o(?:w)?)?$/i.test(w[0] || '')) return null;
+    if (/^ver/i.test(w[1] || '') && w.length === 2) { var r = inner(dev, 'show version'); if (!r || r.failed || !(r.lines || []).some(function (l) { return /Version/.test(l); })) return null; return csAugmentVersion(dev, r); }
+    if (/^lic/i.test(w[1] || '')) { var sub = (w[2] || 'summary').toLowerCase(); sub = /^sum/.test(sub) ? 'summary' : /^usa/.test(sub) ? 'usage' : /^fea/.test(sub) ? 'feature' : null; if (!sub || w.length > 3) return null; var o = csLicense(dev, sub); return o ? { lines: o } : null; }
+    if (/^activation-key$/i.test(w[1] || '') && family(dev) === 'cisco_asa') return { lines: ['Serial Number:  JAD' + String(hash(dev.id) % 1e8).padStart(8, '0'), 'Running Permanent Activation Key: 0x' + (hash(dev.id + 'k') >>> 0).toString(16).padStart(8, '0') + ' 0x' + (hash(dev.id + 'l') >>> 0).toString(16).padStart(8, '0') + ' 0x0' + (hash(dev.id + 'm') >>> 0).toString(16).slice(0, 7), '', 'Licensed features for this platform:'].concat(csLicBlock(dev).slice(1, 13), [NOTE]) };
+    return null;
+  }
+  var inner = NE.execute;
+  NE.execute = function (dev, rawLine) {
+    if (!dev || !isNet(dev)) return inner.apply(this, arguments);
+    var line = String(rawLine == null ? '' : rawLine), h = null;
+    S(dev);
+    try { h = handle(dev, line); } catch (e) { h = null; }
+    if (h) return h;
+    var res = inner.apply(this, arguments);
+    // 华为 reboot 确认后：运行时间归零
+    try { if (res && (res.lines || []).some(function (l) { return /The system is rebooting/.test(l); })) { S(dev).boot = clock(); S(dev).rebooted = true; } } catch (e) {}
+    return res;
+  };
+  root.NEX_VER = {
+    info: info, licenses: function (dev) { return S(dev).lic.map(function (l) { return { id: l.id, name: l.name, desc: l.desc, active: l.active, expire: l.expire, trial: l.trial, state: state(l) }; }); },
+    setLicense: function (dev, id, o) { var l = find(dev, id); if (!l) return null; o = o || {}; if (o.active != null) l.active = !!o.active; if (o.expire !== undefined) { l.expire = o.expire == null ? null : +new Date(o.expire); l.trial = o.expire != null; } return { id: l.id, active: l.active, expire: l.expire, state: state(l) }; },
+    licensed: licensed, uptimeSec: uptimeSec, reboot: function (dev) { S(dev).boot = clock(); S(dev).rebooted = true; }, simNote: NOTE,
+    _setClock: function (fn) { clock = fn || function () { return Date.now(); }; }, _reset: function () { ST = {}; }
+  };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* ===== 日志与告警（R11，小哈 NEX_LOG）（nex_hw/nex_log.js） · Copyright (c) 2026 MQ ===== */
+/* Copyright (c) 2026 MQ. All rights reserved. */
+/*
+ * 模块：日志与告警（R11，NEX_LOG）—— 小哈 2026-12-25
+ * ------------------------------------------------------------
+ * 只新增，不改引擎 / UI：在 NE.execute 最外层再接一层（和 vrp_plus / comware 同样的做法），
+ * 另外用状态比对（scan）发现变化：每执行一条命令后比一次，浏览器里每秒再比一次（拔插线、删设备这类不经过命令行的改动）。
+ *
+ * 产生的日志（三家各按真机原文格式，见下方 TPL）：
+ *   端口 up / down / 管理性 down、OSPF 邻居建立 / 断开、STP 端口转发 / 阻塞、配置变更、远程登录。
+ * 级别过滤（按手册缺省值）：
+ *   华为：logbuffer（通道 4）缺省 warning；loghost（通道 2）缺省 informational；trapbuffer 收告警。
+ *         info-center source default channel 4|logbuffer log level <级别>；channel 2|loghost 同理；info-center logbuffer size N；
+ *         undo info-center enable / undo info-center logbuffer 关掉。
+ *   H3C：logbuffer / loghost 缺省 informational；info-center source default logbuffer|loghost level <级别>；info-center logbuffer size N。
+ *   思科：logging buffered 缺省 debugging；logging trap 缺省 informational；logging buffered [大小] [级别]、logging trap <级别>、no logging on。
+ * 查看：display logbuffer [level x] [size n] / display trapbuffer [size n] / reset logbuffer / reset trapbuffer（华为、H3C）；
+ *       show logging / clear logging（思科）。华为最新的在最上面，H3C、思科按时间顺序。
+ * Syslog：日志同时发往 info-center loghost / logging host 配置的服务器（要能 ping 通），服务器收到的行和本机缓冲区里的行完全相同；
+ *         旧模块（vrp_plus / comware）对同一条配置命令发的旧格式行会被替换成这一条，不会重复。
+ * 日志状态存在模块内（按设备 id），不写进设备对象，所以不进存档、不进导出。
+ *
+ * 对外：NEX_LOG = {
+ *   scan()                    立即比对一次状态并产生日志（测试 / 外部改动后调用）
+ *   entries(dev, which?)      该设备的日志对象数组（which：'log' 缓冲区 | 'trap'），每条 { time, level, text, line }
+ *   lines(dev)                缓冲区里的原文行（按时间顺序）
+ *   push(dev, kind, args)     手动产生一条（kind：link | admin | ospf | stp | config | login）
+ *   levels                    级别表 [emergencies … debugging]
+ *   reset(dev?)               清空（不传 dev 清空全部）
+ * }
+ */
+(function (root) {
+  'use strict';
+  var NE = root.NE;
+  if (!NE || !NE.execute || root.NEX_LOG) return;
+  var LV = ['emergencies', 'alert', 'critical', 'error', 'warning', 'notification', 'informational', 'debugging'];
+  function lvOf(s) {
+    if (s == null) return null; s = String(s).toLowerCase();
+    if (/^[0-7]$/.test(s)) return +s;
+    for (var i = 0; i < LV.length; i++) if (LV[i].indexOf(s.replace(/s$/, '')) === 0 || s.indexOf(LV[i].replace(/s$/, '')) === 0 || (i === 1 && /^alerts?$/.test(s)) || (i === 3 && /^errors?$/.test(s)) || (i === 4 && /^warnings?$/.test(s)) || (i === 5 && /^notifications?$/.test(s))) return i;
+    return null;
+  }
+  function vendor(dev) { return dev.vendor === 'Cisco' ? 'cisco' : dev.vendor === 'H3C' ? 'h3c' : 'huawei'; }
+  function isNet(dev) { return dev && dev.type !== 'pc' && dev.type !== 'server'; }
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function p3(n) { return (n < 10 ? '00' : n < 100 ? '0' : '') + n; }
+  var clock = function () { return new Date(); };
+  function stamp(v, d) {
+    var dd = (d.getDate() < 10 ? ' ' : '') + d.getDate(), hms = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
+    if (v === 'huawei') return MON[d.getMonth()] + ' ' + p2(d.getDate()) + ' ' + d.getFullYear() + ' ' + hms;
+    if (v === 'h3c') return '%' + MON[d.getMonth()] + ' ' + p2(d.getDate()) + ' ' + hms + ':' + p3(d.getMilliseconds()) + ' ' + d.getFullYear();
+    return '*' + MON[d.getMonth()] + ' ' + dd + ' ' + hms + '.' + p3(d.getMilliseconds());
+  }
+  /* ---------------- 每台设备的状态 ---------------- */
+  var ST = {};
+  function S(dev) {
+    var s = ST[dev.id];
+    if (!s) {
+      var v = vendor(dev);
+      s = ST[dev.id] = { v: v, buf: [], trap: [], seq: 0, base: null, on: true, bufOn: true, size: 512, trapSize: 256,
+        bufLv: v === 'huawei' ? 4 : v === 'h3c' ? 6 : 7, hostLv: 6, logged: 0, hostLogged: 0, dropped: 0, over: 0 };
+    }
+    return s;
+  }
+  /* ---------------- 三家原文模板 ----------------
+   * 每个模板返回 [{ lv, body, trap? }]；body 不含时间戳和主机名。可信度见 HANDOFF（real = 手册 / 真机原文；typical = 常见格式）。 */
+  function hwSeq(s) { return '[' + (s.seq++) + ']'; }
+  var TPL = {
+    huawei: {
+      link: function (s, a) {
+        var up = a.up, out = [{ lv: 4, body: '%%01IFPDT/4/IF_STATE(l)' + hwSeq(s) + ':Interface ' + a.ifn + ' has turned into ' + (up ? 'UP' : 'DOWN') + ' state.' }];
+        out.push({ lv: up ? 2 : 1, trap: true, body: 'IFNET/' + (up ? '2' : '1') + '/IF_LINK' + (up ? 'UP' : 'DOWN') + ':OID 1.3.6.1.6.3.1.1.5.' + (up ? 4 : 3) + ' Interface ' + a.idx + ' turned into ' + (up ? 'UP' : 'DOWN') + ' state.(AdminStatus=' + (a.admin ? 'DOWN' : 'UP') + ',OperStatus=' + (up ? 'UP' : 'DOWN') + ',InterfaceName=' + a.ifn + ')' });
+        return out;
+      },
+      ospf: function (s, a) {
+        return [{ lv: 4, body: '%%01OSPF/4/NBR_CHANGE_E(l)' + hwSeq(s) + ':Neighbor changes event: neighbor status changed. (ProcessId=' + a.pid + ', NeighborAddress=' + a.addr + ', NeighborEvent=' + (a.up ? 'LoadingDone' : 'KillNbr') + ', NeighborPreviousState=' + (a.up ? 'Loading' : 'Full') + ', NeighborCurrentState=' + (a.up ? 'Full' : 'Down') + ')' }];
+      },
+      stp: function (s, a) {
+        return [{ lv: 6, body: '%%01MSTP/6/SET_PORT_' + (a.fwd ? 'FORWARDING' : 'DISCARDING') + '(l)' + hwSeq(s) + ':In MSTP process 0 instance 0, MSTP set port ' + a.ifn + ' state as ' + (a.fwd ? 'forwarding' : 'discarding') + '.' }];
+      },
+      config: function (s, a) {
+        return [{ lv: 5, body: '%%01SHELL/5/CMDRECORD(s)' + hwSeq(s) + ':Recorded command information. (Task=CO0, Ip=**, VpnName=, User=_SYSTEM_, AuthenticationMethod="Null", Command="' + a.cmd + '", Result=Success)' }];
+      },
+      login: function (s, a) {
+        return [{ lv: 5, body: '%%01SHELL/5/LOGIN(l)' + hwSeq(s) + ':The user succeeded in logging in to VTY0. (UserType=' + (a.proto || 'Telnet') + ', UserName=**, AuthenticationMethod="Password", Ip=' + (a.ip || '**') + ', VpnName= )' }];
+      }
+    },
+    h3c: {
+      link: function (s, a) {
+        return [{ lv: 3, body: 'IFNET/3/PHY_UPDOWN: Physical state on the interface ' + a.ifn + ' changed to ' + (a.up ? 'up' : 'down') + '.' },
+          { lv: 5, body: 'IFNET/5/LINK_UPDOWN: Line protocol state on the interface ' + a.ifn + ' changed to ' + (a.up ? 'up' : 'down') + '.' }];
+      },
+      ospf: function (s, a) { return [{ lv: 5, body: 'OSPF/5/OSPF_NBR_CHG: OSPF ' + a.pid + ' Neighbor ' + a.addr + '(' + a.ifn + ') changed from ' + (a.up ? 'LOADING to FULL' : 'FULL to DOWN') + '.' }]; },
+      stp: function (s, a) { return [{ lv: 6, body: 'STP/6/STP_' + (a.fwd ? 'FORWARDING' : 'DISCARDING') + ': Instance 0\'s port ' + a.ifn + ' has been set to ' + (a.fwd ? 'forwarding' : 'discarding') + ' state.' }]; },
+      config: function (s, a) { return [{ lv: 6, body: 'SHELL/6/SHELL_CMD: -Line=con0-IPAddr=**-User=**; Command is ' + a.cmd }]; },
+      login: function (s, a) { return [{ lv: 5, body: 'SHELL/5/SHELL_LOGIN: -Line=vty0-IPAddr=' + (a.ip || '**') + '-User=**; User logged in.' }]; }
+    },
+    cisco: {
+      link: function (s, a) {
+        var w = a.up ? 'up' : 'down';
+        var l1 = a.admin ? { lv: 5, body: '%LINK-5-CHANGED: Interface ' + a.ifn + ', changed state to administratively down' } : { lv: 3, body: '%LINK-3-UPDOWN: Interface ' + a.ifn + ', changed state to ' + w };
+        return [l1, { lv: 5, body: '%LINEPROTO-5-UPDOWN: Line protocol on Interface ' + a.ifn + ', changed state to ' + w }];
+      },
+      ospf: function (s, a) { return [{ lv: 5, body: '%OSPF-5-ADJCHG: Process ' + a.pid + ', Nbr ' + a.rid + ' on ' + a.ifn + ' from ' + (a.up ? 'LOADING to FULL, Loading Done' : 'FULL to DOWN, Neighbor Down: Interface down or detached') }]; },
+      stp: function () { return []; }, // 思科缺省不记 STP 端口状态日志（要 debug / spanning-tree logging）
+      config: function () { return [{ lv: 5, body: '%SYS-5-CONFIG_I: Configured from console by console' }]; },
+      login: function (s, a) { return [{ lv: 5, body: '%SEC_LOGIN-5-LOGIN_SUCCESS: Login Success [user: ] [Source: ' + (a.ip || '0.0.0.0') + '] [localport: 23]' }]; }
+    }
+  };
+  /* ---------------- Syslog 服务器 ---------------- */
+  function loghosts(dev, s) {
+    var hosts = [];
+    try {
+      // 只读：不调用 NEX_VRPX.X / NEX_CISCOX.C（它们会在设备对象上新建字段，进存档、干扰撤销）
+      if (s.v === 'cisco') hosts = (dev.cisco && dev.cisco.loghost) || [];
+      else hosts = ((dev.xcfg && dev.xcfg.g) || []).filter(function (e) { return /^info-center loghost\|/.test(e.k); }).map(function (e) { return e.k.split('|')[1]; });
+    } catch (e) {}
+    return hosts.concat(s.extraHosts || []).filter(function (h, i, a) { return h && a.indexOf(h) === i; });
+  }
+  function serverByIp(ip) {
+    var all = NE.Net.devices;
+    for (var i = 0; i < all.length; i++) { var d = all[i]; if (d.type !== 'server') continue; if ((d.ports || []).some(function (p) { return p.ip === ip; }) || d.ip === ip) return d; }
+    return null;
+  }
+  function reachable(dev, ip) { try { var r = NE.reach(dev, ip); return !!(r && r.ok); } catch (e) { return false; } }
+  function toServer(dev, s, line) {
+    loghosts(dev, s).forEach(function (ip) {
+      var t = serverByIp(ip); if (!t || !reachable(dev, ip)) return;
+      t.syslog = (t.syslog || []).concat([line]).slice(-200);
+      if (t.fs && t.fs.files) t.fs.files['/var/log/messages'] = (t.fs.files['/var/log/messages'] ? t.fs.files['/var/log/messages'] + '\n' : '') + line;
+      s.hostLogged++;
+    });
+  }
+  /* ---------------- 产生一条 ---------------- */
+  function push(dev, kind, a) {
+    if (!isNet(dev)) return [];
+    var s = S(dev), fn = TPL[s.v][kind]; if (!fn) return [];
+    var made = [];
+    fn(s, a || {}).forEach(function (m) {
+      var d = clock(), line = stamp(s.v, d) + (s.v === 'cisco' ? ': ' : ' ' + dev.hostname + ' ') + (m.trap ? '#' : '') + m.body;
+      if (s.v === 'huawei' && m.trap) line = '#' + stamp(s.v, d) + ' ' + dev.hostname + ' ' + m.body;
+      var e = { time: d.getTime(), level: m.lv, text: m.body, line: line, kind: kind, trap: !!m.trap };
+      made.push(e);
+      if (!s.on) return;
+      if (m.trap) { s.trap.push(e); if (s.trap.length > s.trapSize) { s.trap.shift(); s.over++; } return; }
+      if (s.bufOn && m.lv <= s.bufLv) { s.buf.push(e); s.logged++; while (s.buf.length > s.size) { s.buf.shift(); s.over++; } }
+      if (m.lv <= s.hostLv) toServer(dev, s, line);
+    });
+    return made;
+  }
+  /* ---------------- 状态比对 ---------------- */
+  function peer(dev, p) { try { return NE.Net.peerOf(dev, p); } catch (e) { return null; } }
+  function linkState(dev, p) {
+    if (p.shutdown) return 'admin';
+    if (p.errDown || !p.cableId) return 'down';
+    var pr = peer(dev, p), pp = pr && (pr.port || pr.p || pr[1]);
+    if (pp && (pp.shutdown || pp.errDown)) return 'down';
+    return 'up';
+  }
+  function fwdOf(dev, p, link) {
+    var r = dev.stpState && dev.stpState.portRole && dev.stpState.portRole[p.id];
+    if (!r || link !== 'up' || p.mode === 'routed') return null;
+    return /alternate|backup|disabled/.test(r) ? 'disc' : 'fwd';
+  }
+  function snap(dev) {
+    var o = { links: {}, stp: {}, ospf: {} };
+    (dev.ports || []).forEach(function (p, i) {
+      if (p.virtual || !p.name) return;
+      var l = linkState(dev, p); o.links[p.id] = l;
+      if (dev.stp && dev.stp.enabled !== false) { var f = fwdOf(dev, p, l); if (f) o.stp[p.id] = f; }
+    });
+    (dev.ospfNeighbors || []).forEach(function (n) { o.ospf[n.iface + '|' + n.address] = n; });
+    return o;
+  }
+  function scan() {
+    var seen = {};
+    (NE.Net.devices || []).forEach(function (dev) {
+      if (!isNet(dev)) return; seen[dev.id] = 1;
+      var s = S(dev), now = snap(dev), was = s.base; s.base = now;
+      if (!was) return; // 第一次见到这台设备：记基线，不补发历史日志
+      (dev.ports || []).forEach(function (p, i) {
+        var a = was.links[p.id], b = now.links[p.id]; if (a == null || b == null || a === b) return;
+        var upNow = b === 'up', upWas = a === 'up';
+        if (upNow === upWas) { if (b === 'admin' && s.v === 'cisco') push(dev, 'link', { ifn: p.name, idx: i + 1, up: false, admin: true }); return; }
+        push(dev, 'link', { ifn: p.name, idx: i + 1, up: upNow, admin: b === 'admin' });
+      });
+      Object.keys(now.stp).forEach(function (k) {
+        if (was.stp[k] === now.stp[k]) return;
+        var p = (dev.ports || []).filter(function (x) { return x.id === k; })[0]; if (p) push(dev, 'stp', { ifn: p.name, fwd: now.stp[k] === 'fwd' });
+      });
+      var pid = (dev.ospf && dev.ospf.pid) || 1;
+      Object.keys(now.ospf).forEach(function (k) { if (!was.ospf[k]) { var n = now.ospf[k]; push(dev, 'ospf', { pid: pid, addr: n.address, rid: n.routerId, ifn: n.iface, up: true }); } });
+      Object.keys(was.ospf).forEach(function (k) { if (!now.ospf[k]) { var n = was.ospf[k]; push(dev, 'ospf', { pid: pid, addr: n.address, rid: n.routerId, ifn: n.iface, up: false }); } });
+    });
+    Object.keys(ST).forEach(function (id) { if (!seen[id] && !NE.Net.getDevice(id)) delete ST[id]; });
+  }
+  /* ---------------- 命令：级别配置 + 查看 ---------------- */
+  function ok(lines) { return { lines: lines || [] }; }
+  function hwHeader(s, which) {
+    var t = which === 'trap';
+    return [(t ? 'Trapping' : 'Logging') + ' buffer configuration and contents : ' + (s.on && (t || s.bufOn) ? 'enabled' : 'disabled'), 'Allowed max buffer size : 1024', 'Actual buffer size : ' + (t ? s.trapSize : s.size),
+      'Channel number : ' + (t ? '3' : '4') + ' , Channel name : ' + (t ? 'trapbuffer' : 'logbuffer'), 'Dropped messages : 0', 'Overwritten messages : ' + s.over, 'Current messages : ' + (t ? s.trap : s.buf).length];
+  }
+  function showBuf(dev, s, which, lvl, size, reverse) {
+    var list = (which === 'trap' ? s.trap : s.buf).filter(function (e) { return lvl == null || e.level <= lvl; });
+    if (size) list = list.slice(-size);
+    if (s.v === 'huawei') return hwHeader(s, which).concat([''], list.slice().reverse().map(function (e) { return e.line; }));
+    var out = ['Log buffer: ' + (s.on && s.bufOn ? 'Enabled' : 'Disabled'), 'Max buffer size: 1024', 'Actual buffer size: ' + s.size, 'Dropped messages: 0', 'Overwritten messages: ' + s.over, 'Current messages: ' + s.buf.length];
+    return out.concat((reverse ? list.slice().reverse() : list).map(function (e) { return e.line; }));
+  }
+  function ciscoShow(dev, s) {
+    var hosts = loghosts(dev, s), n = s.buf.length;
+    var out = ['Syslog logging: ' + (s.on ? 'enabled' : 'disabled') + ' (0 messages dropped, 0 messages rate-limited, 0 flushes, 0 overruns, xml disabled, filtering disabled)', '', 'No Active Message Discriminator.', '', '', 'No Inactive Message Discriminator.', '', '',
+      '    Console logging: level debugging, ' + s.logged + ' messages logged, xml disabled,', '                     filtering disabled', '    Monitor logging: level debugging, 0 messages logged, xml disabled,', '                     filtering disabled',
+      '    Buffer logging:  ' + (s.bufOn ? 'level ' + LV[s.bufLv].replace(/^(alert|error|warning|notification)$/, '$1s') + ', ' + s.logged + ' messages logged' : 'disabled') + ', xml disabled,', '                    filtering disabled', '    Exception Logging: size (4096 bytes)', '    Count and timestamp logging messages: disabled', '    Persistent logging: disabled', '', 'No active filter modules.', '',
+      '    Trap logging: level ' + LV[s.hostLv].replace(/^(alert|error|warning|notification)$/, '$1s') + ', ' + s.hostLogged + ' message lines logged'];
+    hosts.forEach(function (h) { out.push('        Logging to ' + h + '  (udp port 514, audit disabled,', '              link up),', '              ' + s.hostLogged + ' message lines logged,', '              0 message lines rate-limited,', '              0 message lines dropped-by-MD,', '              xml disabled, sequence number disabled', '              filtering disabled'); });
+    out.push('        Logging Source-Interface:       VRF Name:', '', 'Log Buffer (' + (s.bufBytes || 4096) + ' bytes):', '');
+    return out.concat(s.buf.map(function (e) { return e.line; }));
+  }
+  var RX = {
+    disp: /^dis(?:p(?:l(?:a(?:y)?)?)?)?\s+/i,
+    logb: /^log(?:b(?:u(?:f(?:f(?:e(?:r)?)?)?)?)?)?$/i,
+    trapb: /^trapb(?:u(?:f(?:f(?:e(?:r)?)?)?)?)?$/i
+  };
+  function ciscoMode(dev) { return dev.cisco && dev.cisco.mode; }
+  function inCfg(dev, s) { return s.v === 'cisco' ? /config|if|line|router|vlan|sub/i.test(ciscoMode(dev) || '') && ciscoMode(dev) !== 'priv' : !!(dev.cli && dev.cli.view && dev.cli.view !== 'user-view'); }
+  function handle(dev, line, s) {
+    var t = line.trim(), w = t.split(/\s+/), m;
+    if (s.v !== 'cisco') {
+      if (RX.disp.test(t) && w.length >= 2 && (RX.logb.test(w[1]) || RX.trapb.test(w[1]))) {
+        var trap = RX.trapb.test(w[1]), lvl = null, size = null, rev = false;
+        for (var i = 2; i < w.length; i++) {
+          if (/^lev/i.test(w[i])) { lvl = lvOf(w[++i]); if (lvl == null) return { lines: [s.v === 'h3c' ? '% Wrong parameter found at \'^\' position.' : 'Error: Wrong parameter found at \'^\' position.'], failed: true }; }
+          else if (/^siz/i.test(w[i])) size = +w[++i] || null;
+          else if (/^rev/i.test(w[i]) && s.v === 'h3c') rev = true;
+          else return null;
+        }
+        if (trap && s.v === 'h3c') return null;
+        return ok(showBuf(dev, s, trap ? 'trap' : 'log', lvl, size, rev));
+      }
+      if ((m = /^reset\s+(logbuffer|trapbuffer)$/i.exec(t))) { if (/^log/i.test(m[1])) s.buf = []; else s.trap = []; return ok([]); }
+      if (!inCfg(dev, s)) return null;
+      if ((m = /^info-center source default channel (4|logbuffer) log (?:state on )?level (\S+)$/i.exec(t)) && s.v === 'huawei') return cfgLv(dev, s, 'bufLv', m[2], t);
+      if ((m = /^info-center source default channel (2|loghost) log (?:state on )?level (\S+)$/i.exec(t)) && s.v === 'huawei') return cfgLv(dev, s, 'hostLv', m[2], t);
+      if ((m = /^info-center source default logbuffer level (\S+)$/i.exec(t)) && s.v === 'h3c') return cfgLv(dev, s, 'bufLv', m[1], t);
+      if ((m = /^info-center source default loghost level (\S+)$/i.exec(t)) && s.v === 'h3c') return cfgLv(dev, s, 'hostLv', m[1], t);
+      if ((m = /^info-center logbuffer size (\d+)$/i.exec(t))) { s.size = Math.max(0, Math.min(1024, +m[1])); while (s.buf.length > s.size) { s.buf.shift(); s.over++; } return pass(dev, t); }
+      if (/^undo info-center enable$/i.test(t)) { s.on = false; return pass(dev, t); }
+      if (/^info-center enable$/i.test(t)) { s.on = true; return pass(dev, t); }
+      if (/^undo info-center logbuffer$/i.test(t)) { s.bufOn = false; return pass(dev, t); }
+      if (/^info-center logbuffer$/i.test(t)) { s.bufOn = true; return pass(dev, t); }
+      return null;
+    }
+    // 思科
+    var mode = ciscoMode(dev), isCfg = inCfg(dev, s);
+    if (isCfg && /^do\s+/i.test(t)) { t = t.replace(/^do\s+/i, ''); isCfg = false; mode = 'priv'; }
+    if (!isCfg) {
+      if (/^sh(?:o(?:w)?)?\s+log(?:g(?:i(?:n(?:g)?)?)?)?$/i.test(t)) return (!mode || mode === 'user') ? null : ok(ciscoShow(dev, s));
+      if (/^clear\s+logging$/i.test(t) && mode && mode !== 'user') { s.buf = []; return ok(['Clear logging buffer [confirm]']); }
+      return null;
+    }
+    if ((m = /^logging buffered(?: (\d{4,}))?(?: (\S+))?$/i.exec(t))) { s.bufOn = true; if (m[1]) s.bufBytes = +m[1]; if (m[2]) { var l = lvOf(m[2]); if (l == null) return null; s.bufLv = l; } return pass(dev, t); }
+    if (/^no logging buffered$/i.test(t)) { s.bufOn = false; return pass(dev, t); }
+    if ((m = /^logging trap (\S+)$/i.exec(t))) return cfgLv(dev, s, 'hostLv', m[1], t);
+    if (/^no logging on$/i.test(t)) { s.on = false; return pass(dev, t); }
+    if (/^logging on$/i.test(t)) { s.on = true; return pass(dev, t); }
+    return null;
+  }
+  function cfgLv(dev, s, key, word, line) { var l = lvOf(word); if (l == null) return null; s[key] = l; return pass(dev, line); }
+  // 级别配置：交给原来的命令层记进配置；原来不认的，替它记进配置（display current-configuration / show running 能看到）
+  function pass(dev, line) {
+    var r = inner(dev, line) || { lines: [] };
+    if (vendor(dev) !== 'cisco') push(dev, 'config', { cmd: line.trim() }); // 级别配置命令本身也记一条（按新级别过滤）
+    if (!r.failed && !(r.lines || []).some(function (x) { return /^(Error|%)/.test(String(x).trim()); })) return r;
+    try {
+      if (vendor(dev) === 'cisco' && root.NEX_CISCOX && root.NEX_CISCOX.putG) root.NEX_CISCOX.putG(dev, 'nexlog|' + line.split(' ').slice(0, 2).join(' '), line);
+      else if (root.NEX_VRPX && root.NEX_VRPX.putG) root.NEX_VRPX.putG(dev, 'nexlog|' + line.replace(/ level \S+$| \d+$/, ''), line);
+    } catch (e) {}
+    return { lines: [] };
+  }
+  var inner = NE.execute;
+  function serversFor(dev) { var s = S(dev); return loghosts(dev, s).map(serverByIp).filter(Boolean); }
+  NE.execute = function (dev, rawLine) {
+    if (!dev || !isNet(dev)) return inner.apply(this, arguments);
+    var s = S(dev), line = String(rawLine == null ? '' : rawLine);
+    if (!s.base) scan();
+    var h = handle(dev, line, s);
+    if (h) { scan(); return h; }
+    var wasCfg = inCfg(dev, s), mode0 = ciscoMode(dev), logs0 = (dev.logs || []).length;
+    // 旧模块对配置命令发的旧格式 Syslog 行：先记下服务器上的条数，执行后去掉，换成本模块的同一行
+    var srv = s.v !== 'cisco' && wasCfg ? serversFor(dev).map(function (t) { return [t, (t.syslog || []).length, t.fs && t.fs.files ? t.fs.files['/var/log/messages'] : undefined]; }) : [];
+    var res = inner.apply(this, arguments);
+    var failed = res && (res.failed || (res.lines || []).some(function (x) { return /^(Error:|% ?(Unrecognized|Incomplete|Wrong|Invalid|Ambiguous))/.test(String(x).trim()); }));
+    srv.forEach(function (x) { var t = x[0]; if (t.syslog && t.syslog.length > x[1]) { t.syslog.length = x[1]; if (x[2] !== undefined && t.fs && t.fs.files) t.fs.files['/var/log/messages'] = x[2]; } });
+    try {
+      var cmd = line.trim();
+      if (s.v !== 'cisco') {
+        if (wasCfg && cmd && !failed && !/^(dis|display|quit|return|ping|tracert|undo terminal|screen-length|\?)/i.test(cmd) && !/\?$/.test(cmd)) push(dev, 'config', { cmd: cmd });
+      } else {
+        var mode1 = ciscoMode(dev);
+        if (mode0 && mode0 !== 'priv' && mode0 !== 'user' && mode1 === 'priv') push(dev, 'config', {});
+      }
+      // 远程登录：引擎登录成功会在本机命令行写「已登录 X」
+      if (/^(telnet|ssh|stelnet)\b/i.test(cmd) && dev.logs && dev.logs.length > logs0) {
+        var hit = dev.logs.slice(logs0).map(function (l) { return l.t || ''; }).join('\n'), mm = /已登录\s*(\S+)/.exec(hit);
+        if (mm) { var tgt = NE.Net.devices.filter(function (d) { return d.hostname === mm[1]; })[0]; var src = (dev.ports || []).filter(function (p) { return p.ip; })[0]; if (tgt) push(tgt, 'login', { ip: src ? src.ip : '', proto: /^ssh|^stel/i.test(cmd) ? 'SSH' : 'Telnet' }); }
+      }
+      scan();
+    } catch (e) {}
+    return res;
+  };
+  // 浏览器里定时比对（拔插线、删设备这类不经过命令行的改动）；放到空闲时执行，不和界面操作抢时间
+  if (root.setInterval && root.document) root.setInterval(function () {
+    var run = function () { try { scan(); } catch (e) {} };
+    if (root.requestIdleCallback) root.requestIdleCallback(run, { timeout: 1000 }); else run();
+  }, 1000);
+  root.NEX_LOG = {
+    scan: scan, push: push, levels: LV.slice(), levelOf: lvOf,
+    entries: function (dev, which) { var s = S(dev); return (which === 'trap' ? s.trap : s.buf).slice(); },
+    lines: function (dev) { return S(dev).buf.map(function (e) { return e.line; }); },
+    reset: function (dev) { if (dev) delete ST[dev.id]; else ST = {}; },
+    _setClock: function (fn) { clock = fn || function () { return new Date(); }; },
+    _state: function (dev) { return S(dev); }
+  };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* ===== 硬件端口与光模块（R12，小哈 NEX_PORT）（nex_hw/nex_port.js） · Copyright (c) 2026 MQ ===== */
+/* Copyright (c) 2026 MQ. All rights reserved. */
+/*
+ * 模块：硬件端口与光模块（R12，NEX_PORT）—— 小哈 2026-12-25
+ * ------------------------------------------------------------
+ * 只新增，不改引擎 / UI：在 NE.execute 外面接一层，只接下面这些命令，其余原样交给原来的命令层。
+ *   光模块：华为 display transceiver [interface X] [verbose]；H3C display transceiver interface X、display transceiver diagnosis interface X；
+ *           思科 show interfaces transceiver [detail]、show interfaces X transceiver [detail]。
+ *   电源 / 风扇 / 温度：华为 display power、display fan、display temperature all；H3C display power、display fan、display environment；
+ *           思科 show environment power|fan|temperature（show environment / show environment all 原来已有，不接）。
+ * display interface / show interfaces 的物理状态、速率、双工、MTU、计数器已由引擎提供，本模块不改，只在测试里核对拔线 / shutdown 后的状态变化。
+ *
+ * 哪些口有光模块：端口 kind 为 SFP / SFP+ / QSFP / XFP；COMBO 口在对端是光口时算插着光模块；其余口在 port.transceiver 里写了 present:true 才算。
+ * 数值全是模拟值（按端口名固定生成，每次看一样）：收发光功率、温度、电压、偏置电流；回显末尾带一行「// 注：…为模拟值」。
+ *   收光：没连线、对端口 shutdown、或线缆 fault='optic-down' → -40.00 dBm（收不到光）；本端 shutdown → 发光 -40.00（激光器关闭）。
+ *   兼容 NEX_DIAG 的可选字段 port.transceiver = { present, type, wavelength, rxPower, txPower }：写了就用写的值。
+ *
+ * 对外：NEX_PORT = {
+ *   info(dev, port)      该口的光模块信息 { present, type, wavelength, distance, connector, temp, volt, bias, rx, tx, thr } 或 null（电口 / 未插）
+ *   isOptical(port, dev) 是否光口（COMBO 口要传 dev 才能看对端）
+ *   simNote              模拟值说明行
+ * }
+ */
+(function (root) {
+  'use strict';
+  var NE = root.NE;
+  if (!NE || !NE.execute || root.NEX_PORT) return;
+  var NOTE = '// 注：光功率、温度、电压、偏置电流、功率、风扇转速均为模拟值，仅用于练习排查思路';
+  function vendor(dev) { return dev.vendor === 'Cisco' ? 'cisco' : dev.vendor === 'H3C' ? 'h3c' : 'huawei'; }
+  function isNet(dev) { return dev && dev.type !== 'pc' && dev.type !== 'server'; }
+  function hash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
+  function f2(n) { return (Math.round(n * 100) / 100).toFixed(2); }
+  function pad(s, n) { s = String(s); while (s.length < n) s += ' '; return s; }
+  function isOptical(p, dev) {
+    var t = p && p.transceiver; if (!p || (t && typeof t === 'object' && t.present === false)) return false;
+    if (/SFP|QSFP|XFP/i.test(p.kind || '') || !!(t && t.present)) return true;
+    // COMBO 口：对端是光口（两头光纤）时算插着光模块
+    if (/COMBO/i.test(p.kind || '') && dev) { var pr = peer(dev, p); return !!(pr && pr.port && /SFP|QSFP|XFP/i.test(pr.port.kind || '')); }
+    return false;
+  }
+  function speedOf(p) { var s = String(p.speed || ''), n = String(p.name || ''); if (/100G/i.test(s) || /^100GE/i.test(n)) return 100; if (/40G/i.test(s) || /^40GE/i.test(n)) return 40; if (/25G/i.test(s) || /^25GE/i.test(n)) return 25; if (/10G/i.test(s) || /^(10GE|XGigabit|Ten-Gigabit|TenGig)/i.test(n) || /SFP\+|XFP/i.test(p.kind || '')) return 10; return 1; }
+  var MOD = { 1: { hw: '1000_BASE_SX_SFP', h3c: '1000_BASE_SX_SFP', cs: 'GLC-SX-MMD', wl: 850, dist: '550(50um),270(62.5um)' }, 10: { hw: '10GBASE_SR_SFP', h3c: '10G_BASE_SR_SFP', cs: 'SFP-10G-SR', wl: 850, dist: '80(OM2),300(OM3),400(OM4)' },
+    25: { hw: '25GBASE_SR_SFP', h3c: '25G_BASE_SR_SFP', cs: 'SFP-25G-SR-S', wl: 850, dist: '70(OM3),100(OM4)' }, 40: { hw: '40GBASE_SR4_QSFP+', h3c: '40G_BASE_SR4_QSFP_PLUS', cs: 'QSFP-40G-SR4', wl: 850, dist: '100(OM3),150(OM4)' }, 100: { hw: '100GBASE_SR4_QSFP28', h3c: '100G_BASE_SR4_QSFP28', cs: 'QSFP-100G-SR4-S', wl: 850, dist: '70(OM3),100(OM4)' } };
+  function peer(dev, p) { try { return NE.Net.peerOf(dev, p); } catch (e) { return null; } }
+  function info(dev, p) {
+    if (!isOptical(p, dev)) return null;
+    var t = (p.transceiver && typeof p.transceiver === 'object') ? p.transceiver : {}, sp = speedOf(p), m = MOD[sp] || MOD[1], h = hash(dev.id + '|' + p.name), v = vendor(dev);
+    var pr = peer(dev, p), pp = pr && pr.port, fault = pr && pr.cable && /optic|fiber|down/i.test(String(pr.cable.fault || ''));
+    var light = !!(p.cableId && pp && !pp.shutdown && !pp.errDown && !fault);
+    var rx = t.rxPower != null ? +t.rxPower : light ? -(2 + h * 5) : -40;
+    var tx = t.txPower != null ? +t.txPower : p.shutdown ? -40 : -(2 + hash(p.name + 'tx') * 3);
+    return { present: true, speed: sp, type: t.type || (v === 'cisco' ? m.cs : v === 'h3c' ? m.h3c : m.hw), wavelength: t.wavelength || m.wl, distance: m.dist, connector: sp >= 40 ? 'MPO' : 'LC',
+      temp: 30 + h * 12, volt: 3.25 + hash(p.name + 'v') * 0.1, bias: p.shutdown ? 0 : 5.5 + h * 2.5, rx: rx, tx: tx,
+      thr: { tempHi: 75, tempLo: -5, voltHi: 3.63, voltLo: 2.97, biasHi: 11.8, biasLo: 2.0, rxHi: 2.0, rxLo: sp >= 10 ? -11.1 : -17.0, txHi: 1.0, txLo: sp >= 10 ? -7.3 : -9.5 },
+      sn: (v === 'cisco' ? 'FNS' : v === 'h3c' ? '210231A' : '2102') + String(Math.floor(h * 1e8)).padStart(8, '0') };
+  }
+  function findPort(dev, name) {
+    var n = String(name || '').toLowerCase().replace(/\s+/g, '');
+    var ex = [[/^(ge|gi|gig|gigabitethernet)(?=\d)/, 'gigabitethernet'], [/^(xge|xgigabitethernet)(?=\d)/, 'xgigabitethernet'], [/^(te|ten|tengig|tengigabitethernet|ten-gigabitethernet|xg)(?=\d)/, '__ten'], [/^(fa|fastethernet)(?=\d)/, 'fastethernet'], [/^(eth|ethernet)(?=\d)/, 'ethernet'], [/^(10ge)(?=\d)/, '10ge']];
+    var tail = n, head = null;
+    for (var i = 0; i < ex.length; i++) if (ex[i][0].test(n)) { head = ex[i][1]; tail = n.replace(ex[i][0], ''); break; }
+    return (dev.ports || []).filter(function (p) {
+      var pn = p.name.toLowerCase();
+      if (head == null) return pn === n;
+      if (head === '__ten') return /^(ten-gigabitethernet|tengigabitethernet)/.test(pn) && pn.replace(/^[a-z-]+/, '') === tail;
+      return pn === head + tail;
+    })[0] || null;
+  }
+  function shortIf(n) { return String(n).replace(/^GigabitEthernet/, 'Gi').replace(/^TenGigabitEthernet|^Ten-GigabitEthernet/, 'Te').replace(/^FastEthernet/, 'Fa').replace(/^TwentyFiveGigE/, 'Twe').replace(/^FortyGigabitEthernet/, 'Fo'); }
+  /* ---------------- 华为 ---------------- */
+  var LINE = '-------------------------------------------------------------------';
+  function hwRow(k, v) { return '  ' + pad(k, 39) + ':' + v; }
+  function hwTrans(dev, p, verbose) {
+    var x = info(dev, p), out = [p.name + ' transceiver information:', LINE, 'Common information:', hwRow('Transceiver Type', x.type), hwRow('Connector Type', x.connector), hwRow('Wavelength(nm)', x.wavelength), hwRow('Transfer Distance(m)', x.distance), hwRow('Digital Diagnostic Monitoring', 'YES'), hwRow('Vendor Name', 'HUAWEI'), hwRow('Vendor Part Number', '3406' + String(Math.floor(hash(p.name) * 1e4)).padStart(4, '0')), hwRow('Ordering Name', ''),
+      LINE, 'Manufacture information:', hwRow('Manu. Serial Number', x.sn), hwRow('Manufacturing Date', '2025-06-18'), hwRow('Vendor Name', 'HUAWEI'), LINE];
+    if (verbose) out.push('Diagnostic information:', hwRow('Temperature(\u00b0C)', f2(x.temp)), hwRow('Temp High Threshold(\u00b0C)', f2(x.thr.tempHi)), hwRow('Temp Low  Threshold(\u00b0C)', f2(x.thr.tempLo)), hwRow('Voltage(V)', f2(x.volt)), hwRow('Volt High Threshold(V)', f2(x.thr.voltHi)), hwRow('Volt Low  Threshold(V)', f2(x.thr.voltLo)),
+      hwRow('Bias Current(mA)', f2(x.bias)), hwRow('Bias High Threshold(mA)', f2(x.thr.biasHi)), hwRow('Bias Low  Threshold(mA)', f2(x.thr.biasLo)), hwRow('RX Power(dBm)', f2(x.rx)), hwRow('RX Power High Threshold(dBm)', f2(x.thr.rxHi)), hwRow('RX Power Low  Threshold(dBm)', f2(x.thr.rxLo)),
+      hwRow('TX Power(dBm)', f2(x.tx)), hwRow('TX Power High Threshold(dBm)', f2(x.thr.txHi)), hwRow('TX Power Low  Threshold(dBm)', f2(x.thr.txLo)), LINE);
+    return out;
+  }
+  var DASH = '-------------------------------------------------------------------------------';
+  function hwPower(dev) { var w = 60 + Math.round(hash(dev.model) * 90); return [DASH, 'Slot    PowerID  Online    Mode    State      Power(W)', DASH, '0       PWR1     Present   AC      Supply     ' + f2(w), '0       PWR2     Absent    -       -          -', NOTE]; }
+  function hwFan(dev) { return [DASH, 'Slot  FanID   FanNum  Online    Register     Speed   Mode     Airflow', DASH, '0     FAN1    [1-2]   Present   Registered   ' + pad((35 + Math.round(hash(dev.id) * 20)) + '%', 8) + 'Auto     Side-to-Back', NOTE]; }
+  function hwTemp(dev) { var c = 33 + Math.round(hash(dev.id + 't') * 10); return [DASH, 'Slot  Card  Sensor Status  Current(C) Lower(C) Lower    Upper(C) Upper', '                                               Resume            Resume', DASH, '0     NA    NA     NORMAL  ' + pad(c, 11) + pad(0, 9) + pad(4, 9) + pad(68, 9) + '62', NOTE]; }
+  /* ---------------- H3C ---------------- */
+  function h3Row(k, v) { return '  ' + pad(k, 30) + ': ' + v; }
+  function h3Trans(dev, p) { var x = info(dev, p); return [p.name + ' transceiver information:', h3Row('Transceiver Type', x.type), h3Row('Connector Type', x.connector), h3Row('Wavelength(nm)', x.wavelength), h3Row('Transfer Distance(m)', x.distance), h3Row('Digital Diagnostic Monitoring', 'YES'), h3Row('Vendor Name', 'H3C')]; }
+  function h3Diag(dev, p) {
+    var x = info(dev, p), r = function (a) { return '    ' + pad(a[0], 10) + pad(a[1], 12) + pad(a[2], 10) + pad(a[3], 15) + a[4]; };
+    return [p.name + ' transceiver diagnostic information:', '  Current diagnostic parameters:', r(['Temp.(\u00b0C)', 'Voltage(V)', 'Bias(mA)', 'RX power(dBm)', 'TX power(dBm)']), r([Math.round(x.temp), f2(x.volt), f2(x.bias), f2(x.rx), f2(x.tx)]),
+      '  Alarm thresholds:', '          ' + r(['Temp.(\u00b0C)', 'Voltage(V)', 'Bias(mA)', 'RX power(dBm)', 'TX power(dBm)']).slice(4), '    High  ' + r([x.thr.tempHi, f2(x.thr.voltHi), f2(x.thr.biasHi), f2(x.thr.rxHi), f2(x.thr.txHi)]).slice(4), '    Low   ' + r([x.thr.tempLo, f2(x.thr.voltLo), f2(x.thr.biasLo), f2(x.thr.rxLo), f2(x.thr.txLo)]).slice(4), NOTE];
+  }
+  function h3Power(dev) { return [' Slot 1:', ' PowerID State    Mode   Current(A)  Voltage(V)  Power(W)', ' 1       Normal   AC     --          --          --', ' 2       Absent   --     --          --          --', NOTE]; }
+  function h3Fan() { return [' Slot 1:', ' Fan 1:', ' State    : Normal', ' Airflow Direction: Port-to-power', ' Prefer Airflow Direction: Port-to-power', NOTE]; }
+  function h3Env(dev) { var c = 33 + Math.round(hash(dev.id + 't') * 10); return [' System temperature information (degree centigrade):', ' ----------------------------------------------------------------------', ' Slot  Sensor    Temperature  Lower  Warning  Alarm  Shutdown', ' 1     hotspot 1 ' + pad(c, 13) + pad(0, 7) + pad(85, 9) + pad(95, 7) + 'NA', NOTE]; }
+  /* ---------------- 思科 ---------------- */
+  var CS_HEAD = ['If device is externally calibrated, only calibrated values are printed.', '++ : high alarm, +  : high warning, -  : low warning, -- : low alarm.', 'NA or N/A: not applicable, Tx: transmit, Rx: receive.', 'mA: milliamperes, dBm: decibels (milliwatts).', ''];
+  function csMark(v, hi, lo) { return v > hi ? ' ++' : v < lo ? ' --' : ''; }
+  function f1(n) { return (Math.round(n * 10) / 10).toFixed(1); }
+  function csTrans(dev, ports, detail) {
+    var xs = ports.map(function (p) { return [p, info(dev, p)]; }).filter(function (a) { return a[1]; });
+    if (!detail) return CS_HEAD.concat(['                                 Optical   Optical', '            Temperature  Voltage  Tx Power  Rx Power', 'Port        (Celsius)    (Volts)  (dBm)     (dBm)', '---------   -----------  -------  --------  --------'],
+      xs.map(function (a) { var x = a[1]; return pad(shortIf(a[0].name), 12) + pad(f1(x.temp), 13) + pad(f2(x.volt), 9) + pad(f1(x.tx) + csMark(x.tx, x.thr.txHi, x.thr.txLo), 10) + f1(x.rx) + csMark(x.rx, x.thr.rxHi, x.thr.rxLo); }), [NOTE]);
+    var out = CS_HEAD.slice();
+    var blk = function (title, unit, key, hi, lo, fmt) {
+      out.push('', '                                            High Alarm  High Warn  Low Warn   Low Alarm', '           ' + pad(title, 15) + '                  Threshold   Threshold  Threshold  Threshold', 'Port       ' + pad(unit, 30) + '   ' + '(' + unit.replace(/[()]/g, '') + ')' , '---------  -----------------  ----------  ---------  ---------  ---------');
+      xs.forEach(function (a) { var x = a[1], v = x[key]; out.push(pad(shortIf(a[0].name), 11) + pad(fmt(v) + csMark(v, x.thr[hi], x.thr[lo]), 19) + pad(fmt(x.thr[hi]), 12) + pad(fmt(x.thr[hi] - (x.thr[hi] - x.thr[lo]) * 0.05), 11) + pad(fmt(x.thr[lo] + (x.thr[hi] - x.thr[lo]) * 0.05), 11) + fmt(x.thr[lo])); });
+    };
+    blk('Temperature', '(Celsius)', 'temp', 'tempHi', 'tempLo', f1); blk('Voltage', '(Volts)', 'volt', 'voltHi', 'voltLo', f2); blk('Current', '(milliamperes)', 'bias', 'biasHi', 'biasLo', f1);
+    blk('Optical Tx Power', '(dBm)', 'tx', 'txHi', 'txLo', f1); blk('Optical Rx Power', '(dBm)', 'rx', 'rxHi', 'rxLo', f1);
+    out.push(NOTE); return out;
+  }
+  function csEnv(dev, what) {
+    if (what === 'power') return ['SW  PID                 Serial#     Status           Sys Pwr  PoE Pwr  Watts', '--  ------------------  ----------  ---------------  -------  -------  -----', '1A  PWR-C1-350WAC-P     DCB' + String(Math.floor(hash(dev.id) * 1e7)).padStart(7, '0') + '  OK               Good     Good     350', '1B  Not Present', NOTE];
+    if (what === 'fan') return ['Switch   FAN     Speed   State   Airflow direction', '---------------------------------------------------', '  1       1     ' + (5000 + Math.round(hash(dev.id) * 3000)) + '     OK     Front to Back', '  1       2     ' + (5000 + Math.round(hash(dev.id + 'f') * 3000)) + '     OK     Front to Back', '  1       3     ' + (5000 + Math.round(hash(dev.id + 'g') * 3000)) + '     OK     Front to Back', 'FAN PS-1 is OK', 'FAN PS-2 is NOT PRESENT', NOTE];
+    var c = 30 + Math.round(hash(dev.id + 't') * 10);
+    return ['Switch 1: SYSTEM TEMPERATURE is OK', 'Inlet Temperature Value: ' + c + ' Degree Celsius', 'Temperature State: GREEN', 'Yellow Threshold : 46 Degree Celsius', 'Red Threshold    : 56 Degree Celsius', '', 'Hotspot Temperature Value: ' + (c + 12) + ' Degree Celsius', 'Temperature State: GREEN', 'Yellow Threshold : 105 Degree Celsius', 'Red Threshold    : 125 Degree Celsius', NOTE];
+  }
+  /* ---------------- 命令分发 ---------------- */
+  function ok(l) { return { lines: l }; }
+  var DISP = /^dis(?:p(?:l(?:a(?:y)?)?)?)?$/i;
+  function hwErr(dev, kind) { var h3 = vendor(dev) === 'h3c'; return { lines: kind === 'noif' ? [h3 ? '% Wrong parameter found at \'^\' position.' : 'Error: Wrong parameter found at \'^\' position.'] : [h3 ? 'The transceiver is absent.' : 'Info: The transceiver does not exist on the interface or the interface does not support this function.'], failed: kind === 'noif' }; }
+  function handle(dev, line) {
+    var t = line.trim(), w = t.split(/\s+/), v = vendor(dev), m;
+    if (v !== 'cisco') {
+      if (!DISP.test(w[0] || '')) return null;
+      var k = (w[1] || '').toLowerCase();
+      if (/^tran/.test(k)) {
+        var rest = w.slice(2), diag = false, verbose = false, ifn = null;
+        if (v === 'h3c' && /^diag/i.test(rest[0] || '')) { diag = true; rest.shift(); }
+        if (/^int/i.test(rest[0] || '')) { ifn = rest.slice(1).join(''); rest = []; var vb = /verbose$/i.exec(ifn); if (vb) { verbose = true; ifn = ifn.replace(/verbose$/i, ''); } }
+        if (/^verb/i.test(rest[0] || '')) { verbose = true; rest.shift(); }
+        if (rest.length) return null;
+        if (ifn != null) {
+          var p = findPort(dev, ifn); if (!p) return hwErr(dev, 'noif');
+          if (!info(dev, p)) return hwErr(dev, 'absent');
+          return ok((v === 'h3c' ? (diag ? h3Diag(dev, p) : h3Trans(dev, p)) : hwTrans(dev, p, verbose)).concat(v === 'huawei' && verbose ? [NOTE] : []));
+        }
+        if (v === 'h3c') return null; // H3C 要求带 interface（不带的写法交给原命令层报错）
+        var all = (dev.ports || []).filter(function (p) { return info(dev, p); });
+        if (!all.length) return ok(['Info: No transceiver is present.']);
+        var out = []; all.forEach(function (p, i) { out = out.concat(hwTrans(dev, p, verbose)); if (i < all.length - 1) out.push(''); });
+        return ok(verbose ? out.concat([NOTE]) : out);
+      }
+      if (/^pow/.test(k) && w.length === 2) return ok(v === 'h3c' ? h3Power(dev) : hwPower(dev));
+      if (/^fan$/.test(k) && w.length === 2) return ok(v === 'h3c' ? h3Fan(dev) : hwFan(dev));
+      if (v === 'huawei' && /^temp/.test(k) && /^all$/i.test(w[2] || '') && w.length === 3) return ok(hwTemp(dev));
+      if (v === 'h3c' && /^env/.test(k) && w.length === 2) return ok(h3Env(dev));
+      return null;
+    }
+    var mode = dev.cisco && dev.cisco.mode;
+    if (/^do$/i.test(w[0]) && mode && mode !== 'priv' && mode !== 'user') { w = w.slice(1); t = w.join(' '); mode = 'priv'; }
+    if (!/^sh(?:o(?:w)?)?$/i.test(w[0] || '') || (mode && mode !== 'priv' && mode !== 'user')) return null;
+    if (/^int/i.test(w[1] || '')) {
+      if (/^trans/i.test(w[2] || '')) { if (w.length > 4 || (w[3] && !/^det/i.test(w[3]))) return null; return ok(csTrans(dev, dev.ports || [], !!w[3])); }
+      if (w[2] && /^trans/i.test(w[3] || '') && w.length <= 5) { var p2 = findPort(dev, w[2]); if (!p2) return null; if (!info(dev, p2)) return ok(['% Transceiver is not present on ' + shortIf(p2.name) + '.']); return ok(csTrans(dev, [p2], /^det/i.test(w[4] || ''))); }
+      return null;
+    }
+    if (/^env/i.test(w[1] || '') && w.length === 3 && (m = /^(pow|fan|temp)/i.exec(w[2]))) return ok(csEnv(dev, m[1].toLowerCase() === 'pow' ? 'power' : m[1].toLowerCase() === 'fan' ? 'fan' : 'temp'));
+    return null;
+  }
+  var inner = NE.execute;
+  NE.execute = function (dev, rawLine) {
+    if (dev && isNet(dev)) { var h = null; try { h = handle(dev, String(rawLine == null ? '' : rawLine)); } catch (e) { h = null; } if (h) return h; }
+    return inner.apply(this, arguments);
+  };
+  root.NEX_PORT = { info: info, isOptical: isOptical, simNote: NOTE, findPort: findPort };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* ===== 时延与丢包（R13，小哈 NEX_NETQ）（nex_ops/nex_netq.js） · Copyright (c) 2026 MQ ===== */
+/* Copyright (c) 2026 MQ. All rights reserved. */
+/*
+ * 模块：时延与丢包（R13，NEX_NETQ）—— 小哈 2026-12-25
+ * ------------------------------------------------------------
+ * 只新增，不改引擎 / UI / shell.html：在 NE.execute 外面再接一层，只对 ping / tracert / traceroute 的回显做后处理：
+ *   1. 把「通」的那几行的时延换成按链路计算、带波动的数值；统计行（华为 min/avg/max、H3C min/avg/max/std-dev、
+ *      思科 Success rate … round-trip、PC Packets/Minimum/Maximum/Average）按新数值重算；
+ *   2. 连线设了丢包率时，按概率把部分「通」改成该厂商的超时行（思科 ! 改 .），统计行随之变化；
+ *   3. 末尾加一行「// 注：时延 / 丢包为模拟值 …」。
+ * 原命令层判定不通（0 个回包）的 ping 不动：连不连通永远由引擎决定，本模块只改数值，缺省（不设丢包）下连通结果不变。
+ *
+ * 时延模型（全部是模拟值，依据见 HANDOFF「模拟值依据」）：
+ *   往返 = 2 ×（经过的每条连线单程时延之和 + 每台转发设备的处理时延）+ 应答方处理时延 + 发起方开销，再乘以 (1 ± 抖动)。
+ *   连线单程：网线 0.05 ms、光纤（两头都是光口）0.02 ms，再加连线设置的 delay；转发：二层 0.01 ms、三层 0.10 ms；
+ *   应答：网络设备 1.0 ms（控制面回 ICMP）、主机 0.3 ms；发起：网络设备 0.5 ms、主机 0.1 ms；抖动：±15%，再加连线设置的 jitter。
+ *   丢包：每个报文来回各经过一次每条连线，单包丢失概率 = 1 − Π(1 − loss)²。
+ *   tracert / traceroute：每一跳按到该跳的累计链路时延算（应答处理统一 0.5 ms），所以逐跳递增；tracert 暂不模拟单个探测包丢失（打 *）。
+ * 连线设置：NEX_NETQ.setLink(cableId, { delay, jitter, loss }) 写到连线对象的可选字段 cable.netq（随拓扑存档保存）；
+ *   连线属性面板属于 UI，本批不改 UI，界面入口留给 H 接（见 INTEGRATION）。
+ *
+ * 对外：NEX_NETQ = {
+ *   setLink(cableId, { delay?: ms 单程, jitter?: ms, loss?: 0–100（%） })   返回设置后的值；传 null 清除
+ *   getLink(cableId)                     当前设置（没设返回 null）
+ *   model(src, dstIp)                    { ok, rttMs（不含抖动的期望往返）, lossP（单包丢失概率 0–1）, hops, links } 或 null
+ *   seed(n)                              固定随机数种子（测试 / 演示可复现）；seed(null) 恢复 Math.random
+ *   simNote                              模拟值说明行
+ * }
+ */
+(function (root) {
+  'use strict';
+  var NE = root.NE;
+  if (!NE || !NE.execute || root.NEX_NETQ) return;
+  var NOTE = '// 注：时延 / 丢包为模拟值（按链路类型、跳数和连线设置计算，带随机波动），不是真实测量';
+  var rnd = Math.random;
+  function seed(n) { if (n == null) { rnd = Math.random; return; } var s = (n >>> 0) || 1; rnd = function () { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+  function isHost(d) { return d && (d.type === 'pc' || d.type === 'server'); }
+  function vendor(dev) { return isHost(dev) ? 'pc' : dev.vendor === 'Cisco' ? 'cisco' : dev.vendor === 'H3C' ? 'h3c' : 'huawei'; }
+  function optical(p) { return /SFP|QSFP|XFP/i.test((p && p.kind) || ''); }
+  function cableBetween(a, b) {
+    var cs = NE.Net.cables || [];
+    for (var i = 0; i < cs.length; i++) { var c = cs[i]; if ((c.aDeviceId === a && c.bDeviceId === b) || (c.aDeviceId === b && c.bDeviceId === a)) return c; }
+    return null;
+  }
+  function clampNum(v, lo, hi) { v = +v; if (!isFinite(v)) return null; return Math.max(lo, Math.min(hi, v)); }
+  function setLink(id, o) {
+    var c = NE.Net.getCable ? NE.Net.getCable(id) : null; if (!c) return null;
+    if (o == null) { delete c.netq; return null; }
+    var q = c.netq || {}, d = clampNum(o.delay, 0, 10000), j = clampNum(o.jitter, 0, 10000), l = clampNum(o.loss, 0, 100);
+    if (o.delay !== undefined) { if (d == null) delete q.delay; else q.delay = d; }
+    if (o.jitter !== undefined) { if (j == null) delete q.jitter; else q.jitter = j; }
+    if (o.loss !== undefined) { if (l == null) delete q.loss; else q.loss = l; }
+    if (Object.keys(q).length) c.netq = q; else delete c.netq;
+    return c.netq ? JSON.parse(JSON.stringify(c.netq)) : null;
+  }
+  function getLink(id) { var c = NE.Net.getCable ? NE.Net.getCable(id) : null; return c && c.netq ? JSON.parse(JSON.stringify(c.netq)) : null; }
+  function isL3(d, i, path) { return d.type === 'router' || d.type === 'firewall'; }
+  function model(src, dstIp) {
+    var r; try { r = NE.ping(src, dstIp); } catch (e) { return null; }
+    if (!r || !r.ok) return null;
+    var path = (r.path || []).map(function (id) { return NE.Net.getDevice(id); }).filter(Boolean);
+    if (path.length < 2) return { ok: true, rttMs: isHost(src) ? 0.05 : 0.3, lossP: 0, hops: 0, links: [] , path: path, cum: [0] };
+    var one = 0, keep = 1, jit = 0, links = [], cum = [0];
+    for (var i = 0; i + 1 < path.length; i++) {
+      var c = cableBetween(path[i].id, path[i + 1].id), a = c && NE.Net.getPort(NE.Net.getDevice(c.aDeviceId), c.aPortId), b = c && NE.Net.getPort(NE.Net.getDevice(c.bDeviceId), c.bPortId);
+      var q = (c && c.netq) || {}, base = (optical(a) && optical(b)) ? 0.02 : 0.05;
+      one += base + (q.delay || 0); jit += q.jitter || 0; keep *= Math.pow(1 - (q.loss || 0) / 100, 2);
+      links.push({ cable: c ? c.id : null, fiber: base === 0.02, delay: q.delay || 0, loss: q.loss || 0, jitter: q.jitter || 0 });
+      if (i + 1 < path.length - 1) one += isL3(path[i + 1]) ? 0.10 : 0.01;
+      cum.push(one);
+    }
+    var dst = path[path.length - 1];
+    var rtt = 2 * one + (isHost(dst) ? 0.3 : 1.0) + (isHost(src) ? 0.1 : 0.5);
+    return { ok: true, rttMs: rtt, lossP: 1 - keep, jitterMs: jit, hops: path.filter(function (d, k) { return k > 0 && (isL3(d) || k === path.length - 1); }).length, links: links, path: path, cum: cum };
+  }
+  function sample(m, upToOne) {
+    var base = upToOne == null ? m.rttMs : 2 * upToOne + 1.0 + 0.5;
+    var v = base * (1 + (rnd() * 2 - 1) * 0.15) + (rnd() * 2 - 1) * (m.jitterMs || 0);
+    return Math.max(0.01, v);
+  }
+  function lost(m) { return m.lossP > 0 && rnd() < m.lossP; }
+  /* ---------------- 回显后处理 ---------------- */
+  function ipOf(line) { var ms = String(line).match(/\b(\d{1,3}(?:\.\d{1,3}){3})\b/g); return ms ? ms[ms.length - 1] : null; }
+  function fmtInt(v) { return String(Math.max(1, Math.round(v))); }
+  function insertNote(lines) { var k = lines.length; while (k > 0 && /^# 备注：/.test(lines[k - 1])) k--; lines.splice(k, 0, NOTE); return lines; }
+  function rewritePing(dev, lines, m) {
+    var v = vendor(dev), out = lines.slice(), times = [], sent = 0, i;
+    if (v === 'cisco') {
+      var bi = out.findIndex(function (l) { return /^[!.U]+$/.test(l); }); if (bi < 0) return null;
+      var bang = out[bi], s2 = '';
+      for (i = 0; i < bang.length; i++) { if (bang[i] === '!' && !lost(m)) { s2 += '!'; times.push(+fmtInt(sample(m))); } else s2 += bang[i] === '!' ? '.' : bang[i]; }
+      out[bi] = s2; sent = bang.length;
+      var si = out.findIndex(function (l) { return /^Success rate is /.test(l); });
+      if (si >= 0) { var n = times.length; out[si] = 'Success rate is ' + Math.floor(n * 100 / sent) + ' percent (' + n + '/' + sent + ')' + (n ? ', round-trip min/avg/max = ' + fmtInt(Math.min.apply(null, times)) + '/' + Math.floor(times.reduce(function (a, b) { return a + b; }, 0) / n) + '/' + fmtInt(Math.max.apply(null, times)) + ' ms' : ''); }
+      return insertNote(out);
+    }
+    var RE = v === 'pc' ? /^Reply from (\S+): bytes=(\d+) time[=<]\d+ms TTL=(\d+)$/ : v === 'h3c' ? /^(\d+) bytes from (\S+): icmp_seq=(\d+) ttl=(\d+) time=[\d.]+ ms$/ : /^(\s*)Reply from (\S+): bytes=(\d+) Sequence=(\d+) ttl=(\d+) time=\d+ ms$/;
+    var TO = v === 'pc' ? 'Request timed out.' : v === 'h3c' ? 'Request time out' : '    Request time out';
+    var any = false;
+    for (i = 0; i < out.length; i++) {
+      var mm = RE.exec(out[i]); if (!mm) { if (out[i].trim() === TO.trim()) sent++; continue; }
+      any = true; sent++;
+      if (lost(m)) { out[i] = TO; continue; }
+      // 统计行按「显示出来的数值」算，和真机一致（华为 / 思科整数毫秒，H3C 三位小数，PC 不足 1 ms 记 <1、统计按 0）
+      var t = sample(m), shown = v === 'pc' ? Math.floor(t) : v === 'h3c' ? +t.toFixed(3) : +fmtInt(t); times.push(shown);
+      if (v === 'pc') out[i] = 'Reply from ' + mm[1] + ': bytes=' + mm[2] + ' time' + (t < 1 ? '<1' : '=' + shown) + 'ms TTL=' + mm[3];
+      else if (v === 'h3c') out[i] = mm[1] + ' bytes from ' + mm[2] + ': icmp_seq=' + mm[3] + ' ttl=' + mm[4] + ' time=' + t.toFixed(3) + ' ms';
+      else out[i] = mm[1] + 'Reply from ' + mm[2] + ': bytes=' + mm[3] + ' Sequence=' + mm[4] + ' ttl=' + mm[5] + ' time=' + shown + ' ms';
+    }
+    if (!any) return null;
+    var n = times.length, loss = sent ? (sent - n) * 100 / sent : 0, mn = n ? Math.min.apply(null, times) : 0, mx = n ? Math.max.apply(null, times) : 0, avg = n ? times.reduce(function (a, b) { return a + b; }, 0) / n : 0;
+    var sd = n ? Math.sqrt(times.reduce(function (a, b) { return a + (b - avg) * (b - avg); }, 0) / n) : 0;
+    if (v === 'huawei') {
+      for (i = 0; i < out.length; i++) {
+        if (/^\s*\d+ packet\(s\) received$/.test(out[i])) out[i] = out[i].replace(/\d+/, n);
+        else if (/^\s*[\d.]+% packet loss$/.test(out[i])) out[i] = out[i].replace(/[\d.]+%/, loss.toFixed(2) + '%');
+        else if (/^\s*round-trip min\/avg\/max = /.test(out[i])) out[i] = n ? out[i].replace(/= .*$/, '= ' + mn + '/' + Math.floor(avg) + '/' + mx + ' ms') : null;
+      }
+      out = out.filter(function (l) { return l !== null; });
+    } else if (v === 'h3c') {
+      for (i = 0; i < out.length; i++) {
+        if (/^\d+ packet\(s\) transmitted, \d+ packet\(s\) received, [\d.]+% packet loss$/.test(out[i])) out[i] = sent + ' packet(s) transmitted, ' + n + ' packet(s) received, ' + loss.toFixed(1) + '% packet loss';
+        else if (/^round-trip min\/avg\/max\/std-dev = /.test(out[i])) out[i] = n ? 'round-trip min/avg/max/std-dev = ' + mn.toFixed(3) + '/' + avg.toFixed(3) + '/' + mx.toFixed(3) + '/' + sd.toFixed(3) + ' ms' : null;
+      }
+      out = out.filter(function (l) { return l !== null; });
+    } else {
+      var pi = out.findIndex(function (l) { return /^\s*Packets: Sent = \d+, Received = \d+, Lost = \d+/.test(l); });
+      if (pi >= 0) {
+        out[pi] = '    Packets: Sent = ' + sent + ', Received = ' + n + ', Lost = ' + (sent - n) + ' (' + Math.round(loss) + '% loss),';
+        // Windows 风格：有回包时补「Approximate round trip times」两行（基线没有这两行）
+        var rest = out.slice(pi + 1).filter(function (l) { return !/^Approximate round trip|^\s*Minimum = /.test(l); });
+        out = out.slice(0, pi + 1).concat(n ? ['Approximate round trip times in milli-seconds:', '    Minimum = ' + mn + 'ms, Maximum = ' + mx + 'ms, Average = ' + Math.round(avg) + 'ms'] : [], rest);
+      }
+    }
+    return insertNote(out);
+  }
+  function rewriteTrace(dev, lines, dstIp) {
+    var out = lines.slice(), m = model(dev, dstIp), changed = false; if (!m || !m.path) return null;
+    for (var i = 0; i < out.length; i++) {
+      var hm = /^\s*(\d+)\s/.exec(out[i]); if (!hm || !/ms/.test(out[i])) continue;
+      var ip = ipOf(out[i]); if (!ip) continue;
+      var k = m.path.findIndex(function (d) { return (d.ports || []).some(function (p) { return p.ip === ip; }) || (d.vlanifs || []).some(function (x) { return x.ip === ip; }); });
+      var one = k > 0 ? m.cum[k] : m.cum[Math.min(+hm[1], m.cum.length - 1)];
+      var n = 0;
+      out[i] = out[i].replace(/(<?)(\d+(?:\.\d+)?)(\s*)(ms|msec)\b/g, function (all, lt, num, sp, unit) { n++; var t = (2 * one + 0.5 + (isHost(dev) ? 0.1 : 0.5)) * (1 + (rnd() * 2 - 1) * 0.15) + (rnd() * 2 - 1) * (m.jitterMs || 0); t = Math.max(0.01, t); return (vendor(dev) === 'pc' && t < 1 ? '<1' : (lt ? '' : '') + Math.max(1, Math.round(t))) + sp + unit; });
+      if (n) changed = true;
+    }
+    return changed ? insertNote(out) : null;
+  }
+  var PING = /^ping\b/i, TRACE = /^(tracert|traceroute|trace)\b/i;
+  var inner = NE.execute;
+  NE.execute = function (dev, rawLine) {
+    var res = inner.apply(this, arguments);
+    try {
+      var line = String(rawLine == null ? '' : rawLine).trim();
+      if (!dev || !res || !res.lines || !res.lines.length) return res;
+      if (dev.cisco && dev.cisco.mode && !/^(user|priv)$/.test(dev.cisco.mode) && !/^do\s/i.test(line)) return res;
+      var l2 = line.replace(/^do\s+/i, '');
+      if (PING.test(l2)) {
+        var ip = ipOf(l2) || ipOf(res.lines.join(' ')); if (!ip) return res;
+        var m = model(dev, ip); if (!m) return res;
+        var o = rewritePing(dev, res.lines, m); if (o) { var r2 = {}; for (var k in res) r2[k] = res[k]; r2.lines = o; return r2; }
+      } else if (TRACE.test(l2)) {
+        var ip2 = ipOf(l2); if (!ip2) return res;
+        var o2 = rewriteTrace(dev, res.lines, ip2); if (o2) { var r3 = {}; for (var k2 in res) r3[k2] = res[k2]; r3.lines = o2; return r3; }
+      }
+    } catch (e) {}
+    return res;
+  };
+  root.NEX_NETQ = { setLink: setLink, getLink: getLink, model: function (src, ip) { var m = model(src, ip); return m && { ok: m.ok, rttMs: m.rttMs, lossP: m.lossP, hops: m.hops, links: m.links }; }, seed: seed, simNote: NOTE };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
 </body>
 </html>
