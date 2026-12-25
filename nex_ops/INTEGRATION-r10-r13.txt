@@ -1,0 +1,19 @@
+集成方法（本包没有改仓库里的任何文件；接入只需 H 在 shell.html 里加两行）
+
+1. 把 nex_ops/ 整个目录放到仓库根目录（和 cfg_check.js 同级）。
+   如果 nex_hw/（R11 / R12）也已经集成，两批互不依赖，先后顺序随意。
+2. 在 engine/shell.html 中，找到这一行：
+     <!--@mod cfg_check.js | 配置可搬真机：导出自检（R8）-->
+   在它后面加上下面两行：
+     <!--@mod nex_ops/nex_ver.js | 固件版本与 License（R10，小哈 NEX_VER）-->
+     <!--@mod nex_ops/nex_netq.js | 时延与丢包（R13，小哈 NEX_NETQ）-->
+   如果 nex_hw 的两行也在，放在它们前面或后面都可以。
+   两个模块都是在 NE.execute 外面再包一层，所以必须放在所有命令模块之后加载。
+3. 运行 python3 build.py。
+   参考结果：dist_preview/网络设备模拟器.html 是按上面步骤在 80b80c7 的副本上构建的，sha256 见 HANDOFF。
+4. 验收：
+     cd nex_ops && node test/r10_r13.js                                → 期望退出码 0，53/53
+     python3 nex_ops/test/smoke_browser.py dist/网络设备模拟器.html    → 期望退出码 0，4/4
+5. 界面入口（可选，需要 H 自己接 UI，本批没有改 UI）：
+   - 连线属性面板：加「时延 / 抖动 / 丢包率」三个输入框，调用 NEX_NETQ.setLink(cable.id, { delay, jitter, loss })。
+   - License 演示开关：调用 NEX_VER.setLicense(dev, id, { active, expire })。
