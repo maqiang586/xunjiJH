@@ -494,6 +494,8 @@
           };
         }
         if (iface.kind === 'vlanif') {
+          // H1：Vlanif 编号 1–4094（VRP 命令参考 interface vlanif），越界报参数错误，且不能顺带建出 VLAN
+          if (!(iface.vlanId >= 1 && iface.vlanId <= 4094)) return errWrong(args[args.length - 1]);
           // 二层交换机（S3700）也允许配 Vlanif —— 真机上它就是管理地址，
           // 用来 telnet / 网管，只是不参与路由转发（见 engine 的 routeLookup）。
           if (!dev.vlans.includes(iface.vlanId)) dev.vlans.push(iface.vlanId);
@@ -665,6 +667,8 @@
         if (!['vty', 'console'].includes(t)) {
           return [...errWrong(args[1] || 'user-interface'), '// 提示：写法为 user-interface vty 0 4。'];
         }
+        // H1：VTY 编号 0–14（S/AR 命令参考 user-interface：first-ui-number 0–14，last 大于 first），越界报参数错误
+        if (t === 'vty' && args[2] != null && dev.vendor !== 'H3C') { const f = +args[2], l = args[3] != null ? +args[3] : f; if (!(f >= 0 && f <= 14) || !(l >= f && l <= 14)) return errWrong(args[!(f >= 0 && f <= 14) ? 2 : 3]); }
         enterView(dev, 'vty-view', { uiType: t });
         return { lines: [] };
       }
@@ -702,7 +706,8 @@
       }
       if (cmd === 'ospf') {
         const pid = parseInt(args[1], 10);
-        if (isNaN(pid)) return errWrong(args[1]);
+        // H1：OSPF 进程号 1–65535（VRP 命令参考 ospf）
+        if (isNaN(pid) || pid < 1 || pid > 65535) return errWrong(args[1]);
         const ridIdx = args.findIndex((a) => a.toLowerCase() === 'router-id');
         dev.ospf.enabled = true;
         dev.ospf.pid = pid;
@@ -761,7 +766,8 @@
         }
         if (args[1] === 'priority') {
           const n = parseInt(args[2], 10);
-          if (isNaN(n) || n % 4096 !== 0)
+          // H1：取值 0–61440，步长 4096（VRP 命令参考 stp priority）
+          if (isNaN(n) || n % 4096 !== 0 || n < 0 || n > 61440)
             return [...errWrong(args[2]), '// 提示：STP 优先级必须是 4096 的倍数（4096/8192/16384/32768）。'];
           dev.stp.priority = n;
           return { lines: [] };
@@ -874,6 +880,9 @@
         if (args[1] === 'link-type') {
           const t = args[2];
           if (!['access', 'trunk', 'hybrid'].includes(t)) return errWrong(t);
+          // H1（华为 S 系列 port link-type 使用指南 + eNSP 实际回显）：端口上还有非缺省的 VLAN 配置时不能改类型，先恢复缺省
+          if (dev.vendor !== 'H3C' && ports.some((p) => p.mode !== t && (((p.mode || 'access') === 'access' && p.vlan && p.vlan !== 1) || (p.mode === 'trunk' && Array.isArray(p.allowedVlans) && !(p.allowedVlans.length === 1 && p.allowedVlans[0] === 1)))))
+            return { lines: ['Error: Please renew the default configurations.'] };
           ports.forEach((p) => {
             // 真机（VRP 手册 port link-type）：改成 trunk 后缺省只放行 VLAN 1，其余 VLAN 要 port trunk allow-pass vlan 追加
             if (t === 'trunk' && p.mode !== 'trunk') p.allowedVlans = [1];

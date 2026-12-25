@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-25 20:25（北京时间）
+最后更新：2026-12-25 20:45（北京时间）
 
 ## 0. 工作队列（主人 2026-12-25 16:18 排定，做完一批自动接下一批，额度到 85% 前交接停）
 | # | 批次 | 状态 |
@@ -92,6 +92,23 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 协议定时器按简化处理（收敛瞬时）；大规模表项容量不模拟；加密只模拟协商结果；SNMP/NTP/Syslog/AAA 只在拓扑内通信；版本间细小差异以基准版本为准。
 - 安排顺序理由：先做二层/三层/安全（R1–R8，配置能不能直接上真机，影响最大）；R9 重启保存紧随其后（影响「配置是否丢」）；R10–R12 是显示类，改动独立、风险小；R13 时延丢包会动 ping 回显，放最后并保证默认值下实验结果不变。
 
+## 1w. 第三十三批：H1 华为官方文档对照（基础命令族，2026-12-25 20:45 北京时间）
+- 基准：华为官方命令参考 / 配置指南（S 系列 V200R0xx、AR V300R0xx）；eNSP 本环境不能运行，只用公开操作记录佐证；不参考、不抄华为专有代码。
+- 对照清单 test/huawei_doc_check.json：21 行（一致 10、已修 8、待核对 3），每行写命令、依据、期望、结论。
+- 已修（engine/vrp/19_execute.js、04_display.js）：
+  1. `interface Vlanif 4095` 原来接受并顺带建出 VLAN 4095（导出成 `vlan batch … 4094 to 4095`）→ 1–4094 外报 Wrong parameter，不建 VLAN。
+  2. `port link-type` 在端口还有非缺省 VLAN 配置（access 的 port default vlan ≠1、trunk 放行了 VLAN 1 以外）时 → `Error: Please renew the default configurations.`（仅华为；H3C 不受影响）。
+  3. `stp priority` 取值 0–61440（原来接受 65536）。
+  4. `ospf <进程>` 取值 1–65535（原来接受 65536，0 报成未识别）。
+  5. `user-interface vty a b` 编号 0–14（仅华为；H3C 为 0–63，不受影响——第一次回归 H3C 掉 8 条即因此，已限定厂商后恢复 742/743）。
+  6. `display interface brief` 图例改为原文 9 行（`*down: administratively down` 等）；未连线口显示 `down`，只有 shutdown 口显示 `*down`。
+- 待核对 / 待改（下一接手先做第 1 条）：
+  1. `display ip interface brief`：真机为图例 4 行 + UP/DOWN 计数 4 行 + 列 `Interface / IP Address/Mask / Physical / Protocol`，交换机只列三层接口；现为 PHY/Protocol/IP Address/Mask 且列出全部物理口。这个输出被 hark_cisco（show ip interface brief）、comware 转换、诊断与多处测试解析，改格式要同步改解析并重跑全量。
+  2. `display vlan summary` 现报 The VLAN does not exist.，手册版式未取到原文。
+  3. `ip route-static` 地址与掩码不匹配时真机是否出提示句，未找到命令参考原文。
+- Windows v0.29.0，最终单文件 release/网络设备模拟器_20261225g.html。
+- 验收 test/r_h1_doc.js 20/20；全量回归：742/743；扩展 382/382、往返 3/3；33/33、差异 0、H3C ping 6/6；场景 10/10；诊断通过；三模块 520/520；A 批 58/58；R1–R9、R9 补、R14 全过；R11+R12 71/71；R10+R13 53/53；小哈 PR#3 22/27/35/21；e2e 全过。
+
 ## 1v. 第三十一、三十二批：集成小哈 PR#3（队列第 5 批）+ 代改 reboot 测试（2026-12-25 20:25 北京时间）
 - PR#3「小哈队列4批 框选历史校验回归」（分支 xiaha/queue4-20261225，18 个文件只新增）已合并（51ca005）。shell.html 在 cfg_check.js 后接 nex_topo/topo_align.js（框选整组对齐/等间距，NEX_ALIGN）、hist_persist.js（撤销历史刷新后可继续，NEX_HISTP）、touch_select.js（触屏长按框选，NEX_TOUCHSEL）、topo_validate.js（拓扑导入导出校验，NEX_TVAL，自动挂在文件选择上，只报告不拦截）；nex_regress/ 为一键回归脚本（只读）。小哈文件未改。
 - 小哈验收在集成构建上重跑：对齐 22/22、历史持久化与触屏 27/27、拓扑校验 35/35、回归脚本 21/21、浏览器冒烟 7/7（另 smoke_b2 4/4、smoke_b3 5/5、smoke_b4 7/7）。已加入 test/reg_all.sh。
@@ -132,7 +149,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 
 **额度交接安排**：每批开工前查额度（billing：Daily / Monthly）。Monthly ≥ 96% 不再开新批，直接写交接推送；批中途到 98% 立即提交已完成且测试通过的部分，未完部分写进本表「进行中」，HANDOFF 写清已做/未做/下一步/验收标准后推送再停。Daily 到顶则停到次日 16:13 重置后续做。
 
-**状态**：R14 完成（第三十批，1u 节）；PR#3 集成与 reboot 测试代改完成（第三十一、三十二批，1v 节）；下一批 H1；R15–R23 未开始。
+**状态**：R14 完成（第三十批，1u 节）；PR#3 集成与 reboot 测试代改完成（第三十一、三十二批，1v 节）；H1 第一轮完成（第三十三批，1w 节）。**下一步**：先做 1w 节待改第 1 条（display ip interface brief 版式 + 同步各解析处），再按队列 R15 → R19 → R16 → R18 → R20 → R17 → R21 → R22 → R23，每批补 H1 对照行。
 
 ## 1t. 第二十八批：收尾验收小批（2026-12-25 19:50 北京时间）
 - PR：GitHub maqiang586/xunjiJH 无打开的 PR（19:30 查），topo-align 未到，第 5 批继续等待。
@@ -168,11 +185,11 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 | 场景 · 诊断 | 10/10 · 84/84 |
 | 三模块 · A 批补全 | 520/520 · 58/58（命令表对照达标、模拟器对照一致） |
 | 引擎对照 | LACP / STP 一致 |
-| R1–R9 · R9 补 · R14 | 14/14、20/20、17/17、17/17、16/16、16/16、27/27、5/5、22/22 · 29/29 · 35/35 |
+| R1–R9 · R9 补 · R14 · H1 | 14/14、20/20、17/17、17/17、16/16、16/16、27/27、5/5、22/22 · 29/29 · 35/35 · 20/20（清单 21 行） |
 | R11+R12 · R10+R13 · 小哈 PR#3 | 71/71 · 53/53 · 22/22、27/27、35/35、21/21 |
 | ACL · A6 | 3/3 · 8/8 |
 | 真浏览器 | 撤销重做 29/29、命令行入口 6/6、拓扑模块 35/35、拓扑编辑 41/41、双击 30/30、图库 21/21、页面 19/19、重启与保存路径 14/14、连线质量面板 7/7、分区持久化通过、License 10/10、持久化 17/17、用户路径 18/18 |
-| Windows | v0.28.0（含 R1–R14、小哈 PR#3 四模块、连线质量面板、License 演示开关、下次启动文件；102,206,339 字节，sha256 前16位 16ff2514e395d6c6），download/ 与 README 已更新 |
+| Windows | v0.29.0（含 R1–R14、H1 第一轮、小哈 PR#3 四模块、连线质量面板、License 演示开关、下次启动文件；102,206,916 字节，sha256 前16位 213a78966b754404），download/ 与 README 已更新 |
 | 额度 | 19:39 实查：Daily 已用 28%（2026-12-26 16:13 重置）、Monthly 已用 88%（2027-01-05 16:11 重置）；主人定按月额度做完为止，到顶前先推 GitHub + 写 HANDOFF |
 - 回归脚本：test/reg_all.sh（工作区，不进公开仓库）。playwright 丢了：`pip install --user playwright && python3 -m playwright install chromium && sudo env PYTHONPATH=$HOME/.local/lib/python3.12/site-packages python3 -m playwright install-deps chromium`。
 - 还没做：License 演示开关的界面入口（NEX_VER.setLicense，演示用，非必要）；连线质量参数不进导出文本（只在本机持久化）；第 5 批等小哈新 PR。

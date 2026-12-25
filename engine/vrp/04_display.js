@@ -420,16 +420,23 @@
 
   function cmdDisplayInterfaceBrief(dev) {
     const out = [
+      // H1：图例按 VRP display interface brief 原文（*down 是管理性 down，不是物理 down）
       'PHY: Physical',
-      '*down: The physical layer is down',
-      '',
+      '*down: administratively down',
+      '(l): loopback',
+      '(s): spoofing',
+      '(b): BFD down',
+      '^down: standby',
+      '(e): ETHOAM down',
+      '(d): Dampening Suppressed',
+      'InUti/OutUti: input utility/output utility',
       padEnd('Interface', 34) + padEnd('PHY', 8) + 'Protocol  InUti  OutUti  inErrors  outErrors'
     ];
     for (const p of dev.ports) {
       const up = !!p.cableId && !p.shutdown;
       out.push(
         padEnd(p.name, 34) +
-          padEnd(up ? 'up' : '*down', 8) +
+          padEnd(up ? 'up' : p.shutdown ? '*down' : 'down', 8) +
           padEnd(up ? 'up' : 'down', 10) +
           padEnd(up ? '0.01%' : '0%', 7) +
           padEnd(up ? '0.01%' : '0%', 8) +
