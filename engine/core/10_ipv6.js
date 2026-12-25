@@ -126,7 +126,7 @@
         portId: p.id,
         addr: p.ipv6.addr,
         prefix: p.ipv6.prefix,
-        up: !p.shutdown && !!p.cableId
+        up: !p.shutdown && Net.physUp(p)
       });
     }
     for (const s of device.subifs || []) {
@@ -141,7 +141,7 @@
         vlanId: s.vid,
         addr: s.ipv6.addr,
         prefix: s.ipv6.prefix,
-        up: !parent.shutdown && !!parent.cableId
+        up: !parent.shutdown && Net.physUp(parent)
       });
     }
     return list;

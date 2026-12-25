@@ -49,7 +49,7 @@
   }
   function ifUp(d, iname) {
     var i = (d.ospfActiveIfaces || []).filter(function (x) { return x.name === iname; })[0]; if (!i) return false;
-    if (i.kind === 'port') { var p = NE.Net.getPort(d, i.portId); return !!(p && p.cableId && !p.shutdown); }
+    if (i.kind === 'port') { var p = NE.Net.getPort(d, i.portId); return !!(p && NE.Net.physUp(p) && !p.shutdown); }
     return true;
   }
   function phase(k) { var h = 0; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; return h % 997 / 997; }

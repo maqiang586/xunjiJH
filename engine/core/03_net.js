@@ -120,7 +120,29 @@
     portUp(device, port) {
       if (!port) return false;
       if (port.shutdown || port.errDown) return false; // errDown：BPDU 保护等运行态关闭
-      if (isHost(device)) return !!port.cableId;
-      return !!port.cableId;
+      return this.physUp(port);
+    },
+
+    /**
+     * R19：连线故障。字段与小哈 NEX_DIAG（diag/common.js cableFault）一致：
+     * cable.down === true，或 cable.fault 为 true / 非空字符串（'down'|'cut'|'flapping'|'crc'|'optic-down'|'peer-power-off'…，'none'|'ok'|'up' 视为无故障）。
+     * 'crc' 只是错包，不断链（物理仍 up）；其余都按链路物理中断处理。返回故障类型或 null。
+     */
+    cableFault(cable) {
+      if (!cable) return null;
+      if (cable.down === true) return 'down';
+      const f = cable.fault;
+      if (f === true) return 'down';
+      if (typeof f === 'string' && f && f !== 'none' && f !== 'ok' && f !== 'up') return f;
+      return null;
+    },
+    /** R19：给线缆设 / 清故障（f 为 false|null|'none' 即恢复）；路由、OSPF、STP 在下一次显示或 ping 时按断链重算 */
+    setCableFault(id, f) { const c = this.getCable(id); if (!c) return null; if (!f || f === 'none') { delete c.fault; delete c.down; } else c.fault = f; return c; },
+    /** 线缆故障是否让链路物理断开（crc 只丢包不断链） */
+    cableBroken(cable) { const f = this.cableFault(cable); return !!f && f !== 'crc'; },
+    /** 端口物理层是否有连线且链路未故障（不看本端 shutdown） */
+    physUp(port) {
+      if (!port || !port.cableId) return false;
+      return !this.cableBroken(this.getCable(port.cableId));
     }
   };

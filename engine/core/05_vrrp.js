@@ -17,7 +17,7 @@
     }
     const p = (dev.ports || []).find((x) => x.id === g.portId);
     if (!p || !p.ip || p.mask == null) return null;
-    return { kind: 'port', name: p.name, ip: p.ip, mask: p.mask, portId: p.id, up: !p.shutdown && !!p.cableId };
+    return { kind: 'port', name: p.name, ip: p.ip, mask: p.mask, portId: p.id, up: !p.shutdown && Net.physUp(p) };
   }
 
   function vrrpIfaceUp(dev, g) {
@@ -176,7 +176,7 @@
     for (const p of device.ports) {
       if (p.mode !== 'routed') continue;
       if (!p.ip || p.mask == null) continue;
-      list.push({ kind: 'port', name: p.name, portId: p.id, ip: p.ip, mask: p.mask, up: !p.shutdown && !!p.cableId });
+      list.push({ kind: 'port', name: p.name, portId: p.id, ip: p.ip, mask: p.mask, up: !p.shutdown && Net.physUp(p) });
     }
     // 子接口：三层地址 + 绑定 VLAN（单臂路由）。父端口必须存在。
     for (const s of device.subifs || []) {
@@ -191,7 +191,7 @@
         vlanId: s.vid,
         ip: s.ip,
         mask: s.mask,
-        up: !parent.shutdown && !!parent.cableId,
+        up: !parent.shutdown && Net.physUp(parent),
         arpBroadcast: !!s.arpBroadcast,
         subif: s
       });

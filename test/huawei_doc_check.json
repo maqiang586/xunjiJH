@@ -182,6 +182,13 @@
    "依据": "AR 系列命令参考 peer timer：keepalive 0–21845、hold 0 或 3–65535，缺省 60/180；协商保持时间取两端较小值，保持时间内收不到报文则断开",
    "期望": "越界报错；接受后写进配置；路由丢失后按协商保持时间到期 Down",
    "结论": "已修（第四十批，原来只接受不存不导出、路由丢失立即 Down）；hold 须 ≥3×keepalive 的真机提示待真机核对"
+  },
+  {
+   "族": "接口/路由表",
+   "命令": "display interface / display ip routing-table（链路物理故障时）",
+   "依据": "S/AR 系列命令参考 display interface：current state 为 DOWN 表示物理层 down（Administratively DOWN 才是 shutdown）；接口 down 后直连路由从 IP 路由表删除，OSPF 邻居 KillNbr",
+   "期望": "线缆故障时两端 current state : DOWN，路由表不再有该口 Direct 路由，邻居掉、路由改走备份路径；恢复后回来",
+   "结论": "已修（第四十一批：原来无故障字段；路由表原来对未接线 / down 接口也列 Direct）"
   }
  ]
 }

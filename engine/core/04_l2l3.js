@@ -72,6 +72,7 @@
 
         const peer = Net.peerOf(cur.device, p);
         if (!peer || !peer.device || !peer.port) continue;
+        if (Net.cableBroken(peer.cable)) continue; // R19：连线故障，链路物理断开
         if (visited.has(peer.device.id)) continue;
 
         // 对端端口必须也能承载该域（对端是路由口/PC 时表示二层段在此终结，允许进入）

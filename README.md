@@ -7,7 +7,7 @@
 ## ⬇ 下载（先用起来）
 | 版本 | 文件 | 怎么用 |
 |---|---|---|
-| **Windows 软件 v0.36.0**（2026-12-25，含真机对齐 R1–R14、R15 VRRP 抢占与 STP 状态迁移、LACP 成员口命令、对端协商与超时、BGP 定时器、华为文档对照两轮、框选对齐 / 撤销历史持久化 / 触屏框选 / 拓扑校验、License 演示开关、下次启动文件） | [download/NetSim-win64-v0.36.0.zip](download/NetSim-win64-v0.36.0.zip)（约 98 MB） | 解压整个文件夹 → 双击 `NetSim.exe` |
+| **Windows 软件 v0.37.0**（2026-12-26，含真机对齐 R1–R14、R15 VRRP 抢占与 STP 状态迁移、LACP 成员口命令、对端协商与超时、BGP 定时器、R19 连线故障、华为文档对照两轮、框选对齐 / 撤销历史持久化 / 触屏框选 / 拓扑校验、License 演示开关、下次启动文件） | [download/NetSim-win64-v0.37.0.zip](download/NetSim-win64-v0.37.0.zip)（约 98 MB） | 解压整个文件夹 → 双击 `NetSim.exe` |
 | 单文件网页版（同一版本） | [download/网络设备模拟器.html](download/网络设备模拟器.html)（约 2 MB，随每批更新） | 下载后用 Edge / Chrome 打开 |
 
 - 打开 GitHub 上的文件页后点右侧「Download raw file」（下载图标）即可下载。旧版发布说明见 [Releases v0.14.0](https://github.com/maqiang586/xunjiJH/releases/tag/v0.14.0)。

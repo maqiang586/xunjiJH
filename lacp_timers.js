@@ -18,7 +18,7 @@
     if (p.trunkId == null || !lacpMode(p)) return ok;
     var k = dev.id + '|' + p.id, sig = p.cableId + '|' + p.trunkId, t = now();
     var pr = null; try { pr = NE.Net.peerOf(dev, p); } catch (e) {}
-    var phys = !!(p.cableId && !p.shutdown && pr && pr.port && !pr.port.shutdown);
+    var phys = !!(NE.Net.physUp(p) && !p.shutdown && pr && pr.port && !pr.port.shutdown);
     if (!phys) { delete last[k]; return pr && pr.port ? false : ok; }
     if (ok) { last[k] = { sig: sig, down: null }; return true; }
     var L = last[k];

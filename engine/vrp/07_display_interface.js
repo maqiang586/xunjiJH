@@ -8,7 +8,7 @@
 
   /** 物理口详细回显：接近真实 VRP 的 display interface 排版 */
   function ethInterfaceLines(dev, p) {
-    const up = !!p.cableId && !p.shutdown;
+    const up = E.Net.physUp(p) && !p.shutdown;
     const routed = p.mode === 'routed';
     const out = [];
     out.push(`${p.name} current state : ${up ? 'UP' : p.shutdown ? 'Administratively DOWN' : 'DOWN'}`);

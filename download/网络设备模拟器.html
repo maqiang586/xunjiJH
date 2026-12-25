@@ -1952,8 +1952,30 @@
     portUp(device, port) {
       if (!port) return false;
       if (port.shutdown || port.errDown) return false; // errDown：BPDU 保护等运行态关闭
-      if (isHost(device)) return !!port.cableId;
-      return !!port.cableId;
+      return this.physUp(port);
+    },
+
+    /**
+     * R19：连线故障。字段与小哈 NEX_DIAG（diag/common.js cableFault）一致：
+     * cable.down === true，或 cable.fault 为 true / 非空字符串（'down'|'cut'|'flapping'|'crc'|'optic-down'|'peer-power-off'…，'none'|'ok'|'up' 视为无故障）。
+     * 'crc' 只是错包，不断链（物理仍 up）；其余都按链路物理中断处理。返回故障类型或 null。
+     */
+    cableFault(cable) {
+      if (!cable) return null;
+      if (cable.down === true) return 'down';
+      const f = cable.fault;
+      if (f === true) return 'down';
+      if (typeof f === 'string' && f && f !== 'none' && f !== 'ok' && f !== 'up') return f;
+      return null;
+    },
+    /** R19：给线缆设 / 清故障（f 为 false|null|'none' 即恢复）；路由、OSPF、STP 在下一次显示或 ping 时按断链重算 */
+    setCableFault(id, f) { const c = this.getCable(id); if (!c) return null; if (!f || f === 'none') { delete c.fault; delete c.down; } else c.fault = f; return c; },
+    /** 线缆故障是否让链路物理断开（crc 只丢包不断链） */
+    cableBroken(cable) { const f = this.cableFault(cable); return !!f && f !== 'crc'; },
+    /** 端口物理层是否有连线且链路未故障（不看本端 shutdown） */
+    physUp(port) {
+      if (!port || !port.cableId) return false;
+      return !this.cableBroken(this.getCable(port.cableId));
     }
   };
 
@@ -2031,6 +2053,7 @@
 
         const peer = Net.peerOf(cur.device, p);
         if (!peer || !peer.device || !peer.port) continue;
+        if (Net.cableBroken(peer.cable)) continue; // R19：连线故障，链路物理断开
         if (visited.has(peer.device.id)) continue;
 
         // 对端端口必须也能承载该域（对端是路由口/PC 时表示二层段在此终结，允许进入）
@@ -2086,7 +2109,7 @@
     }
     const p = (dev.ports || []).find((x) => x.id === g.portId);
     if (!p || !p.ip || p.mask == null) return null;
-    return { kind: 'port', name: p.name, ip: p.ip, mask: p.mask, portId: p.id, up: !p.shutdown && !!p.cableId };
+    return { kind: 'port', name: p.name, ip: p.ip, mask: p.mask, portId: p.id, up: !p.shutdown && Net.physUp(p) };
   }
 
   function vrrpIfaceUp(dev, g) {
@@ -2245,7 +2268,7 @@
     for (const p of device.ports) {
       if (p.mode !== 'routed') continue;
       if (!p.ip || p.mask == null) continue;
-      list.push({ kind: 'port', name: p.name, portId: p.id, ip: p.ip, mask: p.mask, up: !p.shutdown && !!p.cableId });
+      list.push({ kind: 'port', name: p.name, portId: p.id, ip: p.ip, mask: p.mask, up: !p.shutdown && Net.physUp(p) });
     }
     // 子接口：三层地址 + 绑定 VLAN（单臂路由）。父端口必须存在。
     for (const s of device.subifs || []) {
@@ -2260,7 +2283,7 @@
         vlanId: s.vid,
         ip: s.ip,
         mask: s.mask,
-        up: !parent.shutdown && !!parent.cableId,
+        up: !parent.shutdown && Net.physUp(parent),
         arpBroadcast: !!s.arpBroadcast,
         subif: s
       });
@@ -3275,7 +3298,7 @@
       if (port) domain = egressDomain(cur, port);
       else {
         domain = { type: VLAN_DOMAIN, vlan: egress.vlanId };
-        port = cur.ports.find((p) => !p.shutdown && p.cableId && portPassesVlan(p, egress.vlanId));
+        port = cur.ports.find((p) => !p.shutdown && Net.physUp(p) && portPassesVlan(p, egress.vlanId));
       }
       if (!port) return { ok: false, hops, reason: `在 ${cur.hostname} 上找不到可用出端口` };
 
@@ -3438,7 +3461,7 @@
         portId: p.id,
         addr: p.ipv6.addr,
         prefix: p.ipv6.prefix,
-        up: !p.shutdown && !!p.cableId
+        up: !p.shutdown && Net.physUp(p)
       });
     }
     for (const s of device.subifs || []) {
@@ -3453,7 +3476,7 @@
         vlanId: s.vid,
         addr: s.ipv6.addr,
         prefix: s.ipv6.prefix,
-        up: !parent.shutdown && !!parent.cableId
+        up: !parent.shutdown && Net.physUp(parent)
       });
     }
     return list;
@@ -3722,9 +3745,9 @@
     const starts =
       ifaceA.kind === 'port'
         ? [Net.getPort(devA, ifaceA.portId)].filter(Boolean)
-        : devA.ports.filter((p) => !p.shutdown && p.cableId && portPassesVlan(p, ifaceA.vlanId));
+        : devA.ports.filter((p) => !p.shutdown && Net.physUp(p) && portPassesVlan(p, ifaceA.vlanId));
     for (const port of starts) {
-      if (!port || port.shutdown || !port.cableId) continue;
+      if (!port || port.shutdown || !Net.physUp(port)) continue;
       const domain = egressDomain(devA, port);
       if (!domain) continue;
       const hit = deliverL2(devA, port, domain, ipB);
@@ -4145,7 +4168,7 @@
     for (const sw of switches) {
       for (const p of sw.ports) {
         const prot = (sw.stp && sw.stp.bpduProtection) || p.bpduProtect;
-        const peer = p.cableId && !p.shutdown ? Net.peerOf(sw, p) : null;
+        const peer = Net.physUp(p) && !p.shutdown ? Net.peerOf(sw, p) : null;
         const was = !!p.errDown;
         p.errDown = !!(prot && p.stpEdged && peer && peer.device && peer.device.type === 'switch' && peer.port && peer.port.mode !== 'routed');
         if (p.errDown && !was && Array.isArray(sw.logs)) {
@@ -5593,7 +5616,7 @@
   function cmdDisplayIpInterfaceBrief(dev) {
     if (isHost(dev)) return [];
     const rows = [];
-    const portUp = (p) => !!p && !p.shutdown && (!!p.virtual || !!p.cableId);
+    const portUp = (p) => !!p && !p.shutdown && (!!p.virtual || E.Net.physUp(p));
     for (const p of dev.ports) {
       if (p.mode !== 'routed') continue;
       const phy = p.shutdown ? '*down' : portUp(p) ? 'up' : 'down';
@@ -5675,6 +5698,8 @@
     const entries = [];
 
     for (const i of ifaces) {
+      // 接口物理 down（未接线 / shutdown / R19 连线故障）时直连路由不进路由表，与 routeLookup 一致
+      if ((i.kind === 'port' || i.kind === 'subif') && !i.up) continue;
       const net = E.networkOf(i.ip, i.mask);
       entries.push({
         dest: net,
@@ -5848,7 +5873,7 @@
       padEnd('Interface', 34) + padEnd('PHY', 8) + 'Protocol  InUti  OutUti  inErrors  outErrors'
     ];
     for (const p of dev.ports) {
-      const up = !!p.cableId && !p.shutdown;
+      const up = E.Net.physUp(p) && !p.shutdown;
       out.push(
         padEnd(p.name, 34) +
           padEnd(up ? 'up' : p.shutdown ? '*down' : 'down', 8) +
@@ -5915,7 +5940,7 @@
     const sysId = (d) => E.macOf(d).replace(/:/g, '').replace(/(.{4})(.{4})(.{4})/, '$1-$2-$3').toLowerCase();
     // R15：成员 Selected 还要看对端协商（两端模式不一致、两端 passive → Unselect），判定与转发面共用 NEX_AGG.memberUp
     const AG = typeof window !== 'undefined' && window.NEX_AGG;
-    const upOf = (m) => !!(m.cableId && !m.shutdown) && (!AG || AG.memberUp(dev, m));
+    const upOf = (m) => !!(E.Net.physUp(m) && !m.shutdown) && (!AG || AG.memberUp(dev, m));
     const out = [];
     for (const t of trunks) {
       const ups = t.members.filter(upOf).length, bar = '-'.repeat(80);
@@ -6328,7 +6353,7 @@
 
   /** 物理口详细回显：接近真实 VRP 的 display interface 排版 */
   function ethInterfaceLines(dev, p) {
-    const up = !!p.cableId && !p.shutdown;
+    const up = E.Net.physUp(p) && !p.shutdown;
     const routed = p.mode === 'routed';
     const out = [];
     out.push(`${p.name} current state : ${up ? 'UP' : p.shutdown ? 'Administratively DOWN' : 'DOWN'}`);
@@ -12065,7 +12090,7 @@
     return cName(dev, name).replace(/^GigabitEthernet/, 'Gi').replace(/^TenGigabitEthernet/, 'Te');
   }
   function linkUp(dev, p) {
-    if (!p || p.shutdown || !p.cableId) return false;
+    if (!p || p.shutdown || !NE.Net.physUp(p)) return false;
     var peer = NE.Net.peerOf(dev, p);
     return !!(peer && peer.port && !peer.port.shutdown);
   }
@@ -30672,7 +30697,7 @@ window.NEX_CLI_GAP = [{"厂商":"华为","视图":"用户视图","命令":"displ
   }
   function ifUp(d, iname) {
     var i = (d.ospfActiveIfaces || []).filter(function (x) { return x.name === iname; })[0]; if (!i) return false;
-    if (i.kind === 'port') { var p = NE.Net.getPort(d, i.portId); return !!(p && p.cableId && !p.shutdown); }
+    if (i.kind === 'port') { var p = NE.Net.getPort(d, i.portId); return !!(p && NE.Net.physUp(p) && !p.shutdown); }
     return true;
   }
   function phase(k) { var h = 0; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; return h % 997 / 997; }
@@ -30848,7 +30873,7 @@ window.NEX_CLI_GAP = [{"厂商":"华为","视图":"用户视图","命令":"displ
     if (p.trunkId == null || !lacpMode(p)) return ok;
     var k = dev.id + '|' + p.id, sig = p.cableId + '|' + p.trunkId, t = now();
     var pr = null; try { pr = NE.Net.peerOf(dev, p); } catch (e) {}
-    var phys = !!(p.cableId && !p.shutdown && pr && pr.port && !pr.port.shutdown);
+    var phys = !!(NE.Net.physUp(p) && !p.shutdown && pr && pr.port && !pr.port.shutdown);
     if (!phys) { delete last[k]; return pr && pr.port ? false : ok; }
     if (ok) { last[k] = { sig: sig, down: null }; return true; }
     var L = last[k];

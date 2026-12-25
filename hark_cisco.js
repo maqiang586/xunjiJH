@@ -101,7 +101,7 @@
     return cName(dev, name).replace(/^GigabitEthernet/, 'Gi').replace(/^TenGigabitEthernet/, 'Te');
   }
   function linkUp(dev, p) {
-    if (!p || p.shutdown || !p.cableId) return false;
+    if (!p || p.shutdown || !NE.Net.physUp(p)) return false;
     var peer = NE.Net.peerOf(dev, p);
     return !!(peer && peer.port && !peer.port.shutdown);
   }

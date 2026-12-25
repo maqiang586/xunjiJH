@@ -15,7 +15,7 @@
     for (const sw of switches) {
       for (const p of sw.ports) {
         const prot = (sw.stp && sw.stp.bpduProtection) || p.bpduProtect;
-        const peer = p.cableId && !p.shutdown ? Net.peerOf(sw, p) : null;
+        const peer = Net.physUp(p) && !p.shutdown ? Net.peerOf(sw, p) : null;
         const was = !!p.errDown;
         p.errDown = !!(prot && p.stpEdged && peer && peer.device && peer.device.type === 'switch' && peer.port && peer.port.mode !== 'routed');
         if (p.errDown && !was && Array.isArray(sw.logs)) {

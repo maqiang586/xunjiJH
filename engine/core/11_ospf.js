@@ -26,9 +26,9 @@
     const starts =
       ifaceA.kind === 'port'
         ? [Net.getPort(devA, ifaceA.portId)].filter(Boolean)
-        : devA.ports.filter((p) => !p.shutdown && p.cableId && portPassesVlan(p, ifaceA.vlanId));
+        : devA.ports.filter((p) => !p.shutdown && Net.physUp(p) && portPassesVlan(p, ifaceA.vlanId));
     for (const port of starts) {
-      if (!port || port.shutdown || !port.cableId) continue;
+      if (!port || port.shutdown || !Net.physUp(port)) continue;
       const domain = egressDomain(devA, port);
       if (!domain) continue;
       const hit = deliverL2(devA, port, domain, ipB);

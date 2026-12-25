@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-25 23:40（北京时间）
+最后更新：2026-12-26 00:40（北京时间）
 
 ## 0. 工作队列（主人 2026-12-25 16:18 排定，做完一批自动接下一批，额度到 85% 前交接停）
 | # | 批次 | 状态 |
@@ -98,6 +98,17 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 对照清单更新为 一致 10、已修 9、待核对 2；r_h1_doc.js 23/23。
 - 全量回归：742/743；扩展 382/382、往返 3/3；33/33、差异 0、H3C ping 6/6；场景 10/10；诊断通过；三模块 520/520；A 批 58/58；R1–R9、R9 补、R14、H1 全过；R11+R12 71/71；R10+R13 53/53；小哈 PR#3 全过；e2e 全过，无一项失败。
 - Windows v0.30.0；最终单文件 release/网络设备模拟器_20261225h.html。
+
+## 1ze. 第四十一批：R19 第一片 连线故障 cable.fault（2026-12-26 00:40 北京时间）
+- engine/core/03_net.js：新增 Net.cableFault / cableBroken / physUp / setCableFault。字段与小哈 NEX_DIAG（diag/common.js cableFault）一致：cable.down===true 或 cable.fault 为 true / 非空字符串（'none'|'ok'|'up' 视为无故障）；'crc' 只丢包不断链，其余（down/cut/flapping/optic-down/peer-power-off…）按物理中断。portUp 也看故障。
+- 引擎按断链处理：deliverL2 跳过故障线（ping、OSPF/RIP 邻接、ARP 都走它）；l3Interfaces 的 up（05_vrrp、10_ipv6）、STP（13_stp）、OSPF 起点（11_ospf）、ping 出口（09_ping）、ospf_timers.ifUp、lacp_timers、hark_cisco.linkUp 改用 physUp；华为 display interface 首行 DOWN、display ip interface brief down、Eth-Trunk 成员 Unselect。
+- display ip routing-table：物理 down 的接口（未接线 / shutdown / 故障）不再列 Direct 路由（原来全列，和 routeLookup 不一致），按真机。
+- 小哈三模块未改；nex_port 仍可从 NE.Net.peerOf 拿到 cable 读 fault。
+- H1 清单加 1 行（接口/路由表 链路故障，已修），共 27 行：一致 10、已修 15、待核对 2。
+- 验收 test/r19_fault.js 15/15（三角 OSPF 故障前/中/后 ping、邻居、路由改走备份、crc 不断链、PC 经交换机、cable.down）；全量回归 742/743、扩展 382/382、33/33、差异 0、场景 10/10、往返 3/3、BGP 邻居 10/10、520/520、A 批 58/58、R1–R15 各项、R10–R13 53/53、R11+R12 71/71 全过。浏览器 e2e 未跑（沙箱缺 playwright）；UI 上设故障的入口未做（由小哈 UI 或后续批次接 setCableFault）。
+- 待真机核对：flapping 实为反复 up/down，这里按持续 down；故障时华为 display interface 的 Line protocol 行与 down 原因字段。
+- Windows v0.37.0；最终单文件 release/网络设备模拟器_20261226a.html。
+- 下一片：R19 光模块拔出（port.transceiver.present=false → 端口 DOWN，与 nex_port 字段一致），再端口物理故障、设备掉电/上电。
 
 ## 1zd. 第四十批：R15 BGP 定时器最小一片（2026-12-25 23:40 北京时间）
 - route_plus.js：`peer X timer keepalive K hold H` 原来只接受、不存、不导出，现按华为 AR 命令参考校验（keepalive 0–21845，hold 0 或 3–65535，越界 Wrong parameter），存入并导出 `peer X timer keepalive K hold H`。
@@ -248,11 +259,11 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 | 场景 · 诊断 | 10/10 · 84/84 |
 | 三模块 · A 批补全 | 520/520 · 58/58（命令表对照达标、模拟器对照一致） |
 | 引擎对照 | LACP / STP 一致 |
-| R1–R9 · R9 补 · R14 · H1 | 14/14、20/20、17/17、17/17、16/16、16/16、27/27、5/5、22/22 · 29/29 · 35/35 · 23/23（清单 21 行） · R15 VRRP 11/11、STP 12/12、LACP H3C 7/7、LACP 协商 8/8、LACP 超时 11/11、BGP 定时器 11/11 |
+| R1–R9 · R9 补 · R14 · H1 | 14/14、20/20、17/17、17/17、16/16、16/16、27/27、5/5、22/22 · 29/29 · 35/35 · 23/23（清单 21 行） · R15 VRRP 11/11、STP 12/12、LACP H3C 7/7、LACP 协商 8/8、LACP 超时 11/11、BGP 定时器 11/11、R19 连线故障 15/15 |
 | R11+R12 · R10+R13 · 小哈 PR#3 | 71/71 · 53/53 · 22/22、27/27、35/35、21/21 |
 | ACL · A6 | 3/3 · 8/8 |
 | 真浏览器 | 撤销重做 29/29、命令行入口 6/6、拓扑模块 35/35、拓扑编辑 41/41、双击 30/30、图库 21/21、页面 19/19、重启与保存路径 14/14、连线质量面板 7/7、分区持久化通过、License 10/10、持久化 17/17、用户路径 18/18 |
-| Windows | v0.36.0（含 R1–R14、R15 VRRP/STP/LACP/BGP 定时器、H1 两轮、小哈 PR#3 四模块、连线质量面板、License 演示开关、下次启动文件；102207653 字节，sha256 前16位 5b3fd15f1e52a468），download/ 与 README 已更新 |
+| Windows | v0.37.0（含 R1–R14、R15 VRRP/STP/LACP/BGP 定时器、R19 连线故障、H1 两轮、小哈 PR#3 四模块、连线质量面板、License 演示开关、下次启动文件；102207653 字节，sha256 前16位 5b3fd15f1e52a468），download/ 与 README 已更新 |
 | 额度 | 19:39 实查：Daily 已用 28%（2026-12-26 16:13 重置）、Monthly 已用 88%（2027-01-05 16:11 重置）；主人定按月额度做完为止，到顶前先推 GitHub + 写 HANDOFF |
 - 回归脚本：test/reg_all.sh（工作区，不进公开仓库）。playwright 丢了：`pip install --user playwright && python3 -m playwright install chromium && sudo env PYTHONPATH=$HOME/.local/lib/python3.12/site-packages python3 -m playwright install-deps chromium`。
 - 还没做：License 演示开关的界面入口（NEX_VER.setLicense，演示用，非必要）；连线质量参数不进导出文本（只在本机持久化）；第 5 批等小哈新 PR。

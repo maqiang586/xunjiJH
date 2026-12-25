@@ -233,7 +233,7 @@
       if (port) domain = egressDomain(cur, port);
       else {
         domain = { type: VLAN_DOMAIN, vlan: egress.vlanId };
-        port = cur.ports.find((p) => !p.shutdown && p.cableId && portPassesVlan(p, egress.vlanId));
+        port = cur.ports.find((p) => !p.shutdown && Net.physUp(p) && portPassesVlan(p, egress.vlanId));
       }
       if (!port) return { ok: false, hops, reason: `在 ${cur.hostname} 上找不到可用出端口` };
 

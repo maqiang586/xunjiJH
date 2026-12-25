@@ -181,7 +181,7 @@
   function cmdDisplayIpInterfaceBrief(dev) {
     if (isHost(dev)) return [];
     const rows = [];
-    const portUp = (p) => !!p && !p.shutdown && (!!p.virtual || !!p.cableId);
+    const portUp = (p) => !!p && !p.shutdown && (!!p.virtual || E.Net.physUp(p));
     for (const p of dev.ports) {
       if (p.mode !== 'routed') continue;
       const phy = p.shutdown ? '*down' : portUp(p) ? 'up' : 'down';
@@ -263,6 +263,8 @@
     const entries = [];
 
     for (const i of ifaces) {
+      // 接口物理 down（未接线 / shutdown / R19 连线故障）时直连路由不进路由表，与 routeLookup 一致
+      if ((i.kind === 'port' || i.kind === 'subif') && !i.up) continue;
       const net = E.networkOf(i.ip, i.mask);
       entries.push({
         dest: net,
@@ -436,7 +438,7 @@
       padEnd('Interface', 34) + padEnd('PHY', 8) + 'Protocol  InUti  OutUti  inErrors  outErrors'
     ];
     for (const p of dev.ports) {
-      const up = !!p.cableId && !p.shutdown;
+      const up = E.Net.physUp(p) && !p.shutdown;
       out.push(
         padEnd(p.name, 34) +
           padEnd(up ? 'up' : p.shutdown ? '*down' : 'down', 8) +
@@ -503,7 +505,7 @@
     const sysId = (d) => E.macOf(d).replace(/:/g, '').replace(/(.{4})(.{4})(.{4})/, '$1-$2-$3').toLowerCase();
     // R15：成员 Selected 还要看对端协商（两端模式不一致、两端 passive → Unselect），判定与转发面共用 NEX_AGG.memberUp
     const AG = typeof window !== 'undefined' && window.NEX_AGG;
-    const upOf = (m) => !!(m.cableId && !m.shutdown) && (!AG || AG.memberUp(dev, m));
+    const upOf = (m) => !!(E.Net.physUp(m) && !m.shutdown) && (!AG || AG.memberUp(dev, m));
     const out = [];
     for (const t of trunks) {
       const ups = t.members.filter(upOf).length, bar = '-'.repeat(80);
