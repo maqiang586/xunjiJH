@@ -3,7 +3,7 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-25 21:40（北京时间）
+最后更新：2026-12-25 21:45（北京时间）
 
 ## 0. 工作队列（主人 2026-12-25 16:18 排定，做完一批自动接下一批，额度到 85% 前交接停）
 | # | 批次 | 状态 |
@@ -106,6 +106,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 - 验收 test/r15_stp.js 12/12；全量回归无一项失败（742/743、382/382、33/33、场景 10/10、520/520、诊断通过、R1–R9/R9 补/R14/H1 23/23/R15 VRRP 11/11、R10–R13 53/53、PR#3、e2e 全过）。
 - Windows v0.32.0；最终单文件 release/网络设备模拟器_20261225j.html。
 - R15 剩余：LACP 收发周期与两端 passive、BGP 状态机与 keepalive/hold。
+- **LACP 摸底（21:45，未改代码，下一接手从这里开始）**：① H3C 成员口 `lacp mode passive`、`lacp period short` 现为 Unrecognized（Comware 7 命令参考有这两条），需在 comware.js 加映射并导出；② 华为 Eth-Trunk 的 LACP 成员 Selected 现只看本端线缆 up（engine/vrp/04_display.js cmdDisplayEthTrunk 的 upOf），没有对端协商：两端模式不一致（lacp 对 manual）、两端 passive（思科 cisco_plus.js 852 行已有 active/passive 判定，可参照）都应 Unselect 且不转发；③ lacp timeout fast/slow 已可配置、可导出，但模拟器没有单向故障，超时（3×1 秒 / 3×30 秒）无可观察效果，建议在 ② 之后用「对端成员口 shutdown → 本端按 timeout 计时后 Unselect」体现。验收建议：test/r15_lacp.js 覆盖 ①②③ 与导出往返。
 
 ## 1y. 第三十五批：R15 第一部分 VRRP 抢占与抢占延时（2026-12-25 21:05 北京时间）
 - vrrp_timers.js（新）+ engine/core/05_vrrp.js 选 Master 处加钩子：每个 VRID 记住当前 Master；优先级更高的成员只有允许抢占时才接管，配了 `preempt-mode timer delay N` 则按虚拟时钟等满 N 秒；非抢占时现 Master 一直保持。依据 RFC 3768/5798、华为 VRRP 命令参考（缺省抢占、延时 0）。当前 Master 失效仍为立即接管（真机约 3×通告间隔 + 偏移时间），记入「仍不对齐」。
