@@ -1,0 +1,15 @@
+集成方法（本包不改仓库里的任何已有文件；接入只需 H 在 shell.html 里加一行）
+建议分支：xiaha/topo-align-20261225（由 H 推分支并提 PR）
+
+1. 把 nex_topo/ 整个目录放到仓库根目录，和 topo_history.js 同级。
+2. 在 engine/shell.html 中找到这一行：
+     <!--@mod cfg_check.js | 配置可搬真机：导出自检（R8）-->
+   在它后面加上：
+     <!--@mod nex_topo/topo_align.js | 框选整组对齐 / 分布（队列第 1 批，小哈 NEX_ALIGN）-->
+   本模块依赖 topo_history.js（NEX_HIST），必须放在它之后加载。cfg_check.js 本来就在 topo_history.js 之后，所以放在这个位置就满足要求。
+   与 nex_hw / nex_ops（PR #1 / #2）互不依赖，几行 @mod 的先后顺序随意。
+3. 执行 python3 build.py 构建。
+   参考：dist_preview/网络设备模拟器.html 是按上面步骤在 80b80c7 的副本上构建出来的。
+4. 验收：
+     cd nex_topo && node test/topo_align.js                              → 退出码 0，22/22
+     python3 nex_topo/test/smoke_browser.py dist/网络设备模拟器.html      → 退出码 0，7/7
