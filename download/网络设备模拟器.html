@@ -28863,6 +28863,624 @@ window.NEX_CLI_GAP = [{"厂商":"华为","视图":"用户视图","命令":"displ
 
 </script>
 <script>
+/* ===== 框选整组对齐 / 分布（小哈 NEX_ALIGN，PR#3）（nex_topo/topo_align.js） · Copyright (c) 2026 MQ ===== */
+/* Copyright (c) 2026 MQ. All rights reserved. */
+/*
+ * 模块：框选整组对齐 / 分布（NEX_ALIGN）—— 小哈 2026-12-25（队列第 1 批）
+ * ------------------------------------------------------------
+ * 只新增，不改引擎 / UI / 命令库：读 NEX_HIST 的框选结果（selected()），改选中设备的 x / y，再 render + persist。
+ * persist 会被 NEX_HIST 记成一步历史，所以每次对齐 / 分布都能 Ctrl+Z 一步撤销。
+ *
+ * 对齐（至少 2 台）：按选中设备卡片的外框（左上角 x/y + 卡片宽高）
+ *   left 左对齐 / hcenter 水平居中 / right 右对齐 / top 顶对齐 / vmiddle 垂直居中 / bottom 底对齐
+ *   基准：整组外框（left = 最左边缘，hcenter = 外框中线，…），和 Visio / PPT 的「对齐所选对象」一致。
+ * 分布（至少 3 台）：hspace 水平等间距 / vspace 垂直等间距
+ *   最左（上）和最右（下）两台不动，中间的按「卡片之间的空隙相等」重新排；卡片宽度不同也成立。
+ *   只有 2 台时不动，提示「至少 3 台」。
+ * 坐标取整（像素），不改设备的其它字段；连线、分区框、文字标注不动（连线跟着设备走，引擎自己画）。
+ *
+ * 界面（新增元素，不改原有界面）：选中 ≥ 2 台时，画布底部居中浮出一条小工具条（8 个按钮；只有按钮本身接收点击，空白处不挡画布）；选中少于 2 台自动收起。
+ * 快捷键（光标不在输入框 / 命令行时）：Alt+Shift+ L 左 / C 水平居中 / R 右 / T 顶 / M 垂直居中 / B 底 / H 水平等间距 / V 垂直等间距
+ *
+ * 对外：NEX_ALIGN = {
+ *   align(kind, ids?)        kind 见上；ids 不传用当前框选；返回 { ok, moved（改了位置的台数）, reason? }
+ *   distribute(axis, ids?)   axis 'h' | 'v'；返回同上
+ *   ops                      ['left','hcenter','right','top','vmiddle','bottom','hspace','vspace']
+ *   run(op, ids?)            按 ops 里的名字执行
+ *   bbox(ids?)               选中设备的整组外框 { x0, y0, x1, y1 }
+ *   bar()                    浮动工具条元素（没显示时为 null）
+ * }
+ * 依赖：NE.Net、NE.UI（render / persist / cardW / cardHeight / toast）、NEX_HIST.selected()（没有框选模块时只能传 ids 调用）。
+ */
+(function (root) {
+  'use strict';
+  function NE() { return root.NE; }
+  function U() { return NE() && NE().UI; }
+  var OPS = ['left', 'hcenter', 'right', 'top', 'vmiddle', 'bottom', 'hspace', 'vspace'];
+  var LABEL = { left: '左对齐', hcenter: '水平居中', right: '右对齐', top: '顶对齐', vmiddle: '垂直居中', bottom: '底对齐', hspace: '水平等间距', vspace: '垂直等间距' };
+  var ICON = { left: '⫷', hcenter: '⫼', right: '⫸', top: '⊤', vmiddle: '⊝', bottom: '⊥', hspace: '↔', vspace: '↕' };
+  var KEY = { l: 'left', c: 'hcenter', r: 'right', t: 'top', m: 'vmiddle', b: 'bottom', h: 'hspace', v: 'vspace' };
+  function size(d) { var u = U() || {}; var w = 100, h = 80; try { if (u.cardW) w = +u.cardW(d) || w; if (u.cardHeight) h = +u.cardHeight(d) || h; } catch (e) {} return { w: w, h: h }; }
+  function pick(ids) {
+    var N = NE(); if (!N) return [];
+    if (!ids) ids = root.NEX_HIST && root.NEX_HIST.selected ? root.NEX_HIST.selected() : [];
+    var seen = {}; return (ids || []).map(function (id) { return N.Net.getDevice(id); }).filter(function (d) { if (!d || seen[d.id]) return false; seen[d.id] = 1; return true; });
+  }
+  function boxes(list) { return list.map(function (d) { var s = size(d); return { d: d, x0: d.x, y0: d.y, x1: d.x + s.w, y1: d.y + s.h, w: s.w, h: s.h }; }); }
+  function bbox(ids) {
+    var b = boxes(pick(ids)); if (!b.length) return null;
+    return { x0: Math.min.apply(null, b.map(function (o) { return o.x0; })), y0: Math.min.apply(null, b.map(function (o) { return o.y0; })), x1: Math.max.apply(null, b.map(function (o) { return o.x1; })), y1: Math.max.apply(null, b.map(function (o) { return o.y1; })) };
+  }
+  function commit(moved, msg) {
+    var u = U();
+    if (moved && u) { try { u.render(); } catch (e) {} try { u.persist(); } catch (e) {} }
+    if (u && u.toast && msg) u.toast(msg);
+  }
+  function setPos(o, x, y) { x = Math.round(x); y = Math.round(y); if (o.d.x === x && o.d.y === y) return 0; o.d.x = x; o.d.y = y; return 1; }
+  function align(kind, ids) {
+    if (OPS.slice(0, 6).indexOf(kind) < 0) return { ok: false, moved: 0, reason: 'bad-kind' };
+    var list = pick(ids); if (list.length < 2) { commit(0, '对齐：至少选中 2 台设备（Shift + 拖动框选）'); return { ok: false, moved: 0, reason: 'need-2' }; }
+    var b = boxes(list), x0 = Math.min.apply(null, b.map(function (o) { return o.x0; })), x1 = Math.max.apply(null, b.map(function (o) { return o.x1; }));
+    var y0 = Math.min.apply(null, b.map(function (o) { return o.y0; })), y1 = Math.max.apply(null, b.map(function (o) { return o.y1; }));
+    var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, n = 0;
+    b.forEach(function (o) {
+      if (kind === 'left') n += setPos(o, x0, o.y0);
+      else if (kind === 'right') n += setPos(o, x1 - o.w, o.y0);
+      else if (kind === 'hcenter') n += setPos(o, cx - o.w / 2, o.y0);
+      else if (kind === 'top') n += setPos(o, o.x0, y0);
+      else if (kind === 'bottom') n += setPos(o, o.x0, y1 - o.h);
+      else n += setPos(o, o.x0, cy - o.h / 2);
+    });
+    commit(n, n ? LABEL[kind] + '：' + list.length + ' 台（Ctrl+Z 撤销）' : LABEL[kind] + '：已经是对齐的');
+    return { ok: true, moved: n };
+  }
+  function distribute(axis, ids) {
+    if (axis !== 'h' && axis !== 'v') return { ok: false, moved: 0, reason: 'bad-axis' };
+    var list = pick(ids); if (list.length < 3) { commit(0, '等间距：至少选中 3 台设备'); return { ok: false, moved: 0, reason: 'need-3' }; }
+    var H = axis === 'h', b = boxes(list).sort(function (p, q) { return H ? (p.x0 - q.x0) || (p.y0 - q.y0) : (p.y0 - q.y0) || (p.x0 - q.x0); });
+    var first = b[0], last = b[b.length - 1], span = H ? last.x1 - first.x0 : last.y1 - first.y0;
+    var total = b.reduce(function (s, o) { return s + (H ? o.w : o.h); }, 0), gap = (span - total) / (b.length - 1), cur = H ? first.x0 : first.y0, n = 0;
+    // 卡片总长超过首尾跨度（挤在一起）时，以首台为起点按 0 间距排开，避免重叠
+    if (gap < 0) gap = 0;
+    b.forEach(function (o, i) {
+      if (i > 0 && i < b.length - 1 || (gap === 0 && i > 0)) n += H ? setPos(o, cur, o.y0) : setPos(o, o.x0, cur);
+      cur += (H ? o.w : o.h) + gap;
+    });
+    commit(n, n ? LABEL[H ? 'hspace' : 'vspace'] + '：' + list.length + ' 台（Ctrl+Z 撤销）' : LABEL[H ? 'hspace' : 'vspace'] + '：已经是等间距的');
+    return { ok: true, moved: n };
+  }
+  function run(op, ids) { return op === 'hspace' ? distribute('h', ids) : op === 'vspace' ? distribute('v', ids) : align(op, ids); }
+  /* ---------------- 浮动工具条（新增元素） ---------------- */
+  var doc = root.document, barEl = null;
+  function typing(t) { return !!(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || (t.closest && t.closest('#term,.term,.console')))); }
+  function selCount() { try { return root.NEX_HIST && root.NEX_HIST.selected ? root.NEX_HIST.selected().length : 0; } catch (e) { return 0; } }
+  function syncBar() {
+    if (!doc) return;
+    var n = selCount();
+    if (n < 2) { if (barEl) { barEl.remove(); barEl = null; } return; }
+    if (!barEl) {
+      barEl = doc.createElement('div'); barEl.id = 'nexAlignBar'; barEl.className = 'nex-alignbar';
+      barEl.innerHTML = '<span class="nab-n"></span>' + OPS.map(function (op, i) { var k = Object.keys(KEY).filter(function (c) { return KEY[c] === op; })[0].toUpperCase(); return (i === 6 ? '<i class="nab-sep"></i>' : '') + '<button data-op="' + op + '" title="' + LABEL[op] + '（Alt+Shift+' + k + '）">' + ICON[op] + '<em>' + LABEL[op] + '</em></button>'; }).join('');
+      barEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); }, true);
+      barEl.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button[data-op]'); if (!b) return; e.stopPropagation(); run(b.getAttribute('data-op')); });
+      // 挂在 body 上（不放进 #stage）：框选模块在 #stage 上按下空白处会清空选择，工具条放外面才点得到
+      doc.body.appendChild(barEl);
+    }
+    var st = doc.getElementById('stage'), r = st && st.getBoundingClientRect ? st.getBoundingClientRect() : null;
+    // 放在画布底部居中：顶部是编辑工具条和分区框标题，不能挡
+    if (r && r.width) { barEl.style.left = Math.round(r.left + r.width / 2) + 'px'; barEl.style.top = Math.round(r.bottom - 54) + 'px'; }
+    barEl.querySelector('.nab-n').textContent = '已选 ' + n + ' 台';
+    var d3 = n < 3; ['hspace', 'vspace'].forEach(function (op) { var b = barEl.querySelector('[data-op="' + op + '"]'); b.disabled = d3; b.title = d3 ? '等间距至少要 3 台' : LABEL[op]; });
+  }
+  if (doc) {
+    doc.addEventListener('keydown', function (ev) {
+      if (!ev.altKey || !ev.shiftKey || ev.ctrlKey || ev.metaKey || typing(ev.target)) return;
+      var code = (ev.code || '').replace(/^Key/, '').toLowerCase(), op = KEY[code] || KEY[String(ev.key || '').toLowerCase()];
+      if (!op || selCount() < 2) return;
+      ev.preventDefault(); ev.stopPropagation(); run(op);
+    }, true);
+    var css = doc.createElement('style'); css.id = 'nexAlignStyle';
+    css.textContent = '.nex-alignbar{position:fixed;top:auto;bottom:24px;left:50%;transform:translateX(-50%);pointer-events:none;z-index:2300;display:flex;align-items:center;gap:2px;padding:4px 6px;border-radius:8px;background:var(--panel,#161b22);border:1px solid var(--line,#30363d);box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:12px;color:var(--fg,#e6edf3)}' +
+      '.nex-alignbar .nab-n{padding:0 8px 0 4px;opacity:.8;white-space:nowrap}.nex-alignbar button{pointer-events:auto;display:flex;align-items:center;gap:3px;border:0;background:transparent;color:inherit;padding:4px 6px;border-radius:6px;cursor:pointer;font-size:13px}' +
+      '.nex-alignbar button em{font-style:normal;font-size:11px;opacity:.85}.nex-alignbar button:hover{background:rgba(47,129,247,.18)}.nex-alignbar button:disabled{opacity:.35;cursor:default}.nex-alignbar .nab-sep{width:1px;height:18px;background:var(--line,#30363d);margin:0 4px}' +
+      '@media (max-width:900px){.nex-alignbar button em{display:none}}';
+    (doc.head || doc.documentElement).appendChild(css);
+    // 选中状态由 NEX_HIST 画在卡片上（class nex-msel）：观察这个变化来显示 / 收起工具条，不轮询
+    (function boot(n) {
+      var cards = doc.getElementById('cards');
+      if (!cards || !root.MutationObserver) { if (n < 100) setTimeout(function () { boot(n + 1); }, 80); return; }
+      var pend = 0; new root.MutationObserver(function () { if (pend) return; pend = 1; (root.requestAnimationFrame || setTimeout)(function () { pend = 0; syncBar(); }); }).observe(cards, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+      syncBar();
+    })(0);
+  }
+  root.NEX_ALIGN = { align: align, distribute: distribute, run: run, ops: OPS.slice(), bbox: bbox, bar: function () { return barEl; }, _sync: syncBar };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* ===== 撤销历史持久化（小哈 NEX_HISTP，PR#3）（nex_topo/hist_persist.js） · Copyright (c) 2026 MQ ===== */
+/* Copyright (c) 2026 MQ. All rights reserved. */
+/*
+ * 模块：撤销历史持久化（NEX_HISTP）—— 小哈 2026-12-25（队列第 2 批之一）
+ * ------------------------------------------------------------
+ * 目的：刷新页面 / 重新打开同一个拓扑后，Ctrl+Z / Ctrl+Y 还能接着撤销、重做。
+ * 只新增，不改引擎 / UI / topo_history.js：只用 NEX_HIST 的公开接口（depth / reset / canUndo / undo），不碰它的内部栈。
+ *
+ * 记录：引擎每次写本地存档（LS_KEY）后约 330ms（NEX_HIST 合并 300ms 之后），读 NEX_HIST.depth() 和当前存档，
+ *   维护一份和 NEX_HIST 同步的「镜像」：snaps[0..n-1] 是从最早可撤销到最晚可重做的各个画布快照，p 是当前位置。
+ *   新改动 → 截掉重做部分再追加；撤销 → p−1；重做 → p+1；历史被重置（换拓扑 / 清空）→ 只留当前。
+ *   期间如果又有新的写入（还在 300ms 合并窗口里），这次不读，等最后一次写入之后再读，不会提前触发 NEX_HIST 的合并、不改变它的行为。
+ *   模块开始记之前 NEX_HIST 里已有的步（页面初始化时产生）不持久化，只记之后的；对不上时从当前画布重新开始记，不写错的历史。
+ * 保存：按拓扑分开存在 localStorage 的 nex-histp:<拓扑 id>（没有拓扑 id 时用 _），最多保留最近 3 个拓扑；
+ *   每个拓扑最多 30 步、总大小不超过 1.5 MB（超出从最早的撤销步开始丢）；浏览器存储满了就只保留能放下的部分，不报错、不影响画布。
+ * 另存：把当前画布存进图库（拓扑 id 从无到有）时 NEX_HIST 不清历史，镜像也跟着改到新 id 下继续记。
+ * 恢复：页面载入或切换拓扑后，如果保存的记录里「当前那一步」和现在的画布一致（忽略平移缩放），
+ *   就通过 NEX_HIST 的公开接口把历史重放回去：按顺序把各步写回存档并让 NEX_HIST 记下，再按重做步数调用 undo() 回到当前位置。
+ *   画布内容最终和刷新前完全一样；不一致（画布在别处被改过）时不恢复，并删掉那条过期记录。
+ *
+ * 对外：NEX_HISTP = {
+ *   status()        { key, steps, pos, bytes, restored, lastError }
+ *   save()          立即保存当前镜像
+ *   restore()       立即尝试按当前拓扑恢复；返回恢复的步数（0 = 没恢复）
+ *   clear(key?)     删掉某个拓扑（默认当前）的保存记录
+ *   limits          { maxSteps: 30, maxBytes: 1572864, maxTopos: 3 }
+ * }
+ * 依赖：NE.UI（LS_KEY / current / toast）、NEX_HIST（depth / reset / canUndo / undo）。
+ */
+(function (root) {
+  'use strict';
+  var doc = root.document; if (!doc || root.NEX_HISTP) return;
+  var PREFIX = 'nex-histp:', INDEX = 'nex-histp-index', LIM = { maxSteps: 30, maxBytes: 1572864, maxTopos: 3 };
+  function U() { return root.NE && root.NE.UI; }
+  function H() { return root.NEX_HIST; }
+  function keyOf(raw) { try { var o = JSON.parse(raw); delete o.pan; delete o.time; delete o.exported; return JSON.stringify(o); } catch (e) { return raw; } }
+  // 宽松比较：引擎载入后会给端口等补上缺省字段（如 dns:null、dhcpRelay:{enabled:false,servers:[]}），内容其实没变。
+  //   去掉值为 null / false / 空串 / 空数组 / 空对象的键后再比，只用于「记录是否和当前画布是同一份」的判断。
+  function canon(v) {
+    if (Array.isArray(v)) return v.map(canon);
+    if (v && typeof v === 'object') { var o = {}; Object.keys(v).sort().forEach(function (k) { var c = canon(v[k]); if (c === null || c === false || c === '' || (Array.isArray(c) && !c.length) || (c && typeof c === 'object' && !Array.isArray(c) && !Object.keys(c).length)) return; o[k] = c; }); return o; }
+    return v;
+  }
+  function sameCanvas(a, b) { try { var x = JSON.parse(a), y = JSON.parse(b); [x, y].forEach(function (o) { delete o.pan; delete o.time; delete o.exported; }); return JSON.stringify(canon(x)) === JSON.stringify(canon(y)); } catch (e) { return a === b; } }
+  function topoKey() { var u = U(); return (u && u.current) || '_'; }
+  var rawGet = function (k) { try { return root.localStorage.getItem(k); } catch (e) { return null; } };
+  var M = { key: null, snaps: [], p: 0 }, lastWrite = 0, replaying = 0, restored = 0, lastError = null, booted = false, lastTopo = null;
+  function readNow() { var u = U(); return u ? rawGet(u.LS_KEY) : null; }
+  function setLS(k, v) { root.localStorage.setItem(k, v); }
+  /* ---------------- 保存 ---------------- */
+  function loadIndex() { try { return JSON.parse(rawGet(INDEX) || '[]') || []; } catch (e) { return []; } }
+  function save() {
+    if (!M.key || !M.snaps.length) return false;
+    var snaps = M.snaps.slice(), p = M.p;
+    while (snaps.length > LIM.maxSteps && p > 0) { snaps.shift(); p--; }
+    while (snaps.length > LIM.maxSteps) snaps.pop();
+    var body = function () { return JSON.stringify({ v: 1, p: p, snaps: snaps, ts: Date.now() }); }, s = body();
+    while (s.length * 2 > LIM.maxBytes && snaps.length > 1) { if (p > 0) { snaps.shift(); p--; } else snaps.pop(); s = body(); }
+    for (var tries = 0; tries < 6; tries++) {
+      try {
+        setLS(PREFIX + M.key, s);
+        var idx = loadIndex().filter(function (k) { return k !== M.key; }); idx.unshift(M.key);
+        idx.slice(LIM.maxTopos).forEach(function (k) { try { root.localStorage.removeItem(PREFIX + k); } catch (e) {} });
+        setLS(INDEX, JSON.stringify(idx.slice(0, LIM.maxTopos)));
+        lastError = null; return true;
+      } catch (e) {
+        lastError = 'quota'; if (snaps.length <= 1) break;
+        if (p > 0) { snaps.splice(0, Math.max(1, Math.floor(p / 2))); p = Math.max(0, p - Math.max(1, Math.floor(p / 2))); } else snaps.splice(1);
+        if (p >= snaps.length) p = snaps.length - 1; s = body();
+      }
+    }
+    return false;
+  }
+  /* ---------------- 记录（镜像 NEX_HIST） ---------------- */
+  // base：镜像开始之前 NEX_HIST 里已有、本模块没见过的撤销步数（例如页面初始化时引擎写存档产生的步）。
+  //   这些步不持久化（拿不到它们的快照）；镜像只覆盖 base 之后的部分，du = depth.undo − base 是镜像里的位置。
+  function resetMirror(now, base) { M = { key: topoKey(), snaps: now != null ? [now] : [], p: 0, base: base || 0 }; }
+  function observe() {
+    if (replaying || !booted || !H() || !H().depth) return;
+    if (Date.now() - lastWrite < 320) return;          // 还在 NEX_HIST 的合并窗口里：不读 depth（它会提前合并）
+    var k = topoKey();
+    if (k !== lastTopo) { lastTopo = k; setTimeout(function () { onTopo(k); }, 650); return; }   // 拓扑 id 变了：等 NEX_HIST 的换拓扑检查（每 400ms）跑过再判断
+    if (M.key && M.key !== k) return;                   // 换拓扑还没处理完（onTopo 等着跑）：这时不能写，免得盖掉新拓扑的记录
+    var d = H().depth(), now = readNow(); if (now == null) return;
+    step(d, now); save();
+  }
+  function step(d, now) {
+    var n = M.snaps.length, p = M.p, du = d.undo - (M.base || 0);
+    if (!n || M.key !== topoKey() || (d.undo === 0 && d.redo === 0)) { resetMirror(now, 0); return; }
+    if (d.redo === 0 && du === p + 1) { M.snaps = M.snaps.slice(0, p + 1); M.snaps.push(now); M.p = p + 1; return; }      // 新改动
+    if (du === p - 1 && p > 0) { M.p = p - 1; M.snaps[M.p] = now; return; }                                                // 撤销
+    if (du === p + 1 && d.redo > 0) { if (p + 1 < n) M.snaps[p + 1] = now; else M.snaps.push(now); M.p = p + 1; return; } // 重做
+    if (du === p) {                                                                                                        // 位置没变
+      if (d.redo === 0 && p === n - 1 && keyOf(now) !== keyOf(M.snaps[p])) { M.snaps.shift(); M.snaps.push(now); }        // 到 60 步上限，最早一步被挤掉
+      else M.snaps[p] = now;
+      return;
+    }
+    resetMirror(now, d.undo); M.desync = true;          // 对不上（例如撤销到了镜像开始之前）：从当前重新记
+  }
+  // 拓扑 id 变了有两种情况：
+  //   1) 把当前画布另存进图库（id 从无到有）——NEX_HIST 不重置历史：镜像跟着改名，继续记（另存时多出的一步照常追加）；
+  //   2) 载入 / 新建 / 另存为别的拓扑（原来已有 id）——NEX_HIST 会重置：按新 id 尝试恢复它的历史（restore 自己会先 reset 再重放）。
+  function onTopo(k) {
+    if (topoKey() !== k || replaying) return;
+    var d = H().depth();
+    if (M.key === '_' && (d.undo || d.redo) && M.snaps.length) {
+      var old = M.key; M.key = k; var now = readNow(); if (now != null) step(d, now);
+      save(); if (old && old !== k) { try { root.localStorage.removeItem(PREFIX + old); } catch (e) {} }
+      return;
+    }
+    restore();
+  }
+  /* ---------------- 恢复（通过 NEX_HIST 公开接口重放） ---------------- */
+  function restore() {
+    var h = H(), u = U(); if (!h || !h.reset || !u) return 0;
+    var k = topoKey(), raw = rawGet(PREFIX + k), now = readNow();
+    lastTopo = k;
+    if (!raw || now == null) { resetMirror(now, h.depth().undo); save(); return 0; }
+    var rec; try { rec = JSON.parse(raw); } catch (e) { rec = null; }
+    if (!rec || !Array.isArray(rec.snaps) || !rec.snaps.length || rec.p == null || rec.p >= rec.snaps.length || !sameCanvas(rec.snaps[rec.p], now)) {
+      try { root.localStorage.removeItem(PREFIX + k); } catch (e) {}
+      resetMirror(now, h.depth().undo); save(); return 0;
+    }
+    if (rec.snaps.length === 1) { var d1 = h.depth(); M = { key: k, snaps: rec.snaps.slice(), p: 0, base: d1.undo }; return 0; }
+    replaying++;
+    var toast = u.toast; u.toast = function () {};       // 重放时不弹「已撤销」之类的提示
+    try {
+      setLS(u.LS_KEY, rec.snaps[0]); h.reset();
+      for (var i = 1; i < rec.snaps.length; i++) { setLS(u.LS_KEY, rec.snaps[i]); h.canUndo(); }
+      var back = rec.snaps.length - 1 - rec.p;
+      if (back > 0) { for (var j = 0; j < back; j++) h.undo(); }
+      else { setLS(u.LS_KEY, now); h.canUndo(); }       // 存档写回刷新前的原样（只差平移缩放，不算新步）
+      var d = h.depth();
+      M = { key: k, snaps: rec.snaps.slice(), p: rec.p, base: 0 };
+      restored = d.undo + d.redo;
+    } catch (e) { lastError = 'restore'; restored = 0; resetMirror(readNow()); }
+    finally { u.toast = toast; replaying--; lastWrite = 0; }
+    if (restored && u.toast) u.toast('已恢复撤销历史：可撤销 ' + M.p + ' 步' + (M.snaps.length - 1 - M.p ? '，可重做 ' + (M.snaps.length - 1 - M.p) + ' 步' : ''));
+    return restored;
+  }
+  function clear(key) { key = key || topoKey(); try { root.localStorage.removeItem(PREFIX + key); } catch (e) {} var idx = loadIndex().filter(function (k) { return k !== key; }); try { setLS(INDEX, JSON.stringify(idx)); } catch (e) {} if (key === M.key) resetMirror(readNow()); }
+  /* ---------------- 接线：在存档写入这一层观察（叠在 NEX_HIST 的包装外面，原样调用它） ---------------- */
+  function hook() {
+    var u = U(), SP = root.Storage && root.Storage.prototype; if (!u || !u.LS_KEY || !SP || !H() || !H().depth) return false;
+    if (SP.__nexHistP) return true;
+    SP.__nexHistP = true;
+    var prev = SP.setItem;
+    SP.setItem = function (k, v) {
+      var r = prev.apply(this, arguments);
+      try { var uu = U(); if (!replaying && uu && k === uu.LS_KEY) { lastWrite = Date.now(); setTimeout(observe, 330); } } catch (e) {}
+      return r;
+    };
+    return true;
+  }
+  (function boot(n) {
+    if (!hook()) { if (n < 120) setTimeout(function () { boot(n + 1); }, 80); return; }
+    // NEX_HIST 的「换拓扑就重置」检查每 400ms 一次：等它稳定后再恢复
+    setTimeout(function () { booted = true; restore(); }, 900);
+    setInterval(function () { if (booted && !replaying && topoKey() !== lastTopo && Date.now() - lastWrite > 320) { var k = topoKey(); lastTopo = k; setTimeout(function () { onTopo(k); }, 650); } }, 500);
+  })(0);
+  root.NEX_HISTP = {
+    status: function () { var s = rawGet(PREFIX + (M.key || topoKey())); return { key: M.key, steps: M.snaps.length, pos: M.p, bytes: s ? s.length * 2 : 0, restored: restored, lastError: lastError, desync: !!M.desync }; },
+    save: save, restore: restore, clear: clear, limits: LIM, _observe: observe
+  };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* ===== 触屏长按框选（小哈 NEX_TOUCHSEL，PR#3）（nex_topo/touch_select.js） · Copyright (c) 2026 MQ ===== */
+/* Copyright (c) 2026 MQ. All rights reserved. */
+/*
+ * 模块：触屏框选（NEX_TOUCHSEL）—— 小哈 2026-12-25（队列第 2 批之二）
+ * ------------------------------------------------------------
+ * 只新增，不改引擎 / UI / topo_history.js：触屏上没有 Shift，原来只能先点工具条「框选」按钮再拖。本模块补上：
+ *   在画布空白处单指按住约 0.45 秒（手指移动不超过 10px）→ 轻振一下（支持时）并进入框选，接着拖出矩形，松手选中框内设备。
+ *   按住前就开始移动 → 不进入框选，照常平移画布；两根手指 → 照常捏合缩放（不拦截）。
+ *   进入框选的那一刻把画布平移量恢复到按下时的位置（按住期间手指的微小抖动不会挪动画布）。
+ *   已经有选中时，长按框选是「追加」（和鼠标 Shift 再框一致）；想重选先点一下空白处取消。
+ *   选中之后，拖其中一台一起移动、删除、对齐（第 1 批工具条）都沿用原来的逻辑（它们本来就支持触屏的 pointer 事件）。
+ * 判断「空白」：按下的目标不在设备卡片、端口、连线、分区框、文字标注、工具条、缩放按钮上，且在 #stage 里。
+ *
+ * 对外：NEX_TOUCHSEL = { holdMs, slop, active() 正在框选, enabled(on?) 开关（默认开） }
+ * 依赖：NE.UI（screenToWorld / panX / panY / applyTransform / toast）、NEX_HIST（selectRect / selected）。
+ */
+(function (root) {
+  'use strict';
+  var doc = root.document; if (!doc || root.NEX_TOUCHSEL) return;
+  var HOLD = 450, SLOP = 10, on = true;
+  function U() { return root.NE && root.NE.UI; }
+  var st = null; // { id, x, y, t, panX, panY, timer, active, add, rect }
+  var BLOCK = '#cards .card,.port,.wire-g,.zone,.note,.lbl,#nexEditBar,.nex-ebar,#nexAlignBar,.zoomctl,.wlab-set,button,input,textarea,select';
+  function blank(t) { var s = doc.getElementById('stage'); return !!(s && t && s.contains(t) && !(t.closest && t.closest(BLOCK))); }
+  function end() { if (!st) return; clearTimeout(st.timer); if (st.rect) st.rect.remove(); st = null; }
+  function drawRect(e) { var x = Math.min(st.x, e.clientX), y = Math.min(st.y, e.clientY); st.rect.style.left = x + 'px'; st.rect.style.top = y + 'px'; st.rect.style.width = Math.abs(e.clientX - st.x) + 'px'; st.rect.style.height = Math.abs(e.clientY - st.y) + 'px'; }
+  function start() {
+    var u = U(); if (!st || !u) return;
+    st.active = true;
+    if (u.panX !== st.panX || u.panY !== st.panY) { u.panX = st.panX; u.panY = st.panY; if (u.applyTransform) u.applyTransform(); }
+    // 框选模块在按下时就把原有选中清掉了（点空白 = 取消选择）；真的进入长按框选时，把按下前的选中放回来再追加
+    st.add = !!(st.prev && st.prev.length);
+    if (st.add && root.NEX_HIST && root.NEX_HIST.select) root.NEX_HIST.select(st.prev);
+    st.rect = doc.createElement('div'); st.rect.className = 'nex-selrect nex-touchrect'; doc.body.appendChild(st.rect); drawRect({ clientX: st.x, clientY: st.y });
+    try { if (root.navigator && root.navigator.vibrate) root.navigator.vibrate(15); } catch (e) {}
+    if (u.toast) u.toast(st.add ? '框选（追加）：拖出矩形后松手' : '框选：拖出矩形后松手');
+  }
+  // 窗口捕获阶段：比画布自己的平移处理（#stage 上）和框选模块（document 捕获）都早
+  root.addEventListener('pointerdown', function (ev) {
+    if (!on || ev.pointerType !== 'touch') return;
+    if (st) { if (!st.active) end(); return; }          // 第二根手指：放行给捏合缩放
+    if (!blank(ev.target)) return;
+    var u = U(); if (!u) return;
+    st = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, panX: u.panX, panY: u.panY, active: false, prev: root.NEX_HIST && root.NEX_HIST.selected ? root.NEX_HIST.selected() : [] };
+    st.timer = setTimeout(start, HOLD);
+  }, true);
+  root.addEventListener('pointermove', function (ev) {
+    if (!st || ev.pointerId !== st.id) return;
+    if (!st.active) { if (Math.abs(ev.clientX - st.x) > SLOP || Math.abs(ev.clientY - st.y) > SLOP) end(); return; }   // 先动了：是平移
+    ev.preventDefault(); ev.stopImmediatePropagation(); drawRect(ev);
+  }, true);
+  function up(ev) {
+    if (!st || ev.pointerId !== st.id) return;
+    var was = st.active, s0 = { x: st.x, y: st.y }, add = st.add; end();
+    if (!was || ev.type === 'pointercancel') return;
+    // 抬手事件照常往下传：画布的平移处理要靠它结束手势
+    var u = U(), h = root.NEX_HIST; if (!u || !h || !h.selectRect) return;
+    if (Math.abs(ev.clientX - s0.x) < 6 && Math.abs(ev.clientY - s0.y) < 6) return;
+    var a = u.screenToWorld(s0.x, s0.y), b = u.screenToWorld(ev.clientX, ev.clientY), got = h.selectRect(a.x, a.y, b.x, b.y, add);
+    if (u.toast) u.toast(got.length ? '已选 ' + got.length + ' 台：拖其中一台一起移动' : '框里没有设备');
+  }
+  root.addEventListener('pointerup', up, true);
+  root.addEventListener('pointercancel', up, true);
+  var css = doc.createElement('style'); css.id = 'nexTouchSelStyle';
+  css.textContent = '.nex-touchrect{position:fixed;z-index:2400;border:1.5px dashed var(--cy,#2f81f7);background:rgba(47,129,247,.12);pointer-events:none;border-radius:4px}';
+  (doc.head || doc.documentElement).appendChild(css);
+  root.NEX_TOUCHSEL = { holdMs: HOLD, slop: SLOP, active: function () { return !!(st && st.active); }, enabled: function (v) { if (v != null) { on = !!v; if (!on) end(); } return on; } };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* ===== 拓扑导入导出校验（小哈 NEX_TVAL，PR#3）（nex_topo/topo_validate.js） · Copyright (c) 2026 MQ ===== */
+/* Copyright (c) 2026 MQ. All rights reserved. */
+/*
+ * 模块：拓扑导入 / 导出校验（NEX_TVAL）—— 小哈 2026-12-25（队列第 3 批）
+ * ------------------------------------------------------------
+ * 只新增，不改引擎 / UI / 命令库，也不改导入导出本身的行为：只做「检查并报告」，不拦、不改文件。
+ * 与 R8（cfg_check.js，设备配置文本能否搬上真机）分工：本模块只查拓扑结构（设备、端口、连线、标注、分区框、文件格式），
+ *   不查 running-config 的内容，也不重复 R8 的检查项。
+ *
+ * 能查的三种输入：
+ *   1. 拓扑文件（.nettopo.json）：图库导出的 { format:'nex-topo', version, topologies:[{ name, data }] }，或单个画布快照 { devices, cables, … }；
+ *   2. 配置文本（cfg_io 格式）里的 @topology 段：@device / @cable / @note / @zone（用 NE.Import.parseTopology 解析）；
+ *   3. 当前画布：导出 → 再解析 → 和画布逐项比对（往返校验），确认导出的东西再导进来不丢、不变。
+ * 每条问题都有级别：error（导入后会出错或丢东西）/ warn（能导，但多半不是想要的）/ info（提示）。
+ *
+ * 检查项（code）：
+ *   json            JSON 解析失败                                   error
+ *   format          不是认得的拓扑文件（缺 devices / topologies）    error
+ *   version         format 为 nex-topo 但版本号不认得                warn
+ *   empty           拓扑里没有设备（图库导入会跳过它）               warn
+ *   dev-id          设备缺 id / id 重复                              error
+ *   dev-model       型号 key 不在模板里（导入后建不出这台设备）       error
+ *   dev-pos         坐标不是数字                                     error；超出 ±20000 → warn
+ *   dev-host        主机名重复                                       warn
+ *   port-id         端口 id 缺失 / 同一台设备里重复                  error
+ *   cable-end       连线两端指向不存在的设备 / 端口                  error
+ *   cable-self      连线两端是同一个端口                             error
+ *   cable-dup       同一个端口被两条连线占用                         error
+ *   cable-ref       端口记的 cableId 和连线对不上                    warn（引擎载入时会按连线重算）
+ *   note / zone     文字标注 / 分区框缺坐标或尺寸                    warn
+ *   txt-dev         @topology 段：@device 序号重复 / 型号认不出     error
+ *   txt-cable       @topology 段：@cable 指向没声明的设备序号        error
+ *   txt-port        @topology 段：端口名在该型号上不存在            error
+ *   rt-*            往返校验：设备数 / 连线数 / 型号 / 主机名 / 坐标 / 端口对 / 标注 / 分区框 不一致   error
+ *
+ * 界面（新增，非阻断）：页面上的 <input type=file>（包括图库「导入」按钮临时建的那个）选中 .json / .txt / .cfg 文件时，先读一遍做校验；
+ *   有 error 或 warn 就弹一条提示（toast），不拦截原来的导入流程，导入照旧进行。
+ *
+ * 对外：NEX_TVAL = {
+ *   check(textOrObj)       自动识别是拓扑 JSON 还是配置文本，返回报告
+ *   checkTopoFile(obj)     拓扑文件 / 画布快照对象 → 报告
+ *   checkCfgText(text)     配置文本的 @topology 段 → 报告（没有 @topology 段时 info，不算错）
+ *   roundTrip()            当前画布往返校验 → 报告（导出两种格式：图库 JSON 快照 + 配置文本）
+ *   summary(report)        一句话摘要
+ * }
+ * 报告：{ ok（无 error）, errors:[{code,msg,where}], warns:[…], infos:[…], stats:{ topologies, devices, cables, notes, zones } }
+ */
+(function (root) {
+  'use strict';
+  function NE() { return root.NE; }
+  var LIMIT = 20000;
+  function rep() { return { ok: true, errors: [], warns: [], infos: [], stats: { topologies: 0, devices: 0, cables: 0, notes: 0, zones: 0 } }; }
+  function add(r, lv, code, msg, where) { var it = { code: code, msg: msg, where: where || '' }; (lv === 'error' ? r.errors : lv === 'warn' ? r.warns : r.infos).push(it); if (lv === 'error') r.ok = false; }
+  function num(v) { return typeof v === 'number' && isFinite(v); }
+  function tplKeys() { var T = (NE() && NE().TEMPLATES) || {}; return T; }
+  function keyOfModel(d) { var T = tplKeys(); if (d.key && T[d.key]) return d.key; for (var k in T) if (T[k].model === d.model) return k; return null; }
+  /* ---------------- 1. 拓扑文件 / 画布快照 ---------------- */
+  function checkData(r, data, tag) {
+    var where = function (s) { return (tag ? tag + ' · ' : '') + s; };
+    if (!data || typeof data !== 'object' || !Array.isArray(data.devices)) { add(r, 'error', 'format', '缺少 devices 列表，不是画布数据', where('')); return; }
+    var devs = data.devices, cables = Array.isArray(data.cables) ? data.cables : [], ids = {}, hosts = {}, portOf = {};
+    r.stats.devices += devs.length; r.stats.cables += cables.length;
+    if (!devs.length) add(r, 'warn', 'empty', '这个拓扑里没有设备（导入图库时会被跳过）', where(''));
+    devs.forEach(function (d, i) {
+      var w = where('设备 #' + (i + 1) + (d && d.hostname ? '（' + d.hostname + '）' : ''));
+      if (!d || typeof d !== 'object') { add(r, 'error', 'dev-id', '设备条目不是对象', w); return; }
+      if (!d.id) add(r, 'error', 'dev-id', '设备缺 id', w); else if (ids[d.id]) add(r, 'error', 'dev-id', '设备 id 重复：' + d.id, w); else ids[d.id] = d;
+      if (!keyOfModel(d)) add(r, 'error', 'dev-model', '型号认不出：' + (d.key || d.model || '（空）') + '（导入后建不出这台设备）', w);
+      if (!num(d.x) || !num(d.y)) add(r, 'error', 'dev-pos', '坐标不是数字', w);
+      else if (Math.abs(d.x) > LIMIT || Math.abs(d.y) > LIMIT) add(r, 'warn', 'dev-pos', '坐标离画布中心太远（' + d.x + ', ' + d.y + '），导入后可能找不到', w);
+      if (d.hostname) { if (hosts[d.hostname]) add(r, 'warn', 'dev-host', '主机名重复：' + d.hostname, w); hosts[d.hostname] = 1; }
+      var pids = {};
+      (Array.isArray(d.ports) ? d.ports : []).forEach(function (p, j) {
+        if (!p || !p.id) { add(r, 'error', 'port-id', '端口 #' + (j + 1) + ' 缺 id', w); return; }
+        if (pids[p.id]) add(r, 'error', 'port-id', '端口 id 重复：' + p.id, w); pids[p.id] = p;
+      });
+      if (d.id) portOf[d.id] = pids;
+    });
+    var used = {}, cid = {};
+    cables.forEach(function (c, i) {
+      var w = where('连线 #' + (i + 1));
+      if (!c || typeof c !== 'object') { add(r, 'error', 'cable-end', '连线条目不是对象', w); return; }
+      if (c.id) cid[c.id] = c;
+      var ends = [[c.aDeviceId, c.aPortId], [c.bDeviceId, c.bPortId]], bad = false;
+      ends.forEach(function (e, k) {
+        var side = k ? 'B 端' : 'A 端';
+        if (!ids[e[0]]) { add(r, 'error', 'cable-end', side + '指向不存在的设备：' + (e[0] || '（空）'), w); bad = true; return; }
+        if (portOf[e[0]] && Object.keys(portOf[e[0]]).length && !portOf[e[0]][e[1]]) { add(r, 'error', 'cable-end', side + '指向 ' + (ids[e[0]].hostname || e[0]) + ' 上不存在的端口：' + (e[1] || '（空）'), w); bad = true; }
+      });
+      if (bad) return;
+      if (c.aDeviceId === c.bDeviceId && c.aPortId === c.bPortId) { add(r, 'error', 'cable-self', '连线两端是同一个端口', w); return; }
+      ends.forEach(function (e) { var k = e[0] + '|' + e[1]; if (used[k]) add(r, 'error', 'cable-dup', '端口被两条连线占用：' + (ids[e[0]].hostname || e[0]) + ' ' + ((portOf[e[0]] || {})[e[1]] || {}).name, w); used[k] = c.id || ('#' + (i + 1)); });
+    });
+    devs.forEach(function (d) {
+      (Array.isArray(d && d.ports) ? d.ports : []).forEach(function (p) {
+        if (!p || !p.id) return;
+        var k = d.id + '|' + p.id;
+        if (p.cableId && !cid[p.cableId]) add(r, 'warn', 'cable-ref', (d.hostname || d.id) + ' ' + (p.name || p.id) + ' 记着一条不存在的连线（载入时引擎会按连线重算）', where(''));
+        else if (!p.cableId && used[k]) add(r, 'warn', 'cable-ref', (d.hostname || d.id) + ' ' + (p.name || p.id) + ' 上有连线但端口没记 cableId（载入时引擎会按连线重算）', where(''));
+      });
+    });
+    (Array.isArray(data.labels) ? data.labels : []).forEach(function (n, i) { r.stats.notes++; if (!n || !num(n.x) || !num(n.y)) add(r, 'warn', 'note', '文字标注 #' + (i + 1) + ' 缺坐标', where('')); });
+    (Array.isArray(data.zones) ? data.zones : []).forEach(function (z, i) { r.stats.zones++; if (!z || !num(z.x) || !num(z.y) || !num(z.w) || !num(z.h) || z.w <= 0 || z.h <= 0) add(r, 'warn', 'zone', '分区框 #' + (i + 1) + ' 坐标或尺寸不对', where('')); });
+  }
+  function checkTopoFile(obj) {
+    var r = rep();
+    if (typeof obj === 'string') { try { obj = JSON.parse(obj); } catch (e) { add(r, 'error', 'json', 'JSON 解析失败：' + e.message); return r; } }
+    if (!obj || typeof obj !== 'object') { add(r, 'error', 'format', '不是拓扑文件'); return r; }
+    if (obj.format === 'nex-topo' || Array.isArray(obj.topologies)) {
+      if (obj.format === 'nex-topo' && obj.version != null && [1, 2].indexOf(+obj.version) < 0) add(r, 'warn', 'version', '版本号 ' + obj.version + ' 不认得（按当前格式尝试检查）');
+      var list = Array.isArray(obj.topologies) ? obj.topologies : [];
+      if (!list.length) add(r, 'error', 'format', 'topologies 是空的');
+      list.forEach(function (t, i) {
+        r.stats.topologies++;
+        var tag = '拓扑「' + ((t && t.name) || ('#' + (i + 1))) + '」', data = t && t.data;
+        if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) { add(r, 'error', 'json', 'data 字段不是合法 JSON', tag); return; } }
+        checkData(r, data, tag);
+      });
+      return r;
+    }
+    if (Array.isArray(obj.devices)) { r.stats.topologies = 1; checkData(r, obj, ''); return r; }
+    add(r, 'error', 'format', '不是拓扑文件（缺 devices / topologies）'); return r;
+  }
+  /* ---------------- 2. 配置文本的 @topology 段 ---------------- */
+  function portNamesOf(key) {
+    var T = tplKeys()[key]; return T && Array.isArray(T.ports) ? T.ports.map(function (p) { return p.name; }) : null;
+  }
+  function checkCfgText(text) {
+    var r = rep(), N = NE();
+    var lines = String(text == null ? '' : text).replace(/\r\n?/g, '\n').split('\n');
+    var topo = N && N.Import && N.Import.parseTopology ? N.Import.parseTopology(lines) : null;
+    if (!topo) { add(r, 'info', 'txt-none', '没有 @topology 段（只有设备配置，导入时按配置建设备，不检查连线）'); return r; }
+    r.stats.topologies = 1; r.stats.devices = topo.devices.length; r.stats.cables = topo.cables.length; r.stats.notes = topo.notes.length; r.stats.zones = topo.zones.length;
+    var seq = {}, hosts = {};
+    topo.devices.forEach(function (d) {
+      var w = '@device ' + d.idx + ' ' + d.hostname;
+      if (seq[d.idx]) add(r, 'error', 'txt-dev', '设备序号重复：' + d.idx, w); seq[d.idx] = d;
+      var key = tplKeys()[d.key] ? d.key : (N.Import.modelToKey ? N.Import.modelToKey(d.key) : null);
+      if (!key || !tplKeys()[key]) add(r, 'error', 'txt-dev', '型号认不出：' + d.key, w); else d._key = key;
+      if (Math.abs(d.x) > LIMIT || Math.abs(d.y) > LIMIT) add(r, 'warn', 'dev-pos', '坐标离画布中心太远', w);
+      if (hosts[d.hostname]) add(r, 'warn', 'dev-host', '主机名重复：' + d.hostname, w); hosts[d.hostname] = 1;
+    });
+    var used = {};
+    topo.cables.forEach(function (c) {
+      var w = '@cable ' + c.a + ' ' + c.aPort + ' ' + c.b + ' ' + c.bPort;
+      [[c.a, c.aPort], [c.b, c.bPort]].forEach(function (e) {
+        var d = seq[e[0]]; if (!d) { add(r, 'error', 'txt-cable', '指向没有声明的设备序号 ' + e[0], w); return; }
+        if (d._key) { var names = portNamesOf(d._key); if (names && names.indexOf(e[1]) < 0) add(r, 'error', 'txt-port', d.hostname + '（' + d.key + '）上没有端口 ' + e[1], w); }
+        var k = e[0] + '|' + e[1]; if (used[k]) add(r, 'error', 'cable-dup', '端口被两条连线占用：' + (d.hostname || e[0]) + ' ' + e[1], w); used[k] = 1;
+      });
+      if (c.a === c.b && c.aPort === c.bPort) add(r, 'error', 'cable-self', '连线两端是同一个端口', w);
+    });
+    topo.zones.forEach(function (z, i) { if (!(z.w > 0 && z.h > 0)) add(r, 'warn', 'zone', '分区框 #' + (i + 1) + ' 尺寸不对'); });
+    return r;
+  }
+  function check(x) {
+    if (x && typeof x === 'object') return checkTopoFile(x);
+    var s = String(x == null ? '' : x), t = s.replace(/^\uFEFF/, '').trim();
+    if (/^[{\[]/.test(t)) return checkTopoFile(t);
+    return checkCfgText(s);
+  }
+  /* ---------------- 3. 当前画布往返校验 ---------------- */
+  function sig(devs, cables, labels, zones) {
+    var byId = {}; devs.forEach(function (d) { byId[d.id] = d; });
+    var pn = function (d, pid) { var p = (d.ports || []).filter(function (q) { return q.id === pid; })[0]; return p ? p.name : pid; };
+    return {
+      devs: devs.map(function (d) { return [keyOfModel(d), d.hostname, Math.round(d.x), Math.round(d.y)].join('|'); }).sort(),
+      cables: cables.map(function (c) { var a = byId[c.aDeviceId], b = byId[c.bDeviceId]; if (!a || !b) return '?'; var x = a.hostname + ':' + pn(a, c.aPortId), y = b.hostname + ':' + pn(b, c.bPortId); return x < y ? x + '=' + y : y + '=' + x; }).sort(),
+      notes: (labels || []).length, zones: (zones || []).length
+    };
+  }
+  function cmp(r, tag, A, B) {
+    if (A.devs.length !== B.devs.length) add(r, 'error', 'rt-dev', tag + '：设备数 ' + A.devs.length + ' → ' + B.devs.length);
+    else A.devs.forEach(function (s, i) { if (s !== B.devs[i]) add(r, 'error', 'rt-dev', tag + '：设备不一致（型号 / 主机名 / 坐标）' + s + ' → ' + B.devs[i]); });
+    if (A.cables.length !== B.cables.length) add(r, 'error', 'rt-cable', tag + '：连线数 ' + A.cables.length + ' → ' + B.cables.length);
+    else A.cables.forEach(function (s, i) { if (s !== B.cables[i]) add(r, 'error', 'rt-cable', tag + '：连线端口不一致 ' + s + ' → ' + B.cables[i]); });
+    if (A.notes !== B.notes) add(r, 'error', 'rt-note', tag + '：文字标注 ' + A.notes + ' → ' + B.notes);
+    if (A.zones !== B.zones) add(r, 'error', 'rt-zone', tag + '：分区框 ' + A.zones + ' → ' + B.zones);
+  }
+  function roundTrip() {
+    var r = rep(), N = NE(), U = N && N.UI; if (!N) { add(r, 'error', 'rt-env', '引擎未就绪'); return r; }
+    var cur = sig(N.Net.devices, N.Net.cables, N.Net.labels, N.Net.zones);
+    r.stats.devices = N.Net.devices.length; r.stats.cables = N.Net.cables.length; r.stats.notes = (N.Net.labels || []).length; r.stats.zones = (N.Net.zones || []).length; r.stats.topologies = 1;
+    // 1) 图库 JSON：画布快照就是 LS_KEY 的内容（导出文件 data 字段即此），解析回来比对
+    try {
+      var raw = U && U.LS_KEY ? root.localStorage.getItem(U.LS_KEY) : null;
+      if (raw) { var o = JSON.parse(raw); var sub = checkTopoFile(o); sub.errors.forEach(function (e) { add(r, 'error', e.code, '快照：' + e.msg, e.where); }); cmp(r, '图库 JSON', cur, sig(o.devices || [], o.cables || [], o.labels, o.zones)); }
+      else add(r, 'info', 'rt-json', '本地还没有画布快照（画布未保存过），跳过 JSON 往返');
+    } catch (e) { add(r, 'error', 'rt-json', '画布快照解析失败：' + e.message); }
+    // 2) 配置文本：NE.Import.buildText 导出 → parseTopology 解析 → 比对设备 / 连线 / 标注 / 分区框
+    try {
+      if (N.Import && N.Import.buildText && N.Import.parseTopology) {
+        var txt = N.Import.buildText({ time: 'roundtrip' }), sub2 = checkCfgText(txt);
+        sub2.errors.forEach(function (e) { add(r, 'error', e.code, '配置文本：' + e.msg, e.where); });
+        var t = N.Import.parseTopology(String(txt).replace(/\r\n?/g, '\n').split('\n')) || { devices: [], cables: [], notes: [], zones: [] };
+        var bySeq = {}; t.devices.forEach(function (d) { bySeq[d.idx] = d; });
+        var B = { devs: t.devices.map(function (d) { var k = tplKeys()[d.key] ? d.key : (N.Import.modelToKey ? N.Import.modelToKey(d.key) : d.key); return [k, d.hostname, Math.round(d.x), Math.round(d.y)].join('|'); }).sort(),
+          cables: t.cables.map(function (c) { var a = bySeq[c.a], b = bySeq[c.b]; if (!a || !b) return '?'; var x = a.hostname + ':' + c.aPort, y = b.hostname + ':' + c.bPort; return x < y ? x + '=' + y : y + '=' + x; }).sort(), notes: t.notes.length, zones: t.zones.length };
+        cmp(r, '配置文本', cur, B);
+      }
+    } catch (e) { add(r, 'error', 'rt-txt', '配置文本导出 / 解析失败：' + e.message); }
+    return r;
+  }
+  function summary(r) {
+    if (!r) return '';
+    var s = r.stats, head = (s.topologies > 1 ? s.topologies + ' 个拓扑，' : '') + s.devices + ' 台设备、' + s.cables + ' 条连线';
+    if (!r.errors.length && !r.warns.length) return '拓扑校验通过：' + head;
+    return '拓扑校验：' + head + '；' + (r.errors.length ? r.errors.length + ' 个错误（' + r.errors[0].msg + '）' : '') + (r.errors.length && r.warns.length ? '，' : '') + (r.warns.length ? r.warns.length + ' 个提醒' + (r.errors.length ? '' : '（' + r.warns[0].msg + '）') : '');
+  }
+  /* ---------------- 非阻断提示：选文件时先校验一遍 ---------------- */
+  // 图库「导入」按钮建的是不挂进页面的 <input type=file>，change 事件冒不到 document；
+  // 所以在 document.createElement 这一层给新建的 input 先挂一个 change 监听（先于它自己的 onchange 执行，只读文件、不拦截）。
+  var doc = root.document;
+  function onPick(inp) {
+    if (!inp || inp.type !== 'file' || !inp.files || !inp.files.length || !root.FileReader) return;
+    Array.prototype.forEach.call(inp.files, function (f) {
+      if (!/\.(json|txt|cfg|conf)$/i.test(f.name || '') || f.size > 20 * 1024 * 1024) return;
+      var fr = new root.FileReader();
+      fr.onload = function () {
+        try {
+          var r = check(String(fr.result || '')); root.NEX_TVAL.last = { file: f.name, report: r };
+          var U = NE() && NE().UI;
+          if ((r.errors.length || r.warns.length) && U && U.toast) setTimeout(function () { U.toast(f.name + '：' + summary(r), r.errors.length ? 'bad' : ''); }, 900);
+        } catch (e) {}
+      };
+      fr.readAsText(f);
+    });
+  }
+  if (doc && doc.createElement && !doc.__nexTval) {
+    doc.__nexTval = true;
+    var ce = doc.createElement;
+    doc.createElement = function (tag) {
+      var el = ce.apply(this, arguments);
+      try { if (String(tag).toLowerCase() === 'input') { el.__nexTvalSeen = true; el.addEventListener('change', function () { onPick(el); }); } } catch (e) {}
+      return el;
+    };
+    // 页面里本来就有的 file input（挂在文档上的）走冒泡
+    doc.addEventListener('change', function (ev) { var t = ev.target; if (t && t.tagName === 'INPUT' && t.type === 'file' && !t.__nexTvalSeen && t.isConnected) onPick(t); }, true);
+  }
+  root.NEX_TVAL = { check: check, checkTopoFile: checkTopoFile, checkCfgText: checkCfgText, roundTrip: roundTrip, summary: summary, last: null };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
 /* ===== 固件版本与 License（R10，小哈 NEX_VER）（nex_ops/nex_ver.js） · Copyright (c) 2026 MQ ===== */
 /* Copyright (c) 2026 MQ. All rights reserved. */
 /*

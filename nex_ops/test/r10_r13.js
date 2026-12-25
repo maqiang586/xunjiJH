@@ -24,7 +24,7 @@ require('./load.js')(['nex_ver.js', 'nex_netq.js'], (w, pageErrs) => {
   ck('正常', '运行时间随模拟时间增长：+2 小时 5 分（华为复数规则 / H3C）', /uptime is 0 week, 0 day, 2 hours, 5 minutes$/.test(out(sw, 'display version').split('\n')[3]) && /uptime is 0 weeks, 0 days, 2 hours, 5 minutes/.test(out(h3, 'display version')));
   now += (8 * 86400 + 3600) * 1000;
   ck('边界', '跨周：+8 天 → 1 week, 1 day', /uptime is 1 week, 1 day, 3 hours, 5 minutes$/.test(out(sw, 'display version').split('\n')[3]), out(sw, 'display version').split('\n')[3]);
-  X(sw, ['reboot', 'y']);
+  X(sw, ['reboot', 'y', 'y']); // H 代改（2026-12-25）：华为 reboot 先问保存再问确认，要答两次（R9）
   ck('正常', '华为 reboot 确认后运行时间归零', /uptime is 0 week, 0 day, 0 hour, 0 minute$/.test(out(sw, 'display version').split('\n')[3]), out(sw, 'display version').split('\n')[3]);
   const lic = out(fw, 'display license');
   ck('正常', '华为 display license：Active License / License state / Item 表（YES / NO / 到期日）', /^Active License\s+: flash:\/LIC\d{8}_USG6000V\.dat\nLicense state\s+: Normal/.test(lic) && /LIC-IPS\s+Function\s+NO\s+PERMANENT/.test(lic) && /LIC-SSLVPN-100\s+Function\s+YES\s+\d{4}-\d\d-\d\d/.test(lic) && lic.endsWith(V.simNote));
