@@ -178,15 +178,16 @@
     curIfNames(dev).forEach(function (nm) { var o = ospfIf(dev); (o.ifc[nm] = o.ifc[nm] || {}).cost = +a[3]; });
     putIf(dev, 'ospfcost', 'ip ospf cost ' + a[3]); recompute(); return ok([]);
   });
-  cmd('ios', IFR, 'ip ospf network point-to-point|broadcast|non-broadcast|point-to-multipoint', 'OSPF 网络类型', function (dev, a) { putIf(dev, 'ospfnet', 'ip ospf network ' + a[3]); return ok([]); });
+  cmd('ios', IFR, 'ip ospf network point-to-point|broadcast|non-broadcast|point-to-multipoint', 'OSPF 网络类型', function (dev, a) { curIfNames(dev).forEach(function (nm) { var o = ospfIf(dev); (o.ifc[nm] = o.ifc[nm] || {}).netType = ({ 'point-to-point': 'p2p', broadcast: 'broadcast', 'non-broadcast': 'nbma', 'point-to-multipoint': 'p2mp' })[String(a[3]).toLowerCase()]; }); putIf(dev, 'ospfnet', 'ip ospf network ' + a[3]); recompute(); return ok([]); });
   cmd('ios', IFR, 'ip ospf authentication message-digest|null', '接口 OSPF 认证方式', function (dev, a) { putIf(dev, 'ospfauth', 'ip ospf authentication ' + a[3]); curIfNames(dev).forEach(function (nm) { var o = ospfIf(dev); (o.ifc[nm] = o.ifc[nm] || {}).auth = a[3]; }); recompute(); return ok([]); });
-  cmd('ios', IFR, 'ip ospf authentication', '接口 OSPF 明文认证', function (dev) { putIf(dev, 'ospfauth', 'ip ospf authentication'); return ok([]); });
+  cmd('ios', IFR, 'ip ospf authentication', '接口 OSPF 明文认证', function (dev) { curIfNames(dev).forEach(function (nm) { var o = ospfIf(dev); (o.ifc[nm] = o.ifc[nm] || {}).authType = 'simple'; }); putIf(dev, 'ospfauth', 'ip ospf authentication'); recompute(); return ok([]); });
+  cmd('ios', IFR, 'ip ospf authentication-key <w>', 'OSPF 明文认证密钥（两端要一致）', function (dev, a) { curIfNames(dev).forEach(function (nm) { var o = ospfIf(dev); (o.ifc[nm] = o.ifc[nm] || {}).skey = a[3]; }); putIf(dev, 'ospfskey', 'ip ospf authentication-key ' + a[3]); recompute(); return ok([]); });
   cmd('ios', IFR, 'ip ospf message-digest-key <n> md5 <w>', 'OSPF MD5 密钥（两端要一致）', function (dev, a) { curIfNames(dev).forEach(function (nm) { var o = ospfIf(dev); (o.ifc[nm] = o.ifc[nm] || {}).key = a[5]; }); putIf(dev, 'ospfkey', 'ip ospf message-digest-key ' + a[3] + ' md5 ' + a[5]); recompute(); return ok([]); });
   cmd('ios', IFR, 'ip ospf hello-interval <n>', 'OSPF Hello 间隔（两端要一致）', function (dev, a) { curIfNames(dev).forEach(function (nm) { var o = ospfIf(dev); (o.ifc[nm] = o.ifc[nm] || {}).hello = +a[3]; }); putIf(dev, 'ospfhello', 'ip ospf hello-interval ' + a[3]); recompute(); return ok([]); });
-  cmd('ios', IFR, 'ip ospf dead-interval <n>', 'OSPF 邻居失效时间', function (dev, a) { putIf(dev, 'ospfdead', 'ip ospf dead-interval ' + a[3]); return ok([]); });
-  cmd('ios', IFR, 'ip ospf priority <n>', 'DR 选举优先级', function (dev, a) { putIf(dev, 'ospfprio', 'ip ospf priority ' + a[3]); return ok([]); });
+  cmd('ios', IFR, 'ip ospf dead-interval <n>', 'OSPF 邻居失效时间', function (dev, a) { if (+a[3] < 1 || +a[3] > 65535) return bad('invalid', 3); curIfNames(dev).forEach(function (nm) { var o = ospfIf(dev); (o.ifc[nm] = o.ifc[nm] || {}).dead = +a[3]; }); putIf(dev, 'ospfdead', 'ip ospf dead-interval ' + a[3]); recompute(); return ok([]); });
+  cmd('ios', IFR, 'ip ospf priority <n>', 'DR 选举优先级', function (dev, a) { if (+a[3] > 255) return bad('invalid', 3); curIfNames(dev).forEach(function (nm) { var o = ospfIf(dev); (o.ifc[nm] = o.ifc[nm] || {}).drPrio = +a[3]; }); putIf(dev, 'ospfprio', 'ip ospf priority ' + a[3]); recompute(); return ok([]); });
   cmd('ios', IFR, 'bandwidth <n>', '接口带宽（kbps，用来算 OSPF 开销）', function (dev, a) { putIf(dev, 'bw', 'bandwidth ' + a[1]); return ok([]); });
-  cmd('ios', 'if,subif,range', 'mtu <n>', '接口 MTU', function (dev, a) { if (+a[1] < 64 || +a[1] > 9216) return bad('invalid', 1); putIf(dev, 'mtu', 'mtu ' + a[1]); return ok([]); });
+  cmd('ios', 'if,subif,range', 'mtu <n>', '接口 MTU', function (dev, a) { if (+a[1] < 64 || +a[1] > 9216) return bad('invalid', 1); curIfNames(dev).forEach(function (nm) { var o = ospfIf(dev); (o.ifc[nm] = o.ifc[nm] || {}).mtu = +a[1]; }); putIf(dev, 'mtu', 'mtu ' + a[1]); recompute(); return ok([]); });
   cmd('ios', 'if', 'ip address dhcp', '接口地址从 DHCP 服务器获取', function (dev) {
     var c = C(dev), nm = c.ifName; if (!nm) return bad('invalid', 0);
     var r = vrp(dev, ['interface ' + nm, 'ip address dhcp-alloc']);

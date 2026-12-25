@@ -802,8 +802,11 @@
     return ok(out);
   };
   R.show_ospfnb = function (dev) {
+    var out0 = ['', 'Neighbor ID     Pri   State           Dead Time   Address         Interface'];
+    // R14：Pri、邻居角色（DR/BDR/DROTHER，P2P 为 -）、Dead Time 倒计时按 ospf_timers.js
+    if (root.NEX_OSPFT && dev.ospf && dev.ospf.enabled) return ok(out0.concat(root.NEX_OSPFT.ciscoRows(dev, function (n) { return cName(dev, n); })));
     var r = vrp(dev, ['display ospf peer brief'], true);
-    var out = ['', 'Neighbor ID     Pri   State           Dead Time   Address         Interface'];
+    var out = out0.slice();
     r.out.forEach(function (l) {
       var m = l.match(/^\s*(\d+\.\d+\.\d+\.\d+)\s+(\S+)\s+(\d+\.\d+\.\d+\.\d+)\s+(\w+)/);
       if (!m) return;

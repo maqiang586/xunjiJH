@@ -555,6 +555,8 @@
       if (!nbrs.length) {
         out.push('');
         out.push('// 为什么没有邻居：');
+        const OTw = typeof window !== 'undefined' && window.NEX_OSPFT;
+        for (const l of OTw ? OTw.why(dev) : []) out.push('//   ' + l);
         for (const l of E.ospfPeerDiag(dev)) out.push('//   ' + l);
       }
       for (const l of ospfAreaHint(dev)) out.push('// ' + l);
@@ -579,9 +581,11 @@
       out.push(` Router ID: ${padEnd(n.routerId, 17)}Address: ${n.address}`);
       out.push(`   State: ${nbrState(n)}  Mode:Nbr is  ${master}  Priority: ${pri ? pri.pri : n.priority}`);
       out.push(`   DR: ${p2p ? 'None' : dr.dr ? dr.dr.ip : 'None'}  BDR: ${p2p ? 'None' : dr.bdr ? dr.bdr.ip : 'None'}  MTU: 0`);
-      out.push('   Dead timer due in 37  sec ');
+      // R14：Dead 倒计时与建立时长按虚拟时钟（ospf_timers.js）
+      const OT = typeof window !== 'undefined' && window.NEX_OSPFT, tt = OT ? OT.times(dev, n) : { dead: 37, up: 322 };
+      out.push(`   Dead timer due in ${tt.dead}  sec `);
       out.push('   Retrans timer interval: 5 ');
-      out.push('   Neighbor is up for 00:05:22     ');
+      out.push(`   Neighbor is up for ${OT ? OT.hms(tt.up) : '00:05:22'}     `);
       out.push('   Authentication Sequence: [ 0 ] ');
     }
     const areaHint = ospfAreaHint(dev);

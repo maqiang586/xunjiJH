@@ -79,6 +79,8 @@
       adj.get(b.id).push({ peer: a, myIface: bIf, peerIface: aIf, area });
     };
 
+    const stuck = [];
+    try { if (typeof window !== 'undefined' && window.NEX_OSPFT) window.NEX_OSPFT.begin(); } catch (e) { /* 无定时器模块 */ }
     const ospfDevs = Net.devices.filter((d) => d.ospf && d.ospf.enabled && (d.ospfActiveIfaces || []).length);
     for (let i = 0; i < ospfDevs.length; i++) {
       for (let j = i + 1; j < ospfDevs.length; j++) {
@@ -92,6 +94,10 @@
             if (!l2Adjacent(a, aIf, b, bIf.ip)) continue;
             // silent-interface：照样通告这个网段，但不发 Hello、不建邻居
             if (ospfSilent(a, aIf.name) || ospfSilent(b, bIf.name)) continue;
+            // R14：Hello / Dead 间隔、认证、区域类型不一致 → 邻居起不来；MTU 检查不一致 → 卡在 ExStart（ospf_timers.js 判定）
+            const OT = typeof window !== 'undefined' && window.NEX_OSPFT;
+            const mm = OT ? OT.check(a, aIf, b, bIf) : null;
+            if (mm) { stuck.push({ a, b, aIf, bIf, mm }); continue; }
             addAdj(a, b, aIf, bIf, aIf.area);
           }
         }
@@ -192,9 +198,16 @@
         area: n.area,
         priority: 1
       }));
+      // 卡在 ExStart 的邻居（MTU 不一致）：能看到对方，不交换 LSDB、不算路由
+      for (const st of stuck) {
+        if (!st.mm.state) continue;
+        const mine = st.a === d ? { peer: st.b, my: st.aIf, pf: st.bIf } : st.b === d ? { peer: st.a, my: st.bIf, pf: st.aIf } : null;
+        if (mine) d.ospfNeighbors.push({ routerId: mine.peer.ospf.routerId || '0.0.0.0', address: mine.pf.ip, iface: mine.my.name, state: st.mm.state, area: mine.my.area, priority: 1 });
+      }
 
       for (const r of learned.values()) d.routes.push(r);
     }
+    try { const OT = typeof window !== 'undefined' && window.NEX_OSPFT; if (OT) OT.after(stuck); } catch (e) { /* 定时器模块出错不影响路由 */ }
   }
 
   /**

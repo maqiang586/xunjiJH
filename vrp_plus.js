@@ -971,7 +971,7 @@
     putOspfLine(dev, l.split(' ').slice(0, 2).join(' '), l); return ok([]);
   });
   cmd(['area'], /^(stub( no-summary)?|nssa( .*)?)$/i, function (dev, m, l) { ospfx(dev).areas[dev.cli.areaId] = l.split(' ')[0].toLowerCase(); putAreaLine(dev, 'type', l); recomputeAll(); return ok([]); });
-  cmd(['area'], /^authentication-mode (md5|hmac-sha256|simple)( \d+)?( (cipher|plain) \S+)?$/i, function (dev, m, l) { putAreaLine(dev, 'auth', l); return ok([]); });
+  cmd(['area'], /^authentication-mode (md5|hmac-sha256|simple)( \d+)?( (cipher|plain) \S+)?$/i, function (dev, m, l) { var ox = ospfx(dev); ox.areaAuth = ox.areaAuth || {}; ox.areaAuth[String(dev.cli.areaId)] = { mode: m[1].toLowerCase() === 'simple' ? 'simple' : 'md5', key: m[3] ? m[3].trim().split(' ').pop() : '' }; putAreaLine(dev, 'auth', l); recomputeAll(); return ok([]); });
   cmd(['area'], /^abr-summary (\S+) (\S+)( not-advertise)?$/i, function (dev, m, l) { if (!isIp(m[1])) return err('wrong'); putAreaLine(dev, 'abr-summary|' + m[1], l); return ok([]); });
   cmd(['area'], /^(description .+|filter \S+ (import|export))$/i, function (dev, m, l) { putAreaLine(dev, l.split(' ')[0], l); return ok([]); });
   function ospfHead(dev) { return 'ospf ' + (dev.cli.ospfPid || dev.ospf.pid || 1); }
@@ -980,13 +980,17 @@
   function dropOspfLine(dev, k) { var x = X(dev); drop(x.ospfLines || [], function (e) { return e.k === k || e.k.indexOf(k + '|') === 0; }); }
   function putAreaLine(dev, k, t) { var x = X(dev); x.areaLines = x.areaLines || {}; var a = String(dev.cli.areaId); x.areaLines[a] = x.areaLines[a] || []; put(x.areaLines[a], k, t); }
   // 接口下的 OSPF / RIP 参数
-  cmd(['if', 'vlanif', 'subif', 'trunk', 'loop'], /^ospf (cost (\d+)|network-type (p2p|broadcast|nbma|p2mp)|timer (hello|dead) (\d+)|authentication-mode (md5|hmac-sha256|simple) .+|dr-priority (\d+)|enable (\d+) area (\S+))$/i, function (dev, m, l) {
+  cmd(['if', 'vlanif', 'subif', 'trunk', 'loop'], /^ospf (cost (\d+)|network-type (p2p|broadcast|nbma|p2mp)|timer (hello|dead) (\d+)|authentication-mode (md5|hmac-sha256|simple) .+|dr-priority (\d+)|enable (\d+) area (\S+)|mtu-enable)$/i, function (dev, m, l) {
     var n = curIfName(dev); if (!n) return err('unrec');
     var oi = ospfx(dev).ifc[n] = ospfx(dev).ifc[n] || {};
     if (m[2]) oi.cost = +m[2];
     if (m[3]) oi.netType = m[3].toLowerCase();
     // 分组号：2 cost、3 network-type、4/5 timer、6 认证、7 dr-priority、8/9 enable 进程/区域（原来错位成 8/9/10，dr-priority 不生效）
     if (m[7] != null) oi.drPrio = +m[7];
+    // R14：定时器、认证、MTU 检查记下来，邻居协商时比对（两端不一致邻居起不来 / MTU 不一致卡 ExStart）
+    if (m[4]) { if (+m[5] < 1 || +m[5] > 65535) return err('wrong'); oi[m[4].toLowerCase()] = +m[5]; }
+    if (m[6]) { var am = l.match(/authentication-mode (md5|hmac-sha256|simple)(?: (\d+))?(?: (?:cipher|plain))? (\S+)$/i); oi.auth = { mode: m[6].toLowerCase() === 'simple' ? 'simple' : 'md5', key: am ? am[3] : '' }; }
+    if (/^ospf mtu-enable$/i.test(l)) oi.mtuEnable = true;
     if (m[8]) {
       // ospf enable 1 area 0：等同在 OSPF 区域里 network 这个接口
       var ifc = NE.l3Interfaces(dev).filter(function (i) { return i.name === n; })[0];

@@ -216,7 +216,7 @@
     cmd('ios', 'if,subif,svi', 'vrf forwarding <w>', '接口划进 VRF（新写法）', function (dev, a, t, line) { ifl(dev, line, 'vrf forwarding'); return ok(['% Interface ' + CS.h.cName(dev, CX.curIfNames(dev)[0] || '') + ' IPv4 disabled and address(es) removed due to enabling VRF ' + a[2]]); });
     cmd('ios', IFR, 'ip nbar protocol-discovery', '开应用识别统计', function (dev, a, t, line) { return ifl(dev, line, line); });
     cmd('ios', IFR, 'ip verify unicast source reachable-via <w>', 'uRPF 防地址伪造', function (dev, a, t, line) { return ifl(dev, line, 'ip verify'); });
-    cmd('ios', 'if,subif,svi', 'ip mtu <n>', 'IP MTU', function (dev, a, t, line) { return ifl(dev, line, 'ip mtu'); });
+    cmd('ios', 'if,subif,svi', 'ip mtu <n>', 'IP MTU', function (dev, a, t, line) { var nm = dev.cisco && dev.cisco.ifName; if (nm) { var x = dev.xcfg || (dev.xcfg = {}); x.ospf = x.ospf || { imports: {}, defaultRoute: null, silent: [], areas: {}, ifc: {} }; x.ospf.ifc = x.ospf.ifc || {}; (x.ospf.ifc[nm] = x.ospf.ifc[nm] || {}).mtu = +a[2]; try { NE.recomputeOspf(); } catch (e) {} } return ifl(dev, line, 'ip mtu'); });
     cmd('ios', 'if,subif,svi', 'ip tcp adjust-mss <n>', '调整 TCP MSS（PPPoE / 隧道常用）', function (dev, a, t, line) { return ifl(dev, line, 'ip tcp'); });
     // ip ospf <进程> area <区域>：接口直接宣告进 OSPF —— 按接口地址折算成 network <地址> 0.0.0.0 area，转发效果和 network 宣告一样
     cmd('ios', 'if,subif,svi', 'ip ospf <n> area <w>', '接口直接宣告进 OSPF（等同 network 精确宣告这个口）', function (dev, a) {

@@ -3773,6 +3773,8 @@
       adj.get(b.id).push({ peer: a, myIface: bIf, peerIface: aIf, area });
     };
 
+    const stuck = [];
+    try { if (typeof window !== 'undefined' && window.NEX_OSPFT) window.NEX_OSPFT.begin(); } catch (e) { /* 无定时器模块 */ }
     const ospfDevs = Net.devices.filter((d) => d.ospf && d.ospf.enabled && (d.ospfActiveIfaces || []).length);
     for (let i = 0; i < ospfDevs.length; i++) {
       for (let j = i + 1; j < ospfDevs.length; j++) {
@@ -3786,6 +3788,10 @@
             if (!l2Adjacent(a, aIf, b, bIf.ip)) continue;
             // silent-interface：照样通告这个网段，但不发 Hello、不建邻居
             if (ospfSilent(a, aIf.name) || ospfSilent(b, bIf.name)) continue;
+            // R14：Hello / Dead 间隔、认证、区域类型不一致 → 邻居起不来；MTU 检查不一致 → 卡在 ExStart（ospf_timers.js 判定）
+            const OT = typeof window !== 'undefined' && window.NEX_OSPFT;
+            const mm = OT ? OT.check(a, aIf, b, bIf) : null;
+            if (mm) { stuck.push({ a, b, aIf, bIf, mm }); continue; }
             addAdj(a, b, aIf, bIf, aIf.area);
           }
         }
@@ -3886,9 +3892,16 @@
         area: n.area,
         priority: 1
       }));
+      // 卡在 ExStart 的邻居（MTU 不一致）：能看到对方，不交换 LSDB、不算路由
+      for (const st of stuck) {
+        if (!st.mm.state) continue;
+        const mine = st.a === d ? { peer: st.b, my: st.aIf, pf: st.bIf } : st.b === d ? { peer: st.a, my: st.bIf, pf: st.aIf } : null;
+        if (mine) d.ospfNeighbors.push({ routerId: mine.peer.ospf.routerId || '0.0.0.0', address: mine.pf.ip, iface: mine.my.name, state: st.mm.state, area: mine.my.area, priority: 1 });
+      }
 
       for (const r of learned.values()) d.routes.push(r);
     }
+    try { const OT = typeof window !== 'undefined' && window.NEX_OSPFT; if (OT) OT.after(stuck); } catch (e) { /* 定时器模块出错不影响路由 */ }
   }
 
   /**
@@ -5952,6 +5965,8 @@
       if (!nbrs.length) {
         out.push('');
         out.push('// 为什么没有邻居：');
+        const OTw = typeof window !== 'undefined' && window.NEX_OSPFT;
+        for (const l of OTw ? OTw.why(dev) : []) out.push('//   ' + l);
         for (const l of E.ospfPeerDiag(dev)) out.push('//   ' + l);
       }
       for (const l of ospfAreaHint(dev)) out.push('// ' + l);
@@ -5976,9 +5991,11 @@
       out.push(` Router ID: ${padEnd(n.routerId, 17)}Address: ${n.address}`);
       out.push(`   State: ${nbrState(n)}  Mode:Nbr is  ${master}  Priority: ${pri ? pri.pri : n.priority}`);
       out.push(`   DR: ${p2p ? 'None' : dr.dr ? dr.dr.ip : 'None'}  BDR: ${p2p ? 'None' : dr.bdr ? dr.bdr.ip : 'None'}  MTU: 0`);
-      out.push('   Dead timer due in 37  sec ');
+      // R14：Dead 倒计时与建立时长按虚拟时钟（ospf_timers.js）
+      const OT = typeof window !== 'undefined' && window.NEX_OSPFT, tt = OT ? OT.times(dev, n) : { dead: 37, up: 322 };
+      out.push(`   Dead timer due in ${tt.dead}  sec `);
       out.push('   Retrans timer interval: 5 ');
-      out.push('   Neighbor is up for 00:05:22     ');
+      out.push(`   Neighbor is up for ${OT ? OT.hms(tt.up) : '00:05:22'}     `);
       out.push('   Authentication Sequence: [ 0 ] ');
     }
     const areaHint = ospfAreaHint(dev);
@@ -12714,8 +12731,11 @@
     return ok(out);
   };
   R.show_ospfnb = function (dev) {
+    var out0 = ['', 'Neighbor ID     Pri   State           Dead Time   Address         Interface'];
+    // R14：Pri、邻居角色（DR/BDR/DROTHER，P2P 为 -）、Dead Time 倒计时按 ospf_timers.js
+    if (root.NEX_OSPFT && dev.ospf && dev.ospf.enabled) return ok(out0.concat(root.NEX_OSPFT.ciscoRows(dev, function (n) { return cName(dev, n); })));
     var r = vrp(dev, ['display ospf peer brief'], true);
-    var out = ['', 'Neighbor ID     Pri   State           Dead Time   Address         Interface'];
+    var out = out0.slice();
     r.out.forEach(function (l) {
       var m = l.match(/^\s*(\d+\.\d+\.\d+\.\d+)\s+(\S+)\s+(\d+\.\d+\.\d+\.\d+)\s+(\w+)/);
       if (!m) return;
@@ -15002,7 +15022,7 @@
     putOspfLine(dev, l.split(' ').slice(0, 2).join(' '), l); return ok([]);
   });
   cmd(['area'], /^(stub( no-summary)?|nssa( .*)?)$/i, function (dev, m, l) { ospfx(dev).areas[dev.cli.areaId] = l.split(' ')[0].toLowerCase(); putAreaLine(dev, 'type', l); recomputeAll(); return ok([]); });
-  cmd(['area'], /^authentication-mode (md5|hmac-sha256|simple)( \d+)?( (cipher|plain) \S+)?$/i, function (dev, m, l) { putAreaLine(dev, 'auth', l); return ok([]); });
+  cmd(['area'], /^authentication-mode (md5|hmac-sha256|simple)( \d+)?( (cipher|plain) \S+)?$/i, function (dev, m, l) { var ox = ospfx(dev); ox.areaAuth = ox.areaAuth || {}; ox.areaAuth[String(dev.cli.areaId)] = { mode: m[1].toLowerCase() === 'simple' ? 'simple' : 'md5', key: m[3] ? m[3].trim().split(' ').pop() : '' }; putAreaLine(dev, 'auth', l); recomputeAll(); return ok([]); });
   cmd(['area'], /^abr-summary (\S+) (\S+)( not-advertise)?$/i, function (dev, m, l) { if (!isIp(m[1])) return err('wrong'); putAreaLine(dev, 'abr-summary|' + m[1], l); return ok([]); });
   cmd(['area'], /^(description .+|filter \S+ (import|export))$/i, function (dev, m, l) { putAreaLine(dev, l.split(' ')[0], l); return ok([]); });
   function ospfHead(dev) { return 'ospf ' + (dev.cli.ospfPid || dev.ospf.pid || 1); }
@@ -15011,13 +15031,17 @@
   function dropOspfLine(dev, k) { var x = X(dev); drop(x.ospfLines || [], function (e) { return e.k === k || e.k.indexOf(k + '|') === 0; }); }
   function putAreaLine(dev, k, t) { var x = X(dev); x.areaLines = x.areaLines || {}; var a = String(dev.cli.areaId); x.areaLines[a] = x.areaLines[a] || []; put(x.areaLines[a], k, t); }
   // 接口下的 OSPF / RIP 参数
-  cmd(['if', 'vlanif', 'subif', 'trunk', 'loop'], /^ospf (cost (\d+)|network-type (p2p|broadcast|nbma|p2mp)|timer (hello|dead) (\d+)|authentication-mode (md5|hmac-sha256|simple) .+|dr-priority (\d+)|enable (\d+) area (\S+))$/i, function (dev, m, l) {
+  cmd(['if', 'vlanif', 'subif', 'trunk', 'loop'], /^ospf (cost (\d+)|network-type (p2p|broadcast|nbma|p2mp)|timer (hello|dead) (\d+)|authentication-mode (md5|hmac-sha256|simple) .+|dr-priority (\d+)|enable (\d+) area (\S+)|mtu-enable)$/i, function (dev, m, l) {
     var n = curIfName(dev); if (!n) return err('unrec');
     var oi = ospfx(dev).ifc[n] = ospfx(dev).ifc[n] || {};
     if (m[2]) oi.cost = +m[2];
     if (m[3]) oi.netType = m[3].toLowerCase();
     // 分组号：2 cost、3 network-type、4/5 timer、6 认证、7 dr-priority、8/9 enable 进程/区域（原来错位成 8/9/10，dr-priority 不生效）
     if (m[7] != null) oi.drPrio = +m[7];
+    // R14：定时器、认证、MTU 检查记下来，邻居协商时比对（两端不一致邻居起不来 / MTU 不一致卡 ExStart）
+    if (m[4]) { if (+m[5] < 1 || +m[5] > 65535) return err('wrong'); oi[m[4].toLowerCase()] = +m[5]; }
+    if (m[6]) { var am = l.match(/authentication-mode (md5|hmac-sha256|simple)(?: (\d+))?(?: (?:cipher|plain))? (\S+)$/i); oi.auth = { mode: m[6].toLowerCase() === 'simple' ? 'simple' : 'md5', key: am ? am[3] : '' }; }
+    if (/^ospf mtu-enable$/i.test(l)) oi.mtuEnable = true;
     if (m[8]) {
       // ospf enable 1 area 0：等同在 OSPF 区域里 network 这个接口
       var ifc = NE.l3Interfaces(dev).filter(function (i) { return i.name === n; })[0];
@@ -15783,15 +15807,16 @@
     curIfNames(dev).forEach(function (nm) { var o = ospfIf(dev); (o.ifc[nm] = o.ifc[nm] || {}).cost = +a[3]; });
     putIf(dev, 'ospfcost', 'ip ospf cost ' + a[3]); recompute(); return ok([]);
   });
-  cmd('ios', IFR, 'ip ospf network point-to-point|broadcast|non-broadcast|point-to-multipoint', 'OSPF 网络类型', function (dev, a) { putIf(dev, 'ospfnet', 'ip ospf network ' + a[3]); return ok([]); });
+  cmd('ios', IFR, 'ip ospf network point-to-point|broadcast|non-broadcast|point-to-multipoint', 'OSPF 网络类型', function (dev, a) { curIfNames(dev).forEach(function (nm) { var o = ospfIf(dev); (o.ifc[nm] = o.ifc[nm] || {}).netType = ({ 'point-to-point': 'p2p', broadcast: 'broadcast', 'non-broadcast': 'nbma', 'point-to-multipoint': 'p2mp' })[String(a[3]).toLowerCase()]; }); putIf(dev, 'ospfnet', 'ip ospf network ' + a[3]); recompute(); return ok([]); });
   cmd('ios', IFR, 'ip ospf authentication message-digest|null', '接口 OSPF 认证方式', function (dev, a) { putIf(dev, 'ospfauth', 'ip ospf authentication ' + a[3]); curIfNames(dev).forEach(function (nm) { var o = ospfIf(dev); (o.ifc[nm] = o.ifc[nm] || {}).auth = a[3]; }); recompute(); return ok([]); });
-  cmd('ios', IFR, 'ip ospf authentication', '接口 OSPF 明文认证', function (dev) { putIf(dev, 'ospfauth', 'ip ospf authentication'); return ok([]); });
+  cmd('ios', IFR, 'ip ospf authentication', '接口 OSPF 明文认证', function (dev) { curIfNames(dev).forEach(function (nm) { var o = ospfIf(dev); (o.ifc[nm] = o.ifc[nm] || {}).authType = 'simple'; }); putIf(dev, 'ospfauth', 'ip ospf authentication'); recompute(); return ok([]); });
+  cmd('ios', IFR, 'ip ospf authentication-key <w>', 'OSPF 明文认证密钥（两端要一致）', function (dev, a) { curIfNames(dev).forEach(function (nm) { var o = ospfIf(dev); (o.ifc[nm] = o.ifc[nm] || {}).skey = a[3]; }); putIf(dev, 'ospfskey', 'ip ospf authentication-key ' + a[3]); recompute(); return ok([]); });
   cmd('ios', IFR, 'ip ospf message-digest-key <n> md5 <w>', 'OSPF MD5 密钥（两端要一致）', function (dev, a) { curIfNames(dev).forEach(function (nm) { var o = ospfIf(dev); (o.ifc[nm] = o.ifc[nm] || {}).key = a[5]; }); putIf(dev, 'ospfkey', 'ip ospf message-digest-key ' + a[3] + ' md5 ' + a[5]); recompute(); return ok([]); });
   cmd('ios', IFR, 'ip ospf hello-interval <n>', 'OSPF Hello 间隔（两端要一致）', function (dev, a) { curIfNames(dev).forEach(function (nm) { var o = ospfIf(dev); (o.ifc[nm] = o.ifc[nm] || {}).hello = +a[3]; }); putIf(dev, 'ospfhello', 'ip ospf hello-interval ' + a[3]); recompute(); return ok([]); });
-  cmd('ios', IFR, 'ip ospf dead-interval <n>', 'OSPF 邻居失效时间', function (dev, a) { putIf(dev, 'ospfdead', 'ip ospf dead-interval ' + a[3]); return ok([]); });
-  cmd('ios', IFR, 'ip ospf priority <n>', 'DR 选举优先级', function (dev, a) { putIf(dev, 'ospfprio', 'ip ospf priority ' + a[3]); return ok([]); });
+  cmd('ios', IFR, 'ip ospf dead-interval <n>', 'OSPF 邻居失效时间', function (dev, a) { if (+a[3] < 1 || +a[3] > 65535) return bad('invalid', 3); curIfNames(dev).forEach(function (nm) { var o = ospfIf(dev); (o.ifc[nm] = o.ifc[nm] || {}).dead = +a[3]; }); putIf(dev, 'ospfdead', 'ip ospf dead-interval ' + a[3]); recompute(); return ok([]); });
+  cmd('ios', IFR, 'ip ospf priority <n>', 'DR 选举优先级', function (dev, a) { if (+a[3] > 255) return bad('invalid', 3); curIfNames(dev).forEach(function (nm) { var o = ospfIf(dev); (o.ifc[nm] = o.ifc[nm] || {}).drPrio = +a[3]; }); putIf(dev, 'ospfprio', 'ip ospf priority ' + a[3]); recompute(); return ok([]); });
   cmd('ios', IFR, 'bandwidth <n>', '接口带宽（kbps，用来算 OSPF 开销）', function (dev, a) { putIf(dev, 'bw', 'bandwidth ' + a[1]); return ok([]); });
-  cmd('ios', 'if,subif,range', 'mtu <n>', '接口 MTU', function (dev, a) { if (+a[1] < 64 || +a[1] > 9216) return bad('invalid', 1); putIf(dev, 'mtu', 'mtu ' + a[1]); return ok([]); });
+  cmd('ios', 'if,subif,range', 'mtu <n>', '接口 MTU', function (dev, a) { if (+a[1] < 64 || +a[1] > 9216) return bad('invalid', 1); curIfNames(dev).forEach(function (nm) { var o = ospfIf(dev); (o.ifc[nm] = o.ifc[nm] || {}).mtu = +a[1]; }); putIf(dev, 'mtu', 'mtu ' + a[1]); recompute(); return ok([]); });
   cmd('ios', 'if', 'ip address dhcp', '接口地址从 DHCP 服务器获取', function (dev) {
     var c = C(dev), nm = c.ifName; if (!nm) return bad('invalid', 0);
     var r = vrp(dev, ['interface ' + nm, 'ip address dhcp-alloc']);
@@ -17095,7 +17120,7 @@
     cmd('ios', 'if,subif,svi', 'vrf forwarding <w>', '接口划进 VRF（新写法）', function (dev, a, t, line) { ifl(dev, line, 'vrf forwarding'); return ok(['% Interface ' + CS.h.cName(dev, CX.curIfNames(dev)[0] || '') + ' IPv4 disabled and address(es) removed due to enabling VRF ' + a[2]]); });
     cmd('ios', IFR, 'ip nbar protocol-discovery', '开应用识别统计', function (dev, a, t, line) { return ifl(dev, line, line); });
     cmd('ios', IFR, 'ip verify unicast source reachable-via <w>', 'uRPF 防地址伪造', function (dev, a, t, line) { return ifl(dev, line, 'ip verify'); });
-    cmd('ios', 'if,subif,svi', 'ip mtu <n>', 'IP MTU', function (dev, a, t, line) { return ifl(dev, line, 'ip mtu'); });
+    cmd('ios', 'if,subif,svi', 'ip mtu <n>', 'IP MTU', function (dev, a, t, line) { var nm = dev.cisco && dev.cisco.ifName; if (nm) { var x = dev.xcfg || (dev.xcfg = {}); x.ospf = x.ospf || { imports: {}, defaultRoute: null, silent: [], areas: {}, ifc: {} }; x.ospf.ifc = x.ospf.ifc || {}; (x.ospf.ifc[nm] = x.ospf.ifc[nm] || {}).mtu = +a[2]; try { NE.recomputeOspf(); } catch (e) {} } return ifl(dev, line, 'ip mtu'); });
     cmd('ios', 'if,subif,svi', 'ip tcp adjust-mss <n>', '调整 TCP MSS（PPPoE / 隧道常用）', function (dev, a, t, line) { return ifl(dev, line, 'ip tcp'); });
     // ip ospf <进程> area <区域>：接口直接宣告进 OSPF —— 按接口地址折算成 network <地址> 0.0.0.0 area，转发效果和 network 宣告一样
     cmd('ios', 'if,subif,svi', 'ip ospf <n> area <w>', '接口直接宣告进 OSPF（等同 network 精确宣告这个口）', function (dev, a) {
@@ -29882,6 +29907,175 @@ window.NEX_CLI_GAP = [{"厂商":"华为","视图":"用户视图","命令":"displ
     // H3C：主用文件没有了、备用在 → 下次按备用启动（命令参考 main 参数说明）
     if (isCw(dev) && !dev.savedConfig && dev.nextBackup && dev.cfgFiles && dev.cfgFiles[dev.nextBackup]) dev.savedConfig = dev.cfgFiles[dev.nextBackup].slice();
     return r;
+  };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* ===== R14：虚拟时钟（H）（sim_clock.js） · Copyright (c) 2026 MQ ===== */
+/* 虚拟时钟（R14 起，H）· Copyright (c) 2026 MQ
+ * 协议定时器、表项老化等「随时间变化」的行为都按这个时钟走，不做真实长时间计时。
+ * NEX_CLOCK = { now() 虚拟毫秒, sec() 虚拟秒, advance(秒) 快进并触发重算, setSpeed(倍速) 1/10/60, speed, pause(), resume(), paused, onTick(fn) } */
+(function (root) {
+  var base = Date.now(), realBase = Date.now(), speed = 1, offset = 0, paused = false, pausedAt = 0, subs = [];
+  function now() { var r = paused ? pausedAt : Date.now(); return base + (r - realBase) * speed + offset; }
+  function rebase() { var n = now(); base = n; offset = 0; realBase = paused ? pausedAt : Date.now(); }
+  function fire() { subs.forEach(function (f) { try { f(); } catch (e) {} }); }
+  var C = {
+    now: now,
+    sec: function () { return now() / 1000; },
+    advance: function (s) { offset += Math.max(0, +s || 0) * 1000; fire(); return now(); },
+    setSpeed: function (x) { rebase(); speed = Math.max(0, +x || 1); C.speed = speed; return speed; },
+    pause: function () { if (!paused) { pausedAt = Date.now(); paused = true; C.paused = true; } },
+    resume: function () { if (paused) { var d = Date.now() - pausedAt; realBase += d; paused = false; C.paused = false; } },
+    onTick: function (f) { subs.push(f); },
+    speed: 1, paused: false
+  };
+  root.NEX_CLOCK = C;
+  // 倍速时定期触发重算（邻居超时、老化）
+  if (typeof setInterval === 'function') setInterval(function () { if (!paused) fire(); }, 2000);
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* ===== R14：OSPF 定时器与邻居协商（H）（ospf_timers.js） · Copyright (c) 2026 MQ ===== */
+/* R14 OSPF 定时器与邻居协商（H）· Copyright (c) 2026 MQ
+ * 判定（两端接口参数比对，RFC 2328 10.5 收 Hello 的检查项 + 厂商手册）：
+ *   Hello 间隔、Dead 间隔不一致 → 丢 Hello，邻居起不来（三家一致）；缺省广播/P2P 10/40，NBMA/P2MP 30/120；只改 hello 时 dead = 4×hello（思科手册明确；华为/H3C 待真机核对）。
+ *   认证方式或密钥不一致（接口认证优先，没有再看区域认证）→ 邻居起不来。
+ *   区域类型（stub / nssa）不一致 → E/N 位不符，邻居起不来。
+ *   MTU 不一致：思科缺省检查 MTU；华为、H3C 缺省不检查（DD 报文 MTU 填 0），配 ospf mtu-enable 后才检查 → 检查的一端卡 ExStart。
+ * 定时：邻居 Dead 倒计时、建立时长按虚拟时钟（sim_clock.js）；邻居在对端消失、本端接口仍 up 时（如中间交换机后面断线），
+ *   保留到 Dead 时间到才删（期间状态 Full，路由已不可用，和真机黑洞期一致；路由表不保留旧路由是简化，见 HANDOFF）；本端接口 down 立即删。
+ * 显示：华为 display ospf peer 的 Dead timer / Neighbor is up for；H3C display ospf peer 按 Comware 7 版式；思科 show ip ospf neighbor 的 Pri / 角色 / Dead Time。 */
+(function (root) {
+  var NE = root.NE; if (!NE) return;
+  var CK = function () { return root.NEX_CLOCK ? root.NEX_CLOCK.now() : Date.now(); };
+  var seen = {}, ghosts = {}, mism = {};
+  function xo(d) { return (d.xcfg && d.xcfg.ospf) || {}; }
+  function ifx(d, n) { var o = xo(d).ifc || {}; return o[n] || {}; }
+  function areaNorm(a) { a = String(a == null ? '0' : a); if (/^\d+\.\d+\.\d+\.\d+$/.test(a)) { var p = a.split('.').map(Number); return String(((p[0] << 24) >>> 0) + (p[1] << 16) + (p[2] << 8) + p[3]); } return String(+a); }
+  function netType(d, i) { if (/^loop/i.test(i.name)) return 'p2p'; return ifx(d, i.name).netType || 'broadcast'; }
+  function timers(d, i) {
+    var x = ifx(d, i.name), nb = /^(nbma|p2mp)$/.test(netType(d, i));
+    var h = x.hello || (nb ? 30 : 10), dd = x.dead || (x.hello ? 4 * x.hello : (nb ? 120 : 40));
+    return { hello: h, dead: dd };
+  }
+  function auth(d, i) {
+    var x = ifx(d, i.name);
+    if (x.auth && typeof x.auth === 'object') return x.auth;
+    if (x.auth === 'message-digest') return { mode: 'md5', key: x.key || '' };
+    if (x.auth === 'null') return { mode: 'none', key: '' };
+    if (x.authType === 'simple') return { mode: 'simple', key: x.skey || '' };
+    var aa = xo(d).areaAuth || {}, k = Object.keys(aa).filter(function (z) { return areaNorm(z) === areaNorm(i.area); })[0];
+    return k ? aa[k] : { mode: 'none', key: '' };
+  }
+  function areaType(d, i) { var ar = xo(d).areas || {}, k = Object.keys(ar).filter(function (z) { return areaNorm(z) === areaNorm(i.area); })[0]; return k ? String(ar[k]).split(' ')[0] : 'normal'; }
+  function mtu(d, i) {
+    var x = ifx(d, i.name); if (x.mtu) return x.mtu;
+    var lines = (d.xcfg && d.xcfg.ifc && d.xcfg.ifc[i.name]) || [];
+    for (var k = 0; k < lines.length; k++) { var m = /mtu (\d+)/.exec(lines[k].t || ''); if (m && lines[k].k === 'mtu') return +m[1]; }
+    return 1500;
+  }
+  function checksMtu(d, i) { return d.vendor === 'Cisco' || !!ifx(d, i.name).mtuEnable; }
+  function check(a, ai, b, bi) {
+    var ta = timers(a, ai), tb = timers(b, bi), why = null;
+    if (ta.hello !== tb.hello) why = { why: 'hello', a: ta.hello, b: tb.hello };
+    else if (ta.dead !== tb.dead) why = { why: 'dead', a: ta.dead, b: tb.dead };
+    else { var x = auth(a, ai), y = auth(b, bi); if (x.mode !== y.mode || (x.mode !== 'none' && x.key !== y.key)) why = { why: 'auth', a: x.mode, b: y.mode }; }
+    if (!why && areaType(a, ai) !== areaType(b, bi)) why = { why: 'areatype', a: areaType(a, ai), b: areaType(b, bi) };
+    if (!why && mtu(a, ai) !== mtu(b, bi) && (checksMtu(a, ai) || checksMtu(b, bi))) why = { why: 'mtu', a: mtu(a, ai), b: mtu(b, bi), state: 'ExStart' };
+    if (why) { mism[a.id + '|' + ai.name] = Object.assign({ peer: b.hostname }, why); mism[b.id + '|' + bi.name] = Object.assign({ peer: a.hostname }, why, { a: why.b, b: why.a }); }
+    return why;
+  }
+  function ifUp(d, iname) {
+    var i = (d.ospfActiveIfaces || []).filter(function (x) { return x.name === iname; })[0]; if (!i) return false;
+    if (i.kind === 'port') { var p = NE.Net.getPort(d, i.portId); return !!(p && p.cableId && !p.shutdown); }
+    return true;
+  }
+  function phase(k) { var h = 0; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; return h % 997 / 997; }
+  function after() {
+    var t = CK(), cur = {};
+    NE.Net.devices.forEach(function (d) {
+      (d.ospfNeighbors || []).forEach(function (n) {
+        var k = d.id + '|' + n.routerId + '|' + n.iface; cur[k] = 1;
+        if (!seen[k]) seen[k] = { since: t, ph: phase(k) };
+        if (!n.ghost) { var ii = (d.ospfActiveIfaces || []).filter(function (x) { return x.name === n.iface; })[0]; if (ii) seen[k].tm = timers(d, ii); }
+        delete ghosts[k];
+      });
+    });
+    Object.keys(seen).forEach(function (k) {
+      if (cur[k]) return;
+      var p = k.split('|'), d = NE.Net.getDevice(p[0]);
+      if (!d || !d.ospf || !d.ospf.enabled || !ifUp(d, p[2])) { delete seen[k]; delete ghosts[k]; return; }
+      if (!ghosts[k]) { var i = (d.ospfActiveIfaces || []).filter(function (x) { return x.name === p[2]; })[0], tm = seen[k].tm || timers(d, i); ghosts[k] = { until: t + rem(k, tm) * 1000, area: i.area, addr: seen[k].addr || '' }; }
+      if (ghosts[k].until <= t) { delete ghosts[k]; delete seen[k]; return; }
+      var g = ghosts[k]; d.ospfNeighbors = d.ospfNeighbors || [];
+      d.ospfNeighbors.push({ routerId: p[1], address: g.addr, iface: p[2], state: 'Full', area: g.area, priority: 1, ghost: true });
+    });
+    NE.Net.devices.forEach(function (d) { (d.ospfNeighbors || []).forEach(function (n) { var k = d.id + '|' + n.routerId + '|' + n.iface; if (seen[k] && n.address) seen[k].addr = n.address; }); });
+  }
+  function rem(k, tm) { var s = seen[k]; if (!s) return tm.dead; var el = (CK() - s.since) / 1000 + s.ph * tm.hello; return Math.max(1, Math.round(tm.dead - (el % tm.hello))); }
+  function nbrTimes(d, n) {
+    var k = d.id + '|' + n.routerId + '|' + n.iface, i = (d.ospfActiveIfaces || []).filter(function (x) { return x.name === n.iface; })[0] || { name: n.iface }, tm = timers(d, i);
+    var dead = ghosts[k] ? Math.max(0, Math.round((ghosts[k].until - CK()) / 1000)) : rem(k, tm);
+    var up = seen[k] ? Math.max(0, Math.floor((CK() - seen[k].since) / 1000)) : 0;
+    return { dead: dead, up: up, hello: tm.hello, deadInt: tm.dead };
+  }
+  function hms(s) { var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return [h, m, x].map(function (v) { return ('0' + v).slice(-2); }).join(':'); }
+  function peerPri(n) {
+    var pd = NE.Net.devices.filter(function (d) { return d.ospf && d.ospf.routerId === n.routerId; })[0];
+    var pi = pd && (pd.ospfActiveIfaces || []).filter(function (i) { return i.ip === n.address; })[0];
+    var x = pd && pi ? ifx(pd, pi.name) : {}; return x.drPrio != null ? x.drPrio : 1;
+  }
+  /* 邻居在本网段的角色：DR / BDR / DROther；P2P 为 '-' */
+  function role(d, n) {
+    var i = (d.ospfActiveIfaces || []).filter(function (x) { return x.name === n.iface; })[0]; if (!i) return '-';
+    if (netType(d, i) === 'p2p') return '-';
+    var c = [{ rid: d.ospf.routerId, pri: ifx(d, i.name).drPrio != null ? ifx(d, i.name).drPrio : 1 }];
+    (d.ospfNeighbors || []).forEach(function (m) { if (m.iface === n.iface && !m.ghost) c.push({ rid: m.routerId, pri: peerPri(m) }); });
+    var el = c.filter(function (x) { return x.pri > 0; }).sort(function (x, y) { return y.pri - x.pri || NE.ipToInt(y.rid) - NE.ipToInt(x.rid); });
+    return el[0] && el[0].rid === n.routerId ? 'DR' : el[1] && el[1].rid === n.routerId ? 'BDR' : 'DROther';
+  }
+  function meRole(d, n) { var i = (d.ospfActiveIfaces || []).filter(function (x) { return x.name === n.iface; })[0]; if (!i || netType(d, i) === 'p2p') return '-'; return role(d, { routerId: d.ospf.routerId, iface: n.iface }); }
+  function shownState(d, n) { if (n.state !== 'Full') return n.state; var r = role(d, n), me = meRole(d, n); if (r === '-') return 'Full'; return (r === 'DROther' && me === 'DROther') ? '2-Way' : 'Full'; }
+  function h3If(nm) { return String(nm).replace(/^GigabitEthernet/i, 'GE').replace(/^Ten-GigabitEthernet/i, 'XGE').replace(/^Vlan-interface/i, 'Vlan').replace(/^Vlanif/i, 'Vlan').replace(/^LoopBack/i, 'Loop'); }
+  function pad(s, n) { s = String(s); while (s.length < n) s += ' '; return s; }
+  /* H3C display ospf peer（Comware 7 版式，依据 H3C OSPF 命令参考 display ospf peer 示例） */
+  function h3Peer(dev) {
+    if (!dev.ospf || !dev.ospf.enabled) return null;
+    NE.recomputeOspf();
+    var out = ['', '         OSPF Process ' + (dev.ospf.pid || 1) + ' with Router ID ' + (dev.ospf.routerId || '0.0.0.0'), '               Neighbor Brief Information'];
+    var by = {}; (dev.ospfNeighbors || []).forEach(function (n) { var a = String(n.area); (by[a] = by[a] || []).push(n); });
+    Object.keys(by).forEach(function (a) {
+      out.push('', ' Area: ' + (/\./.test(a) ? a : [a >>> 24 & 255, a >>> 16 & 255, a >>> 8 & 255, a & 255].join('.')));
+      out.push(' Router ID       Address         Pri Dead-Time  State             Interface');
+      by[a].forEach(function (n) { var t = nbrTimes(dev, n), st = shownState(dev, n), r = role(dev, n); out.push(' ' + pad(n.routerId, 16) + pad(n.address, 16) + pad(peerPri(n), 4) + pad(t.dead, 11) + pad(st === 'Full' || st === '2-Way' ? st + '/' + (r === '-' ? ' -' : r) : st, 18) + h3If(n.iface)); });
+    });
+    return out;
+  }
+  /* 思科 show ip ospf neighbor 行（IOS 配置指南 OSPF 示例：Neighbor ID / Pri / State / Dead Time / Address / Interface） */
+  function ciscoRows(dev, cname) {
+    NE.recomputeOspf();
+    return (dev.ospfNeighbors || []).map(function (n) {
+      var t = nbrTimes(dev, n), st = shownState(dev, n), r = role(dev, n);
+      var s = ({ Full: 'FULL', '2-Way': '2WAY', ExStart: 'EXSTART', Init: 'INIT' })[st] || String(st).toUpperCase();
+      s += '/' + (r === '-' ? '  -' : r.toUpperCase());
+      return pad(n.routerId, 16) + pad(String(peerPri(n)).padStart(3), 6) + pad(s, 16) + pad(hms(t.dead), 12) + pad(n.address, 16) + cname(n.iface);
+    });
+  }
+  function why(dev) { var o = []; Object.keys(mism).forEach(function (k) { var p = k.split('|'); if (p[0] !== dev.id) return; var m = mism[k];
+    o.push(p[1] + ' 与 ' + m.peer + '：' + ({ hello: 'Hello 间隔不一致（本端 ' + m.a + ' 秒，对端 ' + m.b + ' 秒），收到的 Hello 被丢弃', dead: 'Dead 间隔不一致（本端 ' + m.a + ' 秒，对端 ' + m.b + ' 秒）', auth: '认证不一致（本端 ' + m.a + '，对端 ' + m.b + '，或密钥不同）', areatype: '区域类型不一致（本端 ' + m.a + '，对端 ' + m.b + '）', mtu: 'MTU 不一致（本端 ' + m.a + '，对端 ' + m.b + '），卡在 ExStart' })[m.why]); });
+    return o; }
+  function reset() { seen = {}; ghosts = {}; mism = {}; }
+  root.NEX_OSPFT = { begin: function () { mism = {}; }, check: function (a, ai, b, bi) { return check(a, ai, b, bi); }, after: function () { after(); }, times: nbrTimes, hms: hms, role: role, shownState: shownState, peerPri: peerPri, timers: timers, h3Peer: h3Peer, ciscoRows: ciscoRows, why: why, reset: reset, _clearMism: function () { mism = {}; } };
+  if (root.NEX_CLOCK) root.NEX_CLOCK.onTick(function () { if (Object.keys(ghosts).length) try { NE.recomputeOspf(); } catch (e) {} });
+  // H3C：display ospf peer（不带 verbose）按 Comware 7 版式
+  var prev = NE.execute;
+  NE.execute = function (dev, raw) {
+    var line = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
+    if (dev && dev.vendor === 'H3C' && !(dev.cli && dev.cli.pending) && /^dis(p(l(ay?)?)?)? ospf( \d+)? peer$/i.test(line)) { var o = h3Peer(dev); if (o) return { lines: o }; }
+    return prev.apply(this, arguments);
   };
 })(typeof window !== 'undefined' ? window : this);
 
