@@ -1,0 +1,8 @@
+第 1 批 NEX_FCHK 集成（H 做，1 行）
+1. engine/shell.html 在 fault_ui.js 那行之后加：
+   <!--@mod nex_fault/fault_check.js | 故障注入判定（小哈 NEX_FCHK，纯判定）-->
+2. python3 build.py
+3. 验收：node nex_fault/test/fault_check_test.js（44/44）；python3 nex_fault/test/smoke_browser.py dist/网络设备模拟器.html（7/7）
+不加这一行也不影响现有功能（纯判定，没有自动挂钩）；界面要用时：
+   const v = NEX_FCHK.validate(NE, {op:'inject', id: cableId, fault:'cut'});
+   if (v.ok) v.actions.forEach(a => NEX_FAULT.set(a.cableId, a.fault)); else toast(v.errors[0].msg);

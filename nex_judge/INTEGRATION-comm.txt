@@ -1,0 +1,7 @@
+第 6 批 NEX_COMM 集成（H 做，1 行，可选）
+1. engine/shell.html 在最后一行 @mod 之后加：
+   <!--@mod nex_comm/comm_judge.js | 拓扑内通信判定（小哈 NEX_COMM，纯判定）-->
+2. python3 build.py
+3. 验收：node nex_comm/test/comm_test.js（31/31）；python3 nex_comm/test/smoke_browser.py dist/网络设备模拟器.html
+H 做 R18 时：设备上敲 tftp / copy 命令 → NEX_COMM.tftp(厂商, 命令行, { reach: NEX_COMM.reachFromEngine(NE, dev), servers: 拓扑里服务器描述 }, { files, freeBytes }) 取 lines 输出；
+真正写 flash / 恢复配置由引擎做。Syslog 已由 R11 NEX_LOG 做，本模块不重复。不加这一行也不影响现有功能。

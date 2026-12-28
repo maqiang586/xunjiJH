@@ -1,0 +1,9 @@
+第 5 批 NEX_SA 集成（H 做，1 行，可选）
+1. engine/shell.html 在最后一行 @mod 之后加：
+   <!--@mod nex_sa/sa_judge.js | IKE/IPsec 协商判定（小哈 NEX_SA，纯判定）-->
+2. python3 build.py
+3. 验收：node nex_sa/test/sa_test.js（34/34）；python3 nex_sa/test/smoke_browser.py dist/网络设备模拟器.html
+H 做 R17 时可在 06_ipsec.js 找到 peerDev 之后调：
+   const r = NEX_SA.negotiate(NEX_SA.fromEngine(device, 本端公网IP), NEX_SA.fromEngine(peerDev, 对端公网IP));
+   if (!r.established) return { blocked: r.reason };   // 现在引擎不比 PSK / 提议是否两端一致
+不加这一行也不影响现有功能。
