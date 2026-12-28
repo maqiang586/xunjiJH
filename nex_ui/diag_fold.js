@@ -22,7 +22,13 @@
     menu.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     menu.addEventListener('click', function (e) { var it = e.target.closest('[data-id]'); if (!it) return; var o = d.getElementById(it.getAttribute('data-id')); M.close(); if (o) o.click(); setTimeout(sync, 50); });
     d.body.appendChild(menu);
-    var r = btn.getBoundingClientRect(); menu.style.top = Math.round(r.bottom + 6) + 'px'; menu.style.right = Math.max(6, Math.round(root.innerWidth - r.right)) + 'px';
+    // 14:28 小六验收 PR6「诊断下方展开」：菜单从「诊断 ▾」正下方展开——左边与按钮左边对齐、往下长，顶上小三角指着按钮；
+    // 右边放不下才整体左移（贴视口右边 6 px），永远不往上弹。
+    var r = btn.getBoundingClientRect(), w = menu.offsetWidth, left = Math.round(r.left);
+    if (left + w > root.innerWidth - 6) left = Math.max(6, root.innerWidth - 6 - w);
+    menu.style.top = Math.round(r.bottom + 6) + 'px'; menu.style.left = left + 'px'; menu.style.right = 'auto';
+    menu.style.setProperty('--nex-caret', Math.max(10, Math.min(w - 18, Math.round(r.left + r.width / 2 - left - 6))) + 'px');
+    menu.setAttribute('data-dir', 'down');
     btn.setAttribute('aria-expanded', 'true');
     return true;
   };
@@ -40,7 +46,9 @@
     var st = d.createElement('style'); st.id = 'nexDiagFoldStyle';
     st.textContent = '.topbar .nex-diag-btn{margin-left:auto;margin-right:-8px;height:30px;padding:0 10px;position:relative}.topbar button#nexDiagBtn+button#nexHelpBtn{margin-left:4px!important}' +
       '.nex-diag-btn.has-on::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--gr)}' +
-      '.nex-diag-menu{position:fixed;z-index:9000;min-width:220px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh-2);padding:4px}' +
+      '.nex-diag-menu{position:fixed;z-index:9000;min-width:220px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh-2);padding:4px;transform-origin:top left;animation:nexDiagDown .14s ease-out}' +
+      '.nex-diag-menu::before{content:"";position:absolute;top:-6px;left:var(--nex-caret,16px);width:10px;height:10px;background:var(--bg2);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}' +
+      '@keyframes nexDiagDown{from{opacity:0;transform:translateY(-6px) scaleY(.96)}to{opacity:1;transform:none}}' +
       '.nex-diag-menu button{display:grid;grid-template-columns:18px 1fr;width:100%;text-align:left;background:none;border:0;color:var(--tx);padding:6px 8px;border-radius:6px;cursor:pointer}.nex-diag-menu button:hover{background:var(--bg3)}' +
       '.nex-diag-menu .ck{grid-row:span 2;color:var(--gr)}.nex-diag-menu i{font-style:normal;font-size:12px;color:var(--tx2)}';
     d.head.appendChild(st);

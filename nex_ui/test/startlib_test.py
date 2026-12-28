@@ -6,6 +6,8 @@ F = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'dist/网络设备模拟�
 R = []
 def ck(n, ok, info=None): R.append((n, bool(ok), info))
 HID = "()=>{const g=document.getElementById('nexLib');return !!g && getComputedStyle(g).display==='none'}"
+DEVH = "()=>{const p=document.getElementById('palette'),h=document.querySelector('.side h3');return p.offsetParent===null&&p.getAttribute('data-nex-hidden')==='1'&&(!h||h.offsetParent===null)}"
+DEVV = "()=>{const p=document.getElementById('palette'),h=document.querySelector('.side h3');return p.offsetParent!==null&&!p.hasAttribute('data-nex-hidden')&&(!h||h.offsetParent!==null)}"
 VIS = "()=>{const g=document.getElementById('nexLib');const h=g&&g.querySelector('.nex-colh');return !!g && getComputedStyle(g).display!=='none' && !(h&&h.classList.contains('collapsed'))}"
 async def confirm(pg):
     await pg.wait_for_timeout(300)
@@ -23,21 +25,23 @@ async def main():
         ck('首次启动 → 画布区出现开始页（eNSP 式三栏：快速开始 / 已保存的拓扑 / 样例）', await pg.locator('#nexStart').is_visible() and await pg.locator('#nexStart h4').count() == 3)
         ck('开始页盖住样例自带的实验说明弹窗（不两层叠）', not await pg.evaluate("()=>document.getElementById('mask').classList.contains('on')"))
         ck('启动时左栏「拓扑图库」隐藏', await pg.evaluate(HID))
+        ck('启动时左栏「设备库」（标题 + 设备按钮）也隐藏（14:28 PR6 验收）', await pg.evaluate(DEVH))
         n_lab = await pg.evaluate("()=>NE.LABS.length"); ck('样例列表 = 全部内置实验，并按分组', await pg.locator('#nexStart [data-lab]').count() == n_lab and await pg.locator('#nexStart .ns-g').count() >= 2, n_lab)
         ck('已保存的拓扑为空时给出提示', await pg.locator('#nexStart .ns-empty').count() == 1)
         # ---------- 点样例 ----------
         lab = await pg.evaluate("()=>NE.LABS[2].id"); await pg.locator(f'#nexStart [data-lab="{lab}"]').click(); await pg.wait_for_timeout(500)
         ck('点样例 → 开始页关、载入该实验（设备上画布）', not await pg.locator('#nexStart').count() and await pg.evaluate("()=>NE.Net.devices.length>0") and await pg.evaluate("(id)=>{const c=NE.UI.currentLab;return c===id||(c&&(c.id===id))}", lab))
-        ck('点样例后图库保持隐藏', await pg.evaluate(HID))
+        ck('点样例后图库、设备库都保持隐藏', await pg.evaluate(HID) and await pg.evaluate(DEVH))
         await pg.evaluate("()=>NE.UI.closeModal()")
         # ---------- 再开开始页 → 新建 ----------
         ck('左栏「实验与拓扑」有「开始页」入口', await pg.locator('#nexStartBtn').is_visible())
         await pg.locator('#nexStartBtn').click(); await pg.locator('#nexStart [data-a="new"]').click(); await confirm(pg)
         ck('开始页点「新建拓扑」→ 空画布 + 图库里一份新拓扑（当前）', await pg.evaluate("()=>NE.Net.devices.length===0 && !!NE.UI.current"))
         ck('新建后图库显示并展开', await pg.evaluate(VIS))
+        ck('新建后设备库也显示（能往空画布上加设备）', await pg.evaluate(DEVV) and await pg.evaluate("()=>document.querySelectorAll('#palette button').length>0"))
         # ---------- 工具条新建 ----------
-        await pg.evaluate("()=>{NEX_LIBHIDE.hide()}"); await pg.locator('#nexEditBar [data-k="new"]').click(); await confirm(pg)
-        ck('图库隐藏时点画布工具条「新建」→ 图库显示', await pg.evaluate(VIS))
+        await pg.evaluate("()=>{NEX_LIBHIDE.hide()}"); await pg.evaluate("()=>document.querySelector('#nexEditBar [data-k=\"new\"]').click()"); await confirm(pg)
+        ck('图库、设备库隐藏时触发工具条「新建」（第 6 项装上后它在工具条上隐藏，仍可被调用）→ 两组都显示', await pg.evaluate(VIS) and await pg.evaluate(DEVV))
         await pg.locator('#libNew').click(); await confirm(pg)
         ck('点图库自己的「新建」→ 图库保持展开并闪一下提示', await pg.evaluate(VIS) and await pg.evaluate("()=>document.getElementById('nexLib').classList.contains('nex-flash')"))
         await pg.evaluate("()=>NEX_EDIT.collapseGroup('拓扑图库', true)"); await pg.locator('#nexEditBar [data-k="hist-box"]').click(); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)

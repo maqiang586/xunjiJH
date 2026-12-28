@@ -15,6 +15,8 @@
     var g = grp(), d = root.document; if (!g) return false;
     g.style.display = ''; g.removeAttribute('data-nex-hidden');
     try { if (root.NEX_EDIT && root.NEX_EDIT.collapseGroup) root.NEX_EDIT.collapseGroup(M.TARGET, false); } catch (e) {}
+    // 14:28 PR6：设备库也一起显示回来（装了第 3 项走它的 show；单独用时直接把被隐藏的 h3 / #palette 显示）
+    if (root.NEX_LIBHIDE) root.NEX_LIBHIDE.show(); else [].slice.call(d.querySelectorAll('.side h3[data-nex-hidden],#palette[data-nex-hidden]')).forEach(function (e) { e.style.display = ''; e.removeAttribute('data-nex-hidden'); });
     var side = d.querySelector('.side'); if (side && side.offsetWidth === 0) { var bt = d.getElementById('btnSide'); if (bt) bt.click(); }
     try { g.scrollIntoView({ block: 'nearest' }); } catch (e) {}
     g.classList.add('nex-flash'); setTimeout(function () { g.classList.remove('nex-flash'); }, 1200);

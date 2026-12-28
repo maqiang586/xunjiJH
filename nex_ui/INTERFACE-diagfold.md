@@ -7,3 +7,6 @@ NEX_DIAGFOLD.items() / open() / close() / mount()；GROUP 组名。
 
 ## 需要 H 的（INTERFACE，主体改动小哈未做）
 无。
+
+## PR6（14:28）
+- 菜单定位：left = 按钮左边（放不下则贴右 6 px），top = 按钮底 + 6；data-dir="down"；CSS 变量 --nex-caret 是小三角横向位置。

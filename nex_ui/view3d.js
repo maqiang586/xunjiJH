@@ -1,5 +1,5 @@
 /* NEX_VIEW3D · 立体图：导入图片、标注设备位置、切换设备、编辑、旋转、缩放（小哈 2026-12-28，追加 8 项第 7 项，按 11:54 定版）· Copyright (c) 2026 MQ
- * 入口：左栏「实验与拓扑」组「立体图」按钮。打开后在画布区盖一层立体视图：
+ * 入口：画布区右上角「🧊 立体图」按钮（14:28 PR6 验收：从左栏移到画布右上，排在线型图例下方）。打开后在画布区盖一层立体视图：
  *   - 底图：导入一张图片（机房平面图 / 机柜照片 / 园区图，png/jpg/webp/svg，≤1.5 MB）铺成一块可倾斜的平面；没导入时是网格地板。
  *   - 标注：「编辑」模式下，从右侧设备列表把设备拖到图上 = 标注它的位置；拖动图钉改位置；图钉上 × 删除标注。
  *   - 切换：「浏览」模式下点图钉 = 切到对应设备（画布选中 + 打开它的命令行）；◀ ▶ 在已标注设备间依次切换并高亮。
@@ -180,15 +180,36 @@
       '.nex-v3[data-mode=edit] .v3-dev{cursor:grab}.nex-v3 .v3-tip{font-size:12px;color:var(--tx3)}';
     d.head.appendChild(st);
   }
+  /* 入口（14:28 小六验收 PR6：改到画布右上角）：画布区右上，排在线型图例（#wireLegend）正下方、右对齐；立体图打开时入口隐藏（立体图自带 × 关闭）。 */
+  function placeBtn() {
+    var d = root.document, b = d.getElementById('nexView3dBtn'), stage = d.querySelector('.stage'); if (!b || !stage) return;
+    if (b.parentNode !== stage) stage.appendChild(b);
+    var lg = d.getElementById('wireLegend'), top = 12;
+    if (lg && lg.offsetParent && root.getComputedStyle(lg).display !== 'none') { var sr = stage.getBoundingClientRect(), lr = lg.getBoundingClientRect(); top = Math.round(lr.bottom - sr.top + 8); }
+    b.style.top = top + 'px';
+    b.style.display = M.isOpen() ? 'none' : '';
+  }
+  M.placeBtn = placeBtn;
   function init() {
     var n = 0; style();
+    var d0 = root.document;
+    if (!d0.getElementById('nexView3dBtnStyle')) { var st = d0.createElement('style'); st.id = 'nexView3dBtnStyle'; st.textContent = '.stage>#nexView3dBtn{position:absolute;right:14px;top:12px;z-index:6;height:30px;padding:0 12px;border-radius:8px;background:var(--bg2);color:var(--tx);border:1px solid var(--line);box-shadow:var(--sh-1);font-size:13px;cursor:pointer}.stage>#nexView3dBtn:hover{border-color:var(--cy);color:var(--cy)}'; d0.head.appendChild(st); }
     (function t() {
       var d = root.document; if (d.getElementById('nexView3dBtn')) return;
-      var h = [].slice.call(d.querySelectorAll('.side .nex-colh')).filter(function (x) { return x.getAttribute('data-name') === '实验与拓扑'; })[0];
-      if (!h) { if (n++ < 60) setTimeout(t, 100); return; }
-      var b = d.createElement('button'); b.id = 'nexView3dBtn'; b.className = 'btn fn'; b.textContent = '立体图'; b.title = '立体图：导入图片、标注设备位置、旋转缩放、点图钉切到设备';
-      b.onclick = function (e) { e.stopPropagation(); if (M.isOpen()) M.close(); else M.open(); };
-      h.parentNode.appendChild(b);
+      var stage = d.querySelector('.stage');
+      if (!stage) { if (n++ < 60) setTimeout(t, 100); return; }
+      var b = d.createElement('button'); b.id = 'nexView3dBtn'; b.className = 'nex-v3-entry'; b.textContent = '🧊 立体图'; b.title = '立体图：导入图片、标注设备位置、旋转缩放、点图钉切到设备'; b.setAttribute('aria-label', '立体图');
+      b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      b.onclick = function (e) { e.stopPropagation(); if (M.isOpen()) M.close(); else M.open(); placeBtn(); };
+      stage.appendChild(b);
+      var o = M.open, c = M.close;
+      M.open = function () { var r = o.apply(M, arguments); placeBtn(); return r; };
+      M.close = function () { var r = c.apply(M, arguments); placeBtn(); return r; };
+      placeBtn();
+      root.addEventListener('resize', placeBtn);
+      var lg = d.getElementById('wireLegend');
+      if (lg) try { new root.ResizeObserver(placeBtn).observe(lg); new root.MutationObserver(placeBtn).observe(lg, { attributes: true, childList: true, subtree: true }); } catch (e) {}
+      setTimeout(placeBtn, 500); setTimeout(placeBtn, 1500);
     })();
   }
   if (typeof module !== 'undefined' && module.exports) { module.exports = M; return; }

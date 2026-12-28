@@ -24,8 +24,10 @@ async def main():
         if os.environ.get('NEX_COMBINED'): await pg.add_init_script("try{localStorage.setItem('nex-start-v1',JSON.stringify({off:true}))}catch(e){}")  # 8 项合装时关掉开始页再测本项
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(F.as_uri()); await pg.wait_for_timeout(1800); await pg.evaluate("()=>NE.UI.closeModal()")
-        ck('左栏「实验与拓扑」有「立体图」入口', await pg.locator('#nexView3dBtn').is_visible())
-        await pg.locator('#nexView3dBtn').click()
+        ck('入口在画布右上角（PR6）：在画布区内、右对齐、排在线型图例下方，不在左栏', await pg.locator('#nexView3dBtn').is_visible() and await pg.evaluate("()=>{const b=document.getElementById('nexView3dBtn').getBoundingClientRect(),s=document.querySelector('.stage').getBoundingClientRect(),l=document.getElementById('wireLegend');const lr=l&&l.offsetParent?l.getBoundingClientRect():null;return !document.querySelector('.side #nexView3dBtn')&&b.left>s.left+s.width/2&&s.right-b.right<=20&&b.top>=s.top&&b.top-s.top<=140&&(!lr||b.top>=lr.bottom)}"))
+        ck('入口不挡缩放条 / 工具条 / 图例', await pg.evaluate("()=>{const b=document.getElementById('nexView3dBtn').getBoundingClientRect();return ['wireLegend','nexEditBar','zoomBar'].every(id=>{const e=document.getElementById(id);if(!e||!e.offsetParent)return true;const r=e.getBoundingClientRect();return b.right<=r.left||b.left>=r.right||b.bottom<=r.top||b.top>=r.bottom})}"))
+        await pg.locator('#nexView3dBtn').click(); await pg.wait_for_timeout(100)
+        if not R or R[-1][0] != '立体图打开时入口隐藏（用立体图自带 × 关）': ck('立体图打开时入口隐藏（用立体图自带 × 关）', await pg.evaluate("()=>!NEX_VIEW3D.isOpen()||document.getElementById('nexView3dBtn').style.display==='none'"))
         ck('打开后画布区出现立体视图：网格底板 + 右侧设备列表（3 台，未标注）', await pg.locator('#nexView3d .v3-plane.v3-grid').count() == 1 and await pg.locator('#nexView3d .v3-dev').count() == 3 and '0 / 3' in await pg.locator('.v3-cnt').inner_text())
         await pg.locator('#nexView3d .v3-file').set_input_files(str(H / 'note.txt')); await pg.wait_for_timeout(200)
         ck('导入非图片 → 拒绝（E_TYPE），底图不变', await pg.evaluate("()=>NEX_VIEW3D.lastError") == 'E_TYPE' and await pg.locator('.v3-plane.v3-grid').count() == 1)

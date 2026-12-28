@@ -7,3 +7,7 @@ NEX_TOPBTN.PAIRS（对照表）/ plan(keys, present, keep) / apply() / last；KE
 
 ## 需要 H 的（INTERFACE，主体改动小哈未做）
 无。
+
+## PR6（14:28）
+- KEEP 缺省 []；PAIRS 加 save → #nexLibSaveCur。
+- save()：点工具条隐藏的保存；mountSave()：在 #libNew 后插「保存」#nexLibSaveCur；document keydown Ctrl/⌘+S → save()。
