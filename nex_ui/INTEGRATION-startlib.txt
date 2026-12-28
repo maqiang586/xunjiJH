@@ -1,0 +1,10 @@
+第 3+4 项（定版合为一条）：启动 eNSP 式开始页（保存的拓扑 + 样例点开或新建）、启动隐藏图库、新建显示图库 集成（H 做，3 行，可选）
+1. engine/shell.html 在最后一行 @mod 之后加：
+   <!--@mod nex_startlib/lib_hide.js | 启动样例隐藏图库（小哈 NEX_LIBHIDE）-->
+   <!--@mod nex_startlib/lib_show.js | 新建显示图库（小哈 NEX_LIBSHOW）-->
+   <!--@mod nex_startlib/start_page.js | eNSP 式开始页（小哈 NEX_START）-->
+2. python3 build.py
+3. 验收：
+   python3 nex_startlib/test/startlib_test.py dist/网络设备模拟器.html（20/20）
+4. 与其他 7 项合装时：测试前设环境变量 NEX_COMBINED=1（各测试会先关掉开始页）。
+不加这些行不影响现有功能。

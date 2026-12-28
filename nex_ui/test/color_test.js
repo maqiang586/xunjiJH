@@ -1,0 +1,22 @@
+/* NEX_COLOR 纯函数验收：解析 / 对比度 / 校验 / 合并；正常 / 边界 / 异常 */
+const C = require('../color_settings.js'); const R = []; const ok = (n, c) => R.push([n, !!c]);
+ok('正常：解析 #rgb / #rrggbb / rgb()', JSON.stringify(C.parse('#fff')) === '[255,255,255]' && JSON.stringify(C.parse('#2F81F7')) === '[47,129,247]' && JSON.stringify(C.parse('rgb(1, 2, 3)')) === '[1,2,3]');
+ok('异常：非法颜色返回 null（#ggg、rgb(300,0,0)、空）', C.parse('#ggg') === null && C.parse('rgb(300,0,0)') === null && C.parse('') === null);
+ok('正常：对比度 黑白 21、同色 1（WCAG 公式）', C.contrast('#000', '#fff') === 21 && C.contrast('#777', '#777') === 1);
+ok('边界：#767676 对白 ≈ 4.54（AA 临界）', Math.abs(C.contrast('#767676', '#ffffff') - 4.54) < 0.01);
+ok('正常：缺省两套主题都没有对比度警告以外的错误', C.check('dark', {}).ok && C.check('light', {}).ok);
+ok('正常：浅色主文字 #000 在白底无警告', C.check('light', { '--tx': '#000000' }).warnings.every((w) => w.fg !== '--tx'));
+ok('异常：深色主题把主文字设成深灰 → W_CONTRAST 指出「主要文字 在 画布背景」', C.check('dark', { '--tx': '#222222' }).warnings.some((w) => w.fg === '--tx' && w.bg === '--bg' && /主要文字/.test(w.msg)));
+ok('异常：不支持的变量 E_VAR、坏颜色 E_COLOR（不保存）', C.check('dark', { '--width': '#fff' }).errors[0].code === 'E_VAR' && C.check('dark', { '--tx': 'red' }).errors[0].code === 'E_COLOR');
+ok('正常：merge 只覆盖给定项、其余取主题缺省', (() => { const m = C.merge('light', { '--cy': '#0b5ed7' }); return m['--cy'] === '#0b5ed7' && m['--bg'] === '#eef1f5'; })());
+ok('正常：normalize 统一成小写 #rrggbb，丢弃非法', JSON.stringify(C.normalize({ '--tx': '#ABC', '--bg': 'x', '--foo': '#fff' })) === '{"--tx":"#aabbcc"}');
+ok('正常：「高对比」预设两套主题主文字对比度 ≥ 7', ['dark', 'light'].every((t) => { const p = C.merge(t, C.PRESETS['高对比'][t]); return C.contrast(p['--tx'], p['--bg']) >= 7 && C.contrast(p['--tx'], p['--bg2']) >= 7; }));
+ok('正常：每个预设都能通过校验（无错误）', Object.keys(C.PRESETS).every((n) => ['dark', 'light'].every((t) => C.check(t, C.PRESETS[n][t]).ok)));
+ok('边界：缺省深色 提示文字 / 面板 ≥ 3（与 style.css 现值一致）', C.contrast(C.DEFAULTS.dark['--tx3'], C.DEFAULTS.dark['--bg2']) >= 3);
+ok('CLI：合法设置原样保存（颜色转小写 #rrggbb、字号整数、字体在列表里）', JSON.stringify(C.checkCli({ fg: '#FC0', bg: '#101010', size: 16, font: 'Consolas' }).cli) === '{"fg":"#ffcc00","bg":"#101010","size":16,"font":"Consolas"}');
+ok('CLI 边界：字号 10、24 可以；9、25、12.5 不行', C.checkCli({ size: 10 }).ok && C.checkCli({ size: 24 }).ok && ['9', '25', '12.5'].every((z) => C.checkCli({ size: +z }).errors[0].code === 'E_SIZE'));
+ok('CLI 异常：坏颜色 E_COLOR、不在列表的字体 E_FONT', C.checkCli({ fg: 'red' }).errors[0].code === 'E_COLOR' && C.checkCli({ font: 'Comic Sans' }).errors[0].code === 'E_FONT');
+ok('CLI：文字 / 背景对比度 < 4.5 → 警告（不拦）', (() => { const r = C.checkCli({ fg: '#333333', bg: '#000000' }); return r.ok && r.warnings[0].code === 'W_CONTRAST'; })());
+ok('CLI：样式只写设了的项；空设置不出样式', C.cliCss({}) === '' && /font-size:16px/.test(C.cliCss({ size: 16 })) && !/color/.test(C.cliCss({ size: 16 })));
+ok('CLI：文字色只加在面板本身（回显自带颜色的提示符 / 备注保持原色）', !/\.screen \*\{[^}]*color/.test(C.cliCss({ fg: '#ffcc00', size: 14 })));
+let n = 0; R.forEach(([k, c]) => { console.log((c ? '✔ ' : '✘ ') + k); if (c) n++; }); console.log(`NEX_COLOR 纯函数：${n}/${R.length}`); process.exit(n === R.length ? 0 : 1);

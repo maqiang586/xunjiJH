@@ -1,0 +1,9 @@
+第 1 项 设置：界面颜色 + 命令行字体 集成（H 做，1 行，可选）
+1. engine/shell.html 在最后一行 @mod 之后加：
+   <!--@mod nex_color/color_settings.js | 设置：界面颜色 + 命令行字体（小哈 NEX_COLOR）-->
+   （与第 5 项一起装时，两行先后都行，顶栏顺序都是 诊断 · 设置 · ?）
+2. python3 build.py
+3. 验收：
+   node nex_color/test/color_test.js（19/19）
+   python3 nex_color/test/smoke_browser.py dist/网络设备模拟器.html（21/21；8 项合装 NEX_COMBINED=1 时 22/22）
+不加这一行不影响现有功能。替代上一版 nb_ui_color（同一文件名，覆盖即可）。
