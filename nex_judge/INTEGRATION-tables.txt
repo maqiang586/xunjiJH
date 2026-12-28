@@ -1,0 +1,9 @@
+第 2 批 NEX_TABLES 集成（H 做，1 行，可选）
+1. engine/shell.html 在最后一行 @mod 之后加：
+   <!--@mod nex_tables/table_calc.js | 表项老化容量计算（小哈 NEX_TABLES，纯计算）-->
+2. python3 build.py
+3. 验收：node --expose-gc nex_tables/test/table_calc_test.js（45/45）；python3 nex_tables/test/smoke_browser.py dist/网络设备模拟器.html（5/5）
+用法示例（H 做 R16 引擎侧时可直接调用判定，不必另写）：
+   const r = NEX_TABLES.checkAging('huawei','mac',v); if (!r.ok) → 报 Wrong parameter
+   const T = new NEX_TABLES.Table({capacity: 型号容量, aging: r.seconds}); T.learn(mac,{port,vlan}, NEX_CLOCK.sec());
+不加这一行也不影响现有功能（纯计算，没有自动挂钩）。

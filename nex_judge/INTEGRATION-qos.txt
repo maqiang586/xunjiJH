@@ -1,0 +1,7 @@
+第 4 批 NEX_QOS 集成（H 做，1 行，可选）
+1. engine/shell.html 在最后一行 @mod 之后加：
+   <!--@mod nex_qos/qos_calc.js | QoS 分类 CAR 计数（小哈 NEX_QOS，纯计算）-->
+2. python3 build.py
+3. 验收：node nex_qos/test/qos_test.js（34/34）；python3 nex_qos/test/smoke_browser.py dist/网络设备模拟器.html
+H 做 R22 引擎侧时：ping 每发一个包就把 {t: NEX_CLOCK.sec(), bytes, src, dst, proto, dscp} 追加到该接口的报文序列，
+display traffic policy statistics 时 NEX_QOS.apply(policy, 序列) 取 stats、statsLines 出版式。不加这一行也不影响现有功能。

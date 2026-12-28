@@ -1,0 +1,9 @@
+第 3 批 NEX_L2SEC 集成（H 做，1 行，可选）
+1. engine/shell.html 在最后一行 @mod 之后加：
+   <!--@mod nex_l2sec/l2sec_judge.js | 二层安全判定（小哈 NEX_L2SEC，纯判定）-->
+2. python3 build.py
+3. 验收：node nex_l2sec/test/l2sec_test.js（40/40）；python3 nex_l2sec/test/smoke_browser.py dist/网络设备模拟器.html
+H 做 R21 引擎侧时的接法示例：端口收帧前
+   const r = NEX_L2SEC.portSecurity(port.psCfg, port.psState, {srcMac, vlan}, NEX_CLOCK.sec()); port.psState = r.newState;
+   if (r.action !== 'forward') 丢帧；r.log 交 NEX_LOG.push；r.action==='err-disable' 时置 port.errDown。
+不加这一行也不影响现有功能（纯判定，没有自动挂钩）。

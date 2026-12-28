@@ -1,0 +1,8 @@
+第 7 批 NEX_UPG + NEX_ROLLBACK 集成（H 做，2 行，可选）
+1. engine/shell.html 在最后一行 @mod 之后加：
+   <!--@mod nex_upgrade/upgrade_judge.js | 固件升级判定（小哈 NEX_UPG，纯判定）-->
+   <!--@mod nex_upgrade/rollback_check.js | 配置归档回滚校验（小哈 NEX_ROLLBACK，纯校验）-->
+2. python3 build.py
+3. 验收：node nex_upgrade/test/upgrade_rollback_test.js（35/35）；python3 nex_upgrade/test/smoke_browser.py dist/网络设备模拟器.html
+H 做 R20：startup system-software / boot-loader / boot system 命令先 NEX_UPG.setNextBoot 判，reboot 时 NEX_UPG.afterReboot 决定新版本，再按约定写 dev.software 由 NEX_VER 显示。
+H 做 R23：archive / configure replace 时 NEX_ROLLBACK.archive 管轮转，回滚前 diff 给提示，回滚后 verify 校验一致。不加这两行也不影响现有功能。
