@@ -1,0 +1,282 @@
+{
+ "target": "/workspace/work/intg_all8.html",
+ "summary": {
+  "total": 27,
+  "pass": 24,
+  "fail": 3,
+  "recorded": 3
+ },
+ "stable": true,
+ "rows": [
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S1-1",
+   "case": "空拓扑：点「保存」",
+   "input": "清空画布 → 编辑工具条「保存」",
+   "expect": "不保存，提示「画布是空的，先搭点东西再保存」",
+   "actual": "返回 null；图库 0 → 0；提示：画布是空的，先搭点东西再保存",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "空存档 restore() 返回 false，load 把它当成损坏",
+   "id": "S1-2",
+   "case": "空拓扑：「新建」的空拓扑再从图库打开",
+   "input": "NEX_TOPO.create（= 图库「新建」）→ 切到别的实验 → 从图库打开它",
+   "expect": "画布变空、设为当前拓扑，不报错（新建时提示「改动会自动存进图库」）",
+   "actual": "图库条目设备 0 台；打开后画布设备 0；当前拓扑 不是它；提示：这份拓扑读不出来",
+   "pass": false
+  },
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S2-1",
+   "case": "单台设备：保存 → 清空 → 打开",
+   "input": "AR6121 改名 EDGE、配 GE0/0/1 10.9.9.1/24，「保存」名「单台设备」",
+   "expect": "名称、型号、坐标、运行配置原样",
+   "actual": "一致（主机名 EDGE，坐标 120,80）",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S2-2",
+   "case": "单台设备：图库条目",
+   "input": "图库列表",
+   "expect": "名称「单台设备」、设备 1、连线 0",
+   "actual": "单台设备，设备 1，连线 0",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S3-1",
+   "case": "多设备：设备与运行配置",
+   "input": "ospf 实验 + 成品配置，5 台；保存 → 打开别的实验 → 从图库打开",
+   "expect": "设备数量、顺序、名称、型号、坐标、运行配置原样",
+   "actual": "一致（5 台）",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S3-2",
+   "case": "多设备：连线、连线质量、模拟故障",
+   "input": "5 条连线，含 netq 12/3/1 与 crc 故障",
+   "expect": "原样",
+   "actual": "一致（5 条）",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S3-3",
+   "case": "多设备：文字备注与分区框",
+   "input": "1 条备注、1 个分区框",
+   "expect": "原样",
+   "actual": "一致",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S3-4",
+   "case": "多设备：打开提示",
+   "input": "图库打开",
+   "expect": "提示「已打开：多设备拓扑」",
+   "actual": "已打开：多设备拓扑",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "保留",
+   "id": "S3-5",
+   "case": "命令行状态：所在视图",
+   "input": "R1 保存前停在 [R1-GigabitEthernet0/0/1]",
+   "expect": "记录",
+   "actual": "保存前提示符 [R1-GigabitEthernet0/0/1]；打开后 [R1-GigabitEthernet0/0/1]",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "终端记录随拓扑保存",
+   "id": "S3-6",
+   "case": "命令行状态：终端记录 / 历史命令",
+   "input": "R1 保存前终端记录条数",
+   "expect": "记录",
+   "actual": "终端记录 19 → 19；历史命令 0 → 0",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "保留",
+   "id": "S3-7",
+   "case": "画布视图",
+   "input": "保存前 pan 37,-21 x0.90",
+   "expect": "记录",
+   "actual": "打开后 37,-21 x0.90",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S3-8",
+   "case": "打开后功能",
+   "input": "PC1 ping 192.168.2.10",
+   "expect": "与保存前一致（保存前通）",
+   "actual": "通",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S4-1",
+   "case": "用已有名字再保存一份",
+   "input": "另一张画布用「多设备拓扑」保存",
+   "expect": "不覆盖旧的，新份自动改名「多设备拓扑（2）」",
+   "actual": "新份名「多设备拓扑（2）」；同名条目 多设备拓扑（2）、多设备拓扑",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S5-1",
+   "case": "覆盖保存（当前拓扑点「保存」）",
+   "input": "打开「多设备拓扑」→ 加 PC9 → 「保存」",
+   "expect": "覆盖原条目：条目数不变、设备数 +1、提示「已保存：多设备拓扑」",
+   "actual": "条目 2 → 2；设备 5 → 6；时间 2026-12-29 09:10 → 2026-12-29 09:10；提示：已保存：多设备拓扑",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "图库说明「改动会自动存进图库」；实际见左列",
+   "id": "S6-1",
+   "case": "改动后不点保存，切走再打开",
+   "input": "加 PC10 → 等 1.5 s → 打开别的实验 → 再从图库打开",
+   "expect": "记录：当前拓扑改动是否自动写回",
+   "actual": "PC10 还在（自动写回生效）",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "载入实验走 clearAll → onClearAll 清定时器，这是设计（实验不写回图库）还是遗漏，请 H 判断",
+   "id": "S6-2",
+   "case": "改动后立刻切走（自动写回的定时器还没到）",
+   "input": "加 PC11 → 立即打开别的实验 → 再打开",
+   "expect": "记录：立刻切走是否丢改动",
+   "actual": "PC11 丢失（切走时清掉了待写回的定时器）",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S7-1",
+   "case": "刷新页面：画布自动恢复",
+   "input": "打开「多设备拓扑」后关闭页面，带原浏览器存储重新打开",
+   "expect": "画布原样恢复（设备、连线、备注、分区框、配置）",
+   "actual": "一致（7 台）",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S7-2",
+   "case": "刷新页面：图库条目",
+   "input": "刷新前后图库列表",
+   "expect": "条目、名称、顺序一致",
+   "actual": "一致（2 份）",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S7-3",
+   "case": "刷新页面：仍认得「当前拓扑」",
+   "input": "UI.current",
+   "expect": "仍是「多设备拓扑」，改动继续自动写回",
+   "actual": "current = 多设备拓扑",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S8-1",
+   "case": "改名、备注、删除在刷新后保留",
+   "input": "「多设备拓扑（2）」改名「改名后」、备注「新备注」，删一份，刷新",
+   "expect": "改名与备注保留，删掉的不回来",
+   "actual": "名称 改名后；备注 新备注；删掉的没回来",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S9-1",
+   "case": "图库条目 data 不是 JSON（存储被截断）",
+   "input": "改写浏览器存储后启动页面，从图库打开",
+   "expect": "打开时提示「这份拓扑读不出来」，不抛异常",
+   "actual": "启动正常；图库 1 份；提示：这份拓扑读不出来；画布设备 0",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S9-2",
+   "case": "图库条目缺 ports",
+   "input": "改写浏览器存储后启动页面，从图库打开",
+   "expect": "打开时恢复或提示读不出，不抛异常",
+   "actual": "启动正常；图库 1 份；打开时抛异常：Cannot read properties of undefined (reading 'find')；无提示；画布设备 6",
+   "pass": false
+  },
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S9-3",
+   "case": "连线指向不存在的设备（不完整）",
+   "input": "改写浏览器存储后启动页面，从图库打开",
+   "expect": "打开不抛异常，悬空连线被忽略或提示",
+   "actual": "启动正常；图库 1 份；提示：已打开：坏条目；画布设备 5",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S9-4",
+   "case": "图库存储整体损坏",
+   "input": "改写浏览器存储后启动页面",
+   "expect": "页面正常启动，图库为空，不抛异常",
+   "actual": "启动正常；图库 0 份",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S9-5",
+   "case": "旧版图库（nex-topos-v1）",
+   "input": "改写浏览器存储后启动页面，从图库打开",
+   "expect": "启动时迁移进新图库并能打开，旧键删除",
+   "actual": "启动正常；图库 1 份；提示：已打开：坏条目；画布设备 6；旧键已删",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S9-6",
+   "case": "画布自动存档损坏（hw-netsim-lite-v1）",
+   "input": "改写浏览器存储后启动页面",
+   "expect": "页面正常启动（不恢复也不报错）",
+   "actual": "启动正常；图库 0 份",
+   "pass": true
+  },
+  {
+   "evidence": "",
+   "note": "",
+   "id": "S9-7",
+   "case": "图库条目缺 name / time 字段（旧格式）",
+   "input": "改写浏览器存储后启动页面，从图库打开",
+   "expect": "能列出并打开（名字为空或给默认名，不出现 undefined）",
+   "actual": "启动正常；图库 1 份；提示：已打开：undefined；画布设备 6",
+   "pass": false
+  }
+ ]
+}

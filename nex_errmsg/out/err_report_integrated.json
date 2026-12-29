@@ -1,0 +1,1472 @@
+{
+ "target": "/workspace/work/intg_all8.html",
+ "summary": {
+  "cases": 61,
+  "pass": 52,
+  "fail": 9,
+  "flagged": 27,
+  "inventory": 84,
+  "inventoryChecked": 31,
+  "flagCount": {
+   "与预期不符": 9,
+   "无下一步（没说该怎么做）": 21,
+   "未翻译（只有英文，没有中文说明）": 10,
+   "无提示（静默）": 1,
+   "原始 / 内部样式": 1
+  }
+ },
+ "stable": true,
+ "kinds": {
+  "界面提示（toast bad）": {
+   "total": 19,
+   "checked": 8
+  },
+  "命令行 Error:（华为 / 华三）": {
+   "total": 47,
+   "checked": 17
+  },
+  "命令行 %（思科 / 华三）": {
+   "total": 14,
+   "checked": 3
+  },
+  "导入 / 操作结果 message": {
+   "total": 3,
+   "checked": 2
+  },
+  "ping 失败原因（动态生成）": {
+   "total": 1,
+   "checked": 1
+  }
+ },
+ "rows": [
+  {
+   "id": "HW-01",
+   "area": "命令行·华为",
+   "why": "拼错命令",
+   "trigger": "foobar",
+   "expect": "Error: Unrecognized command",
+   "actual": "         ^ ⏎ Error: Unrecognized command found at '^' position. ⏎ // 提示：命令不认识 —— 可能拼错了，或者这个命令不在当前视图下用。输入 ? 看能用哪些命令。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "HW-02",
+   "area": "命令行·华为",
+   "why": "命令没写完",
+   "trigger": "system-view → interface",
+   "expect": "Error: Incomplete command",
+   "actual": "         ^ ⏎ Error: Incomplete command found at '^' position. ⏎ // 提示：命令没写完。单独输入 ? 看这条命令的完整写法。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "HW-03",
+   "area": "命令行·华为",
+   "why": "参数越界（VLAN 1-4094）",
+   "trigger": "system-view → vlan 5000",
+   "expect": "Error: Wrong parameter",
+   "actual": "              ^ ⏎ Error: Wrong parameter found at '^' position. ⏎ // 提示：参数不对（编号、地址或名字写错了）。单独输入 ? 可以看本视图每条命令的正确写法。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "HW-04",
+   "area": "命令行·华为",
+   "why": "多余参数",
+   "trigger": "display version extra extra",
+   "expect": "Error: (Too many parameters|Unrecognized command|Wrong parameter)",
+   "actual": "Huawei Versatile Routing Platform Software ⏎ VRP (R) software, Version 5.170 (AR6121) ⏎ Copyright (C) 2012-2024 Huawei Technologies Co., Ltd. ⏎ AR6121E uptime is 0 day, 0 hour, 3 minutes ⏎ SDRAM Memory Size   : 1024 M bytes ⏎ Flash Memory Size   : 512 M bytes ⏎ MPU version information : ⏎   1. PCB  ",
+   "where": "命令行输出",
+   "pass": false,
+   "flags": [
+    "与预期不符",
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": true,
+   "accurate": false,
+   "actionable": false
+  },
+  {
+   "id": "HW-05",
+   "area": "命令行·华为",
+   "why": "缩写有歧义",
+   "trigger": "di",
+   "expect": "Error: Ambiguous command|Error: Incomplete|Error: Unrecognized",
+   "actual": "         ^ ⏎ Error: Unrecognized command found at '^' position. ⏎ // 提示：命令不认识 —— 可能拼错了，或者这个命令不在当前视图下用。输入 ? 看能用哪些命令。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "HW-06",
+   "area": "命令行·华为",
+   "why": "在用户视图敲系统视图命令",
+   "trigger": "vlan 10",
+   "expect": "Error: Unrecognized command",
+   "actual": "         ^ ⏎ Error: Unrecognized command found at '^' position. ⏎ // 提示：命令不认识 —— 可能拼错了，或者这个命令不在当前视图下用。输入 ? 看能用哪些命令。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "HW-07",
+   "area": "命令行·华为",
+   "why": "非法 IP",
+   "trigger": "system-view → interface GigabitEthernet0/0/1 → ip address 300.1.1.1 24",
+   "expect": "Error: (Wrong parameter|The specified IP address is invalid)",
+   "actual": "                                         ^ ⏎ Error: Wrong parameter found at '^' position. ⏎ // 提示：参数不对（编号、地址或名字写错了）。单独输入 ? 可以看本视图每条命令的正确写法。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "HW-08",
+   "area": "命令行·华为",
+   "why": "同网段冲突",
+   "trigger": "system-view → interface GigabitEthernet0/0/0 → ip address 10.1.1.1 24 → quit → interface GigabitEthernet0/0/1 → ip address 10.1.1.2 24",
+   "expect": "Error: The specified (IP )?address conflicts",
+   "actual": "Error: The specified address conflicts with another address.",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [
+    "未翻译（只有英文，没有中文说明）",
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": true,
+   "accurate": true,
+   "actionable": false
+  },
+  {
+   "id": "HW-09",
+   "area": "命令行·华为",
+   "why": "删缺省 VLAN",
+   "trigger": "system-view → undo vlan 1",
+   "expect": "Error: The default VLAN cannot be deleted",
+   "actual": "Error: The default VLAN cannot be deleted. ⏎ // 提示：VLAN 1 是默认 VLAN，不能删除。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "HW-10",
+   "area": "命令行·华为",
+   "why": "引用不存在的 ACL",
+   "trigger": "system-view → interface GigabitEthernet0/0/1 → traffic-filter inbound acl 3999",
+   "expect": "does not exist|Error",
+   "actual": "Error: ACL 3999 does not exist. ⏎ // 提示：请先在系统视图执行 acl number 3999 创建该 ACL。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "HW-11",
+   "area": "命令行·华为",
+   "why": "没开 OSPF 就查邻居",
+   "trigger": "display ospf peer",
+   "expect": "OSPF|not enabled|does not exist/",
+   "actual": "Error: OSPF is not enabled. ⏎ // 提示：还没启用 OSPF，先 ospf 1 再配置。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "HW-12",
+   "area": "命令行·华为",
+   "why": "没开全局 ipv6 就配地址",
+   "trigger": "system-view → interface GigabitEthernet0/0/1 → ipv6 address 2001:db8::1 64",
+   "expect": "IPv6 is not enabled|Error",
+   "actual": "// 提示：还没在系统视图执行 ipv6（全局开启 IPv6），接口地址配了也不会生效。",
+   "where": "命令行输出",
+   "pass": false,
+   "flags": [
+    "与预期不符"
+   ],
+   "clear": true,
+   "accurate": false,
+   "actionable": true
+  },
+  {
+   "id": "HW-13",
+   "area": "命令行·华为",
+   "why": "二层交换机建子接口",
+   "trigger": "system-view → interface GigabitEthernet0/0/1.10",
+   "expect": "sub-interface is not supported|Error",
+   "actual": "Error: The sub-interface is not supported on a layer 2 switch. ⏎ // 提示：S3700 是二层交换机，没有子接口；单臂路由请用路由器（AR6121）或三层交换机（S5700）。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "HW-14",
+   "area": "命令行·华为",
+   "why": "二层交换机开 RIP",
+   "trigger": "system-view → rip 1",
+   "expect": "RIP is not supported|Error",
+   "actual": "Error: This is a layer 2 switch, RIP is not supported. ⏎ // 提示：S3700 是二层交换机，路由功能请用 S5700/路由器。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "HW-15",
+   "area": "命令行·华为",
+   "why": "删不存在的文件",
+   "trigger": "delete nofile.cfg",
+   "expect": "The file does not exist|Error",
+   "actual": "         ^ ⏎ Error: Unrecognized command found at '^' position. ⏎ // 提示：命令不认识 —— 可能拼错了，或者这个命令不在当前视图下用。输入 ? 看能用哪些命令。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "HW-16",
+   "area": "命令行·华为",
+   "why": "保存文件扩展名不对",
+   "trigger": "save abc.txt",
+   "expect": "The file name is invalid|Error",
+   "actual": "Now saving the current configuration to the slot 0. ⏎ // 正在保存配置…… ⏎ Save the configuration successfully. ⏎ // 保存成功，重启后配置还在。",
+   "where": "命令行输出",
+   "pass": false,
+   "flags": [
+    "与预期不符"
+   ],
+   "clear": true,
+   "accurate": false,
+   "actionable": true
+  },
+  {
+   "id": "HW-17",
+   "area": "命令行·华为",
+   "why": "telnet 不可达地址",
+   "trigger": "telnet 9.9.9.9",
+   "expect": "Can'?t connect|Can not connect|Failed to connect",
+   "actual": "  Press CTRL_] to quit telnet mode ⏎   Trying 9.9.9.9 ... ⏎   Error: Can't connect to the remote host ⏎ // 原因：源设备未配置 IP 地址",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "HW-18",
+   "area": "命令行·华为",
+   "why": "查不存在的地址池",
+   "trigger": "display ip pool name nope",
+   "expect": "does not exist|Error",
+   "actual": "Error: The pool nope does not exist.",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [
+    "未翻译（只有英文，没有中文说明）",
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": true,
+   "accurate": true,
+   "actionable": false
+  },
+  {
+   "id": "HW-19",
+   "area": "命令行·华为",
+   "why": "引用不存在的 IKE 对端",
+   "trigger": "system-view → ipsec policy p1 10 isakmp → ike-peer nope",
+   "expect": "IKE peer nope does not exist|Error",
+   "actual": "Error: IKE peer nope does not exist. ⏎ // 提示：引用的 IPsec/IKE 配置还没建。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "HW-20",
+   "area": "命令行·华为",
+   "why": "引用不存在的地址池组",
+   "trigger": "system-view → acl 2000 → quit → interface GigabitEthernet0/0/1 → nat outbound 2000 address-group 9",
+   "expect": "address-group 9 does not exist|Error",
+   "actual": "Error: NAT address-group 9 does not exist. ⏎ // 提示：请先在系统视图执行 nat address-group 9 创建公网地址池。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "HW-21",
+   "area": "命令行·华为",
+   "why": "查不存在的 VLAN",
+   "trigger": "display vlan 77",
+   "expect": "The VLAN does not exist|Error",
+   "actual": "Error: The VLAN does not exist. ⏎ // 提示：VLAN 还没建，先回系统视图 vlan 编号（或 vlan batch）创建。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "HW-22",
+   "area": "命令行·华为",
+   "why": "Eth-Trunk 没写编号",
+   "trigger": "system-view → interface Eth-Trunk",
+   "expect": "Error",
+   "actual": "                   ^ ⏎ Error: Incomplete command found at '^' position.",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [
+    "未翻译（只有英文，没有中文说明）",
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": true,
+   "accurate": true,
+   "actionable": false
+  },
+  {
+   "id": "HW-23",
+   "area": "命令行·华为",
+   "why": "用网络号当地址",
+   "trigger": "system-view → interface GigabitEthernet0/0/1 → ip address 10.2.2.0 24",
+   "expect": "The specified IP address is invalid",
+   "actual": "Error: The specified IP address is invalid.",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [
+    "未翻译（只有英文，没有中文说明）",
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": true,
+   "accurate": true,
+   "actionable": false
+  },
+  {
+   "id": "H3-01",
+   "area": "命令行·华三",
+   "why": "拼错命令",
+   "trigger": "displya version",
+   "expect": "% Unrecognized command",
+   "actual": "      ^ ⏎ % Unrecognized command found at '^' position.",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [
+    "未翻译（只有英文，没有中文说明）",
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": true,
+   "accurate": true,
+   "actionable": false
+  },
+  {
+   "id": "H3-02",
+   "area": "命令行·华三",
+   "why": "参数越界",
+   "trigger": "system-view → vlan 5000",
+   "expect": "Wrong parameter|Error|%",
+   "actual": "           ^ ⏎ % Wrong parameter found at '^' position.",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [
+    "未翻译（只有英文，没有中文说明）",
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": true,
+   "accurate": true,
+   "actionable": false
+  },
+  {
+   "id": "H3-03",
+   "area": "命令行·华三",
+   "why": "删缺省 VLAN",
+   "trigger": "system-view → undo vlan 1",
+   "expect": "Can't delete default VLAN",
+   "actual": "Error: Can't delete default VLAN.",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [
+    "未翻译（只有英文，没有中文说明）",
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": true,
+   "accurate": true,
+   "actionable": false
+  },
+  {
+   "id": "H3-04",
+   "area": "命令行·华三",
+   "why": "同网段冲突",
+   "trigger": "system-view → interface Vlan-interface1 → ip address 10.1.1.1 24 → quit → interface Vlan-interface2 → ip address 10.1.1.2 24",
+   "expect": "overlaps with another interface",
+   "actual": "This subnet overlaps with another interface!",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [
+    "未翻译（只有英文，没有中文说明）",
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": true,
+   "accurate": true,
+   "actionable": false
+  },
+  {
+   "id": "CS-01",
+   "area": "命令行·思科",
+   "why": "拼错命令",
+   "trigger": "enable → foobar",
+   "expect": "% (Invalid input|Unrecognized command)",
+   "actual": "        ^ ⏎ % Invalid input detected at '^' marker. ⏎ // 提示：这里写错了，或者这条命令不在当前模式下用。输入 ? 看能用哪些命令。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "CS-02",
+   "area": "命令行·思科",
+   "why": "命令没写完",
+   "trigger": "enable → show",
+   "expect": "% Incomplete command",
+   "actual": "% Incomplete command. ⏎ // 提示：命令没写完，后面加个空格和 ? 看还要什么参数。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "CS-03",
+   "area": "命令行·思科",
+   "why": "缩写有歧义",
+   "trigger": "enable → c",
+   "expect": "% Ambiguous command",
+   "actual": "% Incomplete command. ⏎ // 提示：命令没写完，后面加个空格和 ? 看还要什么参数。",
+   "where": "命令行输出",
+   "pass": false,
+   "flags": [
+    "与预期不符"
+   ],
+   "clear": true,
+   "accurate": false,
+   "actionable": true
+  },
+  {
+   "id": "CS-04",
+   "area": "命令行·思科",
+   "why": "接口名不存在",
+   "trigger": "enable → configure terminal → interface Foo0/0",
+   "expect": "%Invalid interface|% Invalid input",
+   "actual": "                          ^ ⏎ % Invalid input detected at '^' marker. ⏎ // 提示：这里写错了，或者这条命令不在当前模式下用。输入 ? 看能用哪些命令。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "CS-05",
+   "area": "命令行·思科",
+   "why": "用户模式进配置模式（没 enable）",
+   "trigger": "configure terminal",
+   "expect": "% Invalid input|%",
+   "actual": "        ^ ⏎ % Invalid input detected at '^' marker. ⏎ // 提示：这里写错了，或者这条命令不在当前模式下用。输入 ? 看能用哪些命令。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "CS-06",
+   "area": "命令行·思科",
+   "why": "同网段冲突",
+   "trigger": "enable → configure terminal → interface GigabitEthernet0/0/0 → ip address 10.1.1.1 255.255.255.0 → exit → interface GigabitEthernet0/0/1 → ip address 10.1.1.5 255.255.255.0",
+   "expect": "overlaps with GigabitEthernet0\\/0\\/0",
+   "actual": "% 10.1.1.0 overlaps with GigabitEthernet0/0/0",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [
+    "未翻译（只有英文，没有中文说明）",
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": true,
+   "accurate": true,
+   "actionable": false
+  },
+  {
+   "id": "CS-07",
+   "area": "命令行·思科",
+   "why": "非法下一跳",
+   "trigger": "enable → configure terminal → ip route 1.1.1.0 255.255.255.0 0.0.0.0",
+   "expect": "%Invalid next hop|%",
+   "actual": "",
+   "where": "命令行输出",
+   "pass": false,
+   "flags": [
+    "与预期不符",
+    "无提示（静默）"
+   ],
+   "clear": false,
+   "accurate": false,
+   "actionable": false
+  },
+  {
+   "id": "CS-08",
+   "area": "命令行·思科",
+   "why": "用网络号当地址",
+   "trigger": "enable → configure terminal → interface GigabitEthernet0/0/1 → ip address 10.2.2.0 255.255.255.0",
+   "expect": "Bad mask",
+   "actual": "Bad mask /24 for address 10.2.2.0",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [
+    "未翻译（只有英文，没有中文说明）",
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": true,
+   "accurate": true,
+   "actionable": false
+  },
+  {
+   "id": "PC-01",
+   "area": "命令行·电脑",
+   "why": "拼错命令",
+   "trigger": "foobar",
+   "expect": "不是内部或外部命令|not recognized|不认识|Unknown|未知",
+   "actual": "     ^ ⏎ Error: Unrecognized command found at '^' position. ⏎ // 提示：命令不认识 —— 可能拼错了，或者这个命令不在当前视图下用。输入 ? 看能用哪些命令。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "PC-02",
+   "area": "命令行·电脑",
+   "why": "没配 IP 就 ping",
+   "trigger": "ping 1.1.1.1",
+   "expect": "失败原因|未配置|没有配置|General failure|unreachable/",
+   "actual": "Pinging 1.1.1.1 with 32 bytes of data: ⏎ Request timed out. ⏎ Request timed out. ⏎ Request timed out. ⏎ Request timed out. ⏎ Ping statistics for 1.1.1.1: ⏎     Packets: Sent = 4, Received = 0, Lost = 4 (100% loss), ⏎ 失败原因：源设备未配置 IP 地址",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "PC-03",
+   "area": "命令行·电脑",
+   "why": "没有 DHCP 服务器",
+   "trigger": "ipconfig /renew",
+   "expect": "DHCP|没有找到",
+   "actual": "DHCP 请求失败：没有找到可用的 DHCP 服务器。 ⏎ 请检查：① 服务器是否执行 dhcp enable ② 是否创建 ip pool ③ 三层接口是否配置 dhcp select global ④ 链路与 VLAN 是否正确。 ⏎ 跨网段的话还要配中继：网关接口下 dhcp select relay + dhcp relay server-ip <服务器地址>。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "PC-04",
+   "area": "命令行·电脑",
+   "why": "非法地址",
+   "trigger": "ping 999.1.1.1",
+   "expect": "无效|invalid|could not find|找不到|不是合法|Ping request could not find/",
+   "actual": "Pinging 999.1.1.1 with 32 bytes of data: ⏎ Request timed out. ⏎ Request timed out. ⏎ Request timed out. ⏎ Request timed out. ⏎ Ping statistics for 999.1.1.1: ⏎     Packets: Sent = 4, Received = 0, Lost = 4 (100% loss), ⏎ 失败原因：源设备未配置 IP 地址",
+   "where": "命令行输出",
+   "pass": false,
+   "flags": [
+    "与预期不符"
+   ],
+   "clear": true,
+   "accurate": false,
+   "actionable": true
+  },
+  {
+   "id": "PC-05",
+   "area": "命令行·电脑",
+   "why": "没配 DNS 就 ping 域名",
+   "trigger": "ping www.lab.cn",
+   "expect": "could not find host|DNS|找不到|无法解析/",
+   "actual": "Pinging www.lab.cn with 32 bytes of data: ⏎ Request timed out. ⏎ Request timed out. ⏎ Request timed out. ⏎ Request timed out. ⏎ Ping statistics for www.lab.cn: ⏎     Packets: Sent = 4, Received = 0, Lost = 4 (100% loss), ⏎ 失败原因：源设备未配置 IP 地址",
+   "where": "命令行输出",
+   "pass": false,
+   "flags": [
+    "与预期不符"
+   ],
+   "clear": true,
+   "accurate": false,
+   "actionable": true
+  },
+  {
+   "id": "LX-01",
+   "area": "命令行·Linux",
+   "why": "拼错命令",
+   "trigger": "foobar",
+   "expect": "command not found",
+   "actual": "bash: foobar: command not found ⏎ // 输入 help 看这台服务器支持哪些命令",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "LX-02",
+   "area": "命令行·Linux",
+   "why": "读不存在的文件",
+   "trigger": "cat /nope",
+   "expect": "No such file",
+   "actual": "cat: /nope: No such file or directory",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": true,
+   "accurate": true,
+   "actionable": false
+  },
+  {
+   "id": "LX-03",
+   "area": "命令行·Linux",
+   "why": "启动不存在的服务",
+   "trigger": "systemctl start nope",
+   "expect": "not found|Failed",
+   "actual": "Failed to start nope: Unit nope.service not found. ⏎ // 提示：这台服务器上的服务是 httpd（Web）、named（DNS）、vsftpd（FTP）。",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": true,
+   "accurate": true,
+   "actionable": false
+  },
+  {
+   "id": "NET-01",
+   "area": "ping 失败原因",
+   "why": "没有路由",
+   "trigger": "ping 192.168.2.10",
+   "expect": "失败原因：",
+   "actual": "Pinging 192.168.2.10 with 32 bytes of data: ⏎ Request timed out. ⏎ Request timed out. ⏎ Request timed out. ⏎ Request timed out. ⏎ Ping statistics for 192.168.2.10: ⏎     Packets: Sent = 4, Received = 0, Lost = 4 (100% loss), ⏎ 失败原因：R1 上没有到达 192.168.2.10 的路由（检查静态 / 动态路由是否配全，回程方向也要配）",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "NET-02",
+   "area": "ping 失败原因",
+   "why": "ACL 拒绝",
+   "trigger": "ping 192.168.2.100",
+   "expect": "ACL",
+   "actual": "Pinging 192.168.2.100 with 32 bytes of data: ⏎ Request timed out. ⏎ Request timed out. ⏎ Request timed out. ⏎ Request timed out. ⏎ Ping statistics for 192.168.2.100: ⏎     Packets: Sent = 4, Received = 0, Lost = 4 (100% loss), ⏎ 失败原因：ACL 3000 拒绝了该流量 (192.168.1.10 -> 192.168.2.100)",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": true,
+   "accurate": true,
+   "actionable": false
+  },
+  {
+   "id": "NET-03",
+   "area": "ping 失败原因",
+   "why": "Trunk 没放行 VLAN",
+   "trigger": "ping 192.168.1.20",
+   "expect": "VLAN|Trunk|trunk|放行",
+   "actual": "Pinging 192.168.1.20 with 32 bytes of data: ⏎ Request timed out. ⏎ Request timed out. ⏎ Request timed out. ⏎ Request timed out. ⏎ Ping statistics for 192.168.1.20: ⏎     Packets: Sent = 4, Received = 0, Lost = 4 (100% loss), ⏎ 失败原因：PC1(192.168.1.10/24) 和 192.168.1.20 在同一网段，属于直连访问、不经过网关 —— 查两点之间的线缆，以",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "NET-04",
+   "area": "ping 失败原因",
+   "why": "防火墙接口没加区域",
+   "trigger": "ping 10.1.1.10",
+   "expect": "安全区域|zone/",
+   "actual": "Pinging 10.1.1.10 with 32 bytes of data: ⏎ Request timed out. ⏎ Request timed out. ⏎ Request timed out. ⏎ Request timed out. ⏎ Ping statistics for 10.1.1.10: ⏎     Packets: Sent = 4, Received = 0, Lost = 4 (100% loss), ⏎ 失败原因：FW1 的出接口 GE1/0/0 不属于任何安全区域，报文被丢弃（先 firewall zone trust / untrust，再 add int",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "NET-05",
+   "area": "ping 失败原因",
+   "why": "OSPF 区域不一致",
+   "trigger": "ping 192.168.2.10",
+   "expect": "路由|OSPF|区域",
+   "actual": "Pinging 192.168.2.10 with 32 bytes of data: ⏎ Request timed out. ⏎ Request timed out. ⏎ Request timed out. ⏎ Request timed out. ⏎ Ping statistics for 192.168.2.10: ⏎     Packets: Sent = 4, Received = 0, Lost = 4 (100% loss), ⏎ 失败原因：R1 上没有到达 192.168.2.10 的路由（检查静态 / 动态路由是否配全，回程方向也要配）",
+   "where": "命令行输出",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "UI-01",
+   "area": "界面·图库",
+   "why": "空画布保存",
+   "trigger": "空画布保存",
+   "expect": "画布是空的，先搭点东西再保存",
+   "actual": "画布是空的，先搭点东西再保存",
+   "where": "提示条（toast）",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "UI-02",
+   "area": "界面·图库",
+   "why": "图库为空时全部导出",
+   "trigger": "图库为空时全部导出",
+   "expect": "图库里还没有拓扑",
+   "actual": "图库里还没有拓扑",
+   "where": "提示条（toast）",
+   "pass": true,
+   "flags": [
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": true,
+   "accurate": true,
+   "actionable": false
+  },
+  {
+   "id": "UI-03",
+   "area": "界面·图库",
+   "why": "浏览器存储满",
+   "trigger": "浏览器存储满",
+   "expect": "浏览器存储满了",
+   "actual": "浏览器存储满了：先导出几个拓扑再删掉",
+   "where": "提示条（toast）",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "UI-04",
+   "area": "界面·图库",
+   "why": "打开损坏的拓扑",
+   "trigger": "打开损坏的拓扑",
+   "expect": "读不出来|打开出错",
+   "actual": "（未捕获异常：Cannot read properties of undefined (reading 'find')）",
+   "where": "无（异常抛到浏览器控制台）",
+   "pass": false,
+   "flags": [
+    "与预期不符",
+    "原始 / 内部样式",
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": false,
+   "accurate": false,
+   "actionable": false
+  },
+  {
+   "id": "UI-05",
+   "area": "界面·导入",
+   "why": "拓扑文件选成乱码",
+   "trigger": "拓扑文件选成乱码",
+   "expect": "没找到能识别|读不出|不是拓扑文件",
+   "actual": "导入完成，有部分命令未生效",
+   "where": "提示条（toast）",
+   "pass": false,
+   "flags": [
+    "与预期不符",
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": true,
+   "accurate": false,
+   "actionable": false
+  },
+  {
+   "id": "UI-06",
+   "area": "界面·导入",
+   "why": "导入空配置",
+   "trigger": "导入空配置",
+   "expect": "文件里没找到能识别的配置",
+   "actual": "文件里没找到能识别的配置。请选「导出配置」生成的文件，或设备的 display current-configuration 文本。",
+   "where": "返回值（界面另行显示）",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "UI-07",
+   "area": "界面·导入",
+   "why": "配置缺「设备：名字（型号）」表头",
+   "trigger": "配置缺「设备：名字（型号）」表头",
+   "expect": "表头",
+   "actual": "这份配置没有「设备：名字（型号）」表头，不知道该配到哪台设备。先双击打开那台设备再导入，或在设备命令行上方点「导入配置」。",
+   "where": "返回值（界面另行显示）",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "UI-08",
+   "area": "界面·连线",
+   "why": "接到已占用的口",
+   "trigger": "接到已占用的口",
+   "expect": "已被占用|已经连着线|占用",
+   "actual": "Router 的 GigabitEthernet0/0/0 已被占用",
+   "where": "返回值（界面另行显示）",
+   "pass": true,
+   "flags": [
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": true,
+   "accurate": true,
+   "actionable": false
+  },
+  {
+   "id": "UI-09",
+   "area": "界面·实验",
+   "why": "没有成品配置的实验点一键载入",
+   "trigger": "没有成品配置的实验点一键载入",
+   "expect": "这个实验没有成品配置",
+   "actual": "这个实验没有成品配置",
+   "where": "返回值（界面另行显示）",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  },
+  {
+   "id": "UI-11",
+   "area": "界面·工具条",
+   "why": "空画布点「导出配置」",
+   "trigger": "空画布点「导出配置」",
+   "expect": "当前没有设备可导出",
+   "actual": "当前没有设备可导出",
+   "where": "提示条（toast）",
+   "pass": true,
+   "flags": [
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": true,
+   "accurate": true,
+   "actionable": false
+  },
+  {
+   "id": "UI-12",
+   "area": "界面·设备",
+   "why": "设备详情里把名字清空保存",
+   "trigger": "设备详情里把名字清空保存",
+   "expect": "设备名不能为空",
+   "actual": "设备名不能为空",
+   "where": "提示条（toast）",
+   "pass": true,
+   "flags": [
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": true,
+   "accurate": true,
+   "actionable": false
+  },
+  {
+   "id": "UI-13",
+   "area": "界面·设备",
+   "why": "设备名带空格",
+   "trigger": "设备名带空格",
+   "expect": "设备名不能有空格",
+   "actual": "设备名不能有空格（真机 sysname / hostname 也不允许）",
+   "where": "提示条（toast）",
+   "pass": true,
+   "flags": [
+    "无下一步（没说该怎么做）"
+   ],
+   "clear": true,
+   "accurate": true,
+   "actionable": false
+  },
+  {
+   "id": "UI-10",
+   "area": "界面·图库",
+   "why": "空画布、空名字保存",
+   "trigger": "空画布、空名字保存",
+   "expect": "画布是空的",
+   "actual": "画布是空的，先搭点东西再保存",
+   "where": "提示条（toast）",
+   "pass": true,
+   "flags": [],
+   "clear": true,
+   "accurate": true,
+   "actionable": true
+  }
+ ],
+ "inventory": [
+  {
+   "kind": "界面提示（toast bad）",
+   "text": "res.message",
+   "line": 18854,
+   "checked": false
+  },
+  {
+   "kind": "界面提示（toast bad）",
+   "text": "`${dev.hostname} 的 ${port.name} 已被占用`",
+   "line": 18913,
+   "checked": true
+  },
+  {
+   "kind": "界面提示（toast bad）",
+   "text": "'当前没有设备可导出'",
+   "line": 21290,
+   "checked": true
+  },
+  {
+   "kind": "界面提示（toast bad）",
+   "text": "`导出自检：${n} 处和真机写法不一致，上真机前请看 README「上真机前核对清单」`",
+   "line": 21312,
+   "checked": false
+  },
+  {
+   "kind": "界面提示（toast bad）",
+   "text": "'文件读取失败'",
+   "line": 21331,
+   "checked": false
+  },
+  {
+   "kind": "界面提示（toast bad）",
+   "text": "'浏览器存储满了：先导出几个拓扑再删掉'",
+   "line": 22397,
+   "checked": true
+  },
+  {
+   "kind": "界面提示（toast bad）",
+   "text": "'拓扑保存失败：' + (tx.error && tx.error.message)",
+   "line": 22407,
+   "checked": false
+  },
+  {
+   "kind": "界面提示（toast bad）",
+   "text": "'拓扑保存失败：' + e.message",
+   "line": 22408,
+   "checked": false
+  },
+  {
+   "kind": "界面提示（toast bad）",
+   "text": "'画布是空的，先搭点东西再保存'",
+   "line": 22474,
+   "checked": true
+  },
+  {
+   "kind": "界面提示（toast bad）",
+   "text": "'这份拓扑读不出来'",
+   "line": 22499,
+   "checked": false
+  },
+  {
+   "kind": "界面提示（toast bad）",
+   "text": "'图库里还没有拓扑'",
+   "line": 22552,
+   "checked": true
+  },
+  {
+   "kind": "界面提示（toast bad）",
+   "text": "'画布是空的'",
+   "line": 22554,
+   "checked": true
+  },
+  {
+   "kind": "界面提示（toast bad）",
+   "text": "t.name + ' 打开出错：' + e.message",
+   "line": 23037,
+   "checked": false
+  },
+  {
+   "kind": "界面提示（toast bad）",
+   "text": "p.name + ' 已经连着线了，先删线或换个口'",
+   "line": 23181,
+   "checked": false
+  },
+  {
+   "kind": "界面提示（toast bad）",
+   "text": "'设备名不能为空'",
+   "line": 23580,
+   "checked": true
+  },
+  {
+   "kind": "界面提示（toast bad）",
+   "text": "'设备名不能有空格（真机 sysname / hostname 也不允许）'",
+   "line": 23581,
+   "checked": true
+  },
+  {
+   "kind": "界面提示（toast bad）",
+   "text": "'拓扑图库不可用'",
+   "line": 23608,
+   "checked": false
+  },
+  {
+   "kind": "界面提示（toast bad）",
+   "text": "c.msg || '图片不能用'",
+   "line": 31677,
+   "checked": false
+  },
+  {
+   "kind": "界面提示（toast bad）",
+   "text": "x.msg",
+   "line": 31678,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: ${kind}${needsCommand ?",
+   "line": 4939,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: The specified IP address is invalid.",
+   "line": 4963,
+   "checked": true
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: The specified address conflicts with another address.",
+   "line": 4980,
+   "checked": true
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: The VLAN does not exist.",
+   "line": 5680,
+   "checked": true
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: The Eth-Trunk${idArg} does not exist.",
+   "line": 5939,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: OSPF is not enabled.",
+   "line": 5986,
+   "checked": true
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: RIP is not enabled.",
+   "line": 6109,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: The pool ${name} does not exist.",
+   "line": 6187,
+   "checked": true
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: The IP pool does not exist.",
+   "line": 6187,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: The ACL does not exist.",
+   "line": 6237,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: The interface Vlanif${iface.vlanId} does not exist.",
+   "line": 6447,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: The interface Eth-Trunk${iface.trunkId} does not exist.",
+   "line": 6452,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: ACL ${id} does not exist.",
+   "line": 8081,
+   "checked": true
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: IKE peer ${name} does not exist.",
+   "line": 8089,
+   "checked": true
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: IPsec proposal ${name} does not exist.",
+   "line": 8096,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: The saved configuration file does not exist.",
+   "line": 8248,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: IPv6 is not enabled.",
+   "line": 8436,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: Connection lost.",
+   "line": 8584,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: The user is not allowed to use telnet service.",
+   "line": 8601,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: Authentication fail.",
+   "line": 8609,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: Failed to connect to the remote host.",
+   "line": 8761,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: The server does not support telnet.",
+   "line": 8770,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: The default VLAN cannot be deleted.",
+   "line": 8935,
+   "checked": true
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: VLAN ${usedVlans.join(",
+   "line": 8947,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: The sub-interface is not supported on a layer 2 switch.",
+   "line": 8981,
+   "checked": true
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: Eth-Trunk${iface.trunkId} does not exist.",
+   "line": 9028,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: This is a layer 2 switch, RIP is not supported.",
+   "line": 9240,
+   "checked": true
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: IPsec policy ${polName ||",
+   "line": 9364,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: Unrecognized command found at",
+   "line": 9389,
+   "checked": true
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: Please renew the default configurations.",
+   "line": 9399,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: Wrong parameter found at \\",
+   "line": 9455,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: ACL ${aclId} does not exist.",
+   "line": 9613,
+   "checked": true
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: NAT address-group ${ag} does not exist.",
+   "line": 9683,
+   "checked": true
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: Incomplete command found at \\",
+   "line": 14137,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: Unrecognized command found at \\",
+   "line": 14139,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: Can\\",
+   "line": 16883,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: Incomplete command found at",
+   "line": 27903,
+   "checked": true
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: Ambiguous command found at",
+   "line": 27905,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: Wrong parameter found at",
+   "line": 27907,
+   "checked": true
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: Too many parameters found at",
+   "line": 27909,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: ACL {acl} does not exist.",
+   "line": 27917,
+   "checked": true
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: The specified IP address conflicts with another address.",
+   "line": 27919,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: Can not connect to the remote host.",
+   "line": 27945,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: The",
+   "line": 29715,
+   "checked": true
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: The value-added security service is unavailable because the license",
+   "line": 29718,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: The file name is invalid. The extension must be .zip or .cfg.",
+   "line": 30570,
+   "checked": false
+  },
+  {
+   "kind": "命令行 Error:（华为 / 华三）",
+   "text": "Error: The file does not exist.",
+   "line": 30571,
+   "checked": false
+  },
+  {
+   "kind": "命令行 %（思科 / 华三）",
+   "text": "%Error opening",
+   "line": 12526,
+   "checked": false
+  },
+  {
+   "kind": "命令行 %（思科 / 华三）",
+   "text": "%Invalid next hop address (it\\",
+   "line": 13085,
+   "checked": false
+  },
+  {
+   "kind": "命令行 %（思科 / 华三）",
+   "text": "% Ambiguous command:",
+   "line": 13686,
+   "checked": false
+  },
+  {
+   "kind": "命令行 %（思科 / 华三）",
+   "text": "% Incomplete command.",
+   "line": 13687,
+   "checked": true
+  },
+  {
+   "kind": "命令行 %（思科 / 华三）",
+   "text": "% Invalid input detected at \\",
+   "line": 13691,
+   "checked": false
+  },
+  {
+   "kind": "命令行 %（思科 / 华三）",
+   "text": "% Bad secrets",
+   "line": 13743,
+   "checked": false
+  },
+  {
+   "kind": "命令行 %（思科 / 华三）",
+   "text": "%Invalid interface type and number",
+   "line": 15874,
+   "checked": false
+  },
+  {
+   "kind": "命令行 %（思科 / 华三）",
+   "text": "% Incomplete command found at \\",
+   "line": 16622,
+   "checked": false
+  },
+  {
+   "kind": "命令行 %（思科 / 华三）",
+   "text": "% Unrecognized command found at \\",
+   "line": 16622,
+   "checked": false
+  },
+  {
+   "kind": "命令行 %（思科 / 华三）",
+   "text": "% Ambiguous command found at \\",
+   "line": 16919,
+   "checked": false
+  },
+  {
+   "kind": "命令行 %（思科 / 华三）",
+   "text": "% Unrecognized command found at",
+   "line": 27901,
+   "checked": true
+  },
+  {
+   "kind": "命令行 %（思科 / 华三）",
+   "text": "% Invalid input detected at",
+   "line": 27901,
+   "checked": true
+  },
+  {
+   "kind": "命令行 %（思科 / 华三）",
+   "text": "% Incomplete command found at",
+   "line": 27903,
+   "checked": false
+  },
+  {
+   "kind": "命令行 %（思科 / 华三）",
+   "text": "% Ambiguous command found at",
+   "line": 27905,
+   "checked": false
+  },
+  {
+   "kind": "导入 / 操作结果 message",
+   "text": "文件里没找到能识别的配置。请选「导出配置」生成的文件，或设备的 display current-configuration 文本。",
+   "line": 10717,
+   "checked": true
+  },
+  {
+   "kind": "导入 / 操作结果 message",
+   "text": "这份配置没有「设备：名字（型号）」表头，不知道该配到哪台设备。先双击打开那台设备再导入，或在设备命令行上方点「导入配置」。",
+   "line": 10722,
+   "checked": true
+  },
+  {
+   "kind": "导入 / 操作结果 message",
+   "text": "${d.hostname || d.id} Eth-Trunk ${p.trunkId} 只有 ${b.active}/${b.total} 个成员在转发（${b.members.filter((m) => !m.up).map((m) => m.name).join('、')} down），带宽下降、没有冗余",
+   "line": 26278,
+   "checked": false
+  },
+  {
+   "kind": "ping 失败原因（动态生成）",
+   "text": "失败原因：<按网络状态生成>",
+   "line": 8296,
+   "checked": true
+  }
+ ]
+}

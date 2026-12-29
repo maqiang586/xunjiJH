@@ -1,0 +1,1590 @@
+{
+ "target": "/workspace/work/w82/dist/网络设备模拟器.html",
+ "repo": "/workspace/work/w82",
+ "summary": {
+  "total": 81,
+  "pass": 65,
+  "fail": 16,
+  "sections": 7,
+  "sectionsChecked": 5,
+  "helpCommands": 114,
+  "helpCommandsOk": 111
+ },
+ "byPart": {
+  "入口": {
+   "total": 10,
+   "pass": 6
+  },
+  "使用帮助": {
+   "total": 36,
+   "pass": 34
+  },
+  "顶栏 ? 面板": {
+   "total": 2,
+   "pass": 2
+  },
+  "命令速查": {
+   "total": 1,
+   "pass": 1
+  },
+  "功能覆盖": {
+   "total": 16,
+   "pass": 7
+  },
+  "仓库文档": {
+   "total": 16,
+   "pass": 15
+  }
+ },
+ "sections": [
+  {
+   "title": "四步上手",
+   "codes": 5,
+   "tree": 0,
+   "chars": 248,
+   "checked": true
+  },
+  {
+   "title": "视图是一级一级进入的",
+   "codes": 21,
+   "tree": 16,
+   "chars": 841,
+   "checked": true
+  },
+  {
+   "title": "命令行速查",
+   "codes": 154,
+   "tree": 0,
+   "chars": 4444,
+   "checked": true
+  },
+  {
+   "title": "画布操作 · 电脑",
+   "codes": 0,
+   "tree": 0,
+   "chars": 368,
+   "checked": false
+  },
+  {
+   "title": "画布操作 · 手机 / 平板（触摸）",
+   "codes": 0,
+   "tree": 0,
+   "chars": 299,
+   "checked": false
+  },
+  {
+   "title": "命令行的展开与收起",
+   "codes": 3,
+   "tree": 0,
+   "chars": 96,
+   "checked": true
+  },
+  {
+   "title": "配置的导出与导入",
+   "codes": 5,
+   "tree": 0,
+   "chars": 411,
+   "checked": true
+  }
+ ],
+ "rows": [
+  {
+   "note": "",
+   "part": "入口",
+   "id": "EN-01",
+   "topic": "顶栏最右「?」（#nexHelpBtn）",
+   "claim": "从主界面能到达并打开",
+   "method": "找元素 → 看是否被隐藏 → 点击 → 检查打开的内容",
+   "actual": "元素可见；点击后展开说明面板（8157 字）",
+   "pass": true
+  },
+  {
+   "note": "「更多 ⋯」按钮在当前屏宽下被隐藏（窄屏才显示）",
+   "part": "入口",
+   "id": "EN-02",
+   "topic": "顶栏「更多 ⋯」→「帮助」（#btnMore → moreMenu [data-act=help]）",
+   "claim": "从主界面能到达并打开",
+   "method": "找元素 → 看是否被隐藏 → 点击 → 检查打开的内容",
+   "actual": "元素存在但被隐藏（#btnMore display:none）；点击后打开「使用帮助」弹窗",
+   "pass": false
+  },
+  {
+   "note": "「更多 ⋯」按钮在当前屏宽下被隐藏（窄屏才显示）",
+   "part": "入口",
+   "id": "EN-03",
+   "topic": "顶栏「更多 ⋯」→「命令速查（华为/思科）」（#btnMore → #nexCheatMenu）",
+   "claim": "从主界面能到达并打开",
+   "method": "找元素 → 看是否被隐藏 → 点击 → 检查打开的内容",
+   "actual": "元素存在但被隐藏（#btnMore display:none）；点击后打开命令速查",
+   "pass": false
+  },
+  {
+   "note": "",
+   "part": "入口",
+   "id": "EN-04",
+   "topic": "左栏功能组「命令速查」按钮",
+   "claim": "从主界面能到达并打开",
+   "method": "找元素 → 看是否被隐藏 → 点击 → 检查打开的内容",
+   "actual": "元素可见；点击后打开命令速查",
+   "pass": true
+  },
+  {
+   "note": "记录：左栏「帮助」已按设计合并进顶栏「?」而隐藏，不算入口缺失",
+   "part": "入口",
+   "id": "EN-05",
+   "topic": "左栏功能组「帮助」（#btnHelp）",
+   "claim": "从主界面能到达并打开",
+   "method": "找元素 → 看是否被隐藏 → 点击 → 检查打开的内容",
+   "actual": "元素存在但被隐藏（#btnHelp display:none）；点击后打开帮助",
+   "pass": true
+  },
+  {
+   "note": "页面上没有 .tb-actions 容器，addButtons 没插入「速查 / 配置+备注」；宽屏下「配置+备注」只剩「更多 ⋯」菜单（窄屏）这一个入口",
+   "part": "入口",
+   "id": "EN-06",
+   "topic": "顶栏 .tb-actions 里的「速查」按钮（hark_ui addButtons 插入，only-wide）",
+   "claim": "从主界面能到达并打开",
+   "method": "找元素 → 看是否被隐藏 → 点击 → 检查打开的内容",
+   "actual": "页面上没有这个入口",
+   "pass": false
+  },
+  {
+   "note": "",
+   "part": "入口",
+   "id": "EN-07",
+   "topic": "「关于」页（UI.showAbout）",
+   "claim": "从主界面能到达并打开",
+   "method": "找元素 → 看是否被隐藏 → 点击 → 检查打开的内容",
+   "actual": "页面上没有这个入口",
+   "pass": false
+  },
+  {
+   "note": "",
+   "part": "入口",
+   "id": "EN-08",
+   "topic": "宽屏下帮助总入口",
+   "claim": "至少有一个可见、能打开的帮助入口",
+   "method": "汇总 EN-01 / 02 / 05",
+   "actual": "可用：顶栏最右「?」（#nexHelpBtn）；左栏功能组「帮助」（#btnHelp）",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "入口",
+   "id": "EN-09",
+   "topic": "命令行里输入 ?",
+   "claim": "列出当前视图可用命令",
+   "method": "R1 用户视图执行 ?",
+   "actual": "28 行，前两行： /   ---- 当前视图路径：用户视图 ----",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "入口",
+   "id": "EN-10",
+   "topic": "「关于」页内容",
+   "claim": "版本号与程序一致",
+   "method": "直接调用 UI.showAbout，比对 UI.version",
+   "actual": "UI.version=2.3.3；关于页含该版本号",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CMD-1",
+   "topic": "四步上手",
+   "claim": "章节里写的 2 条命令都能用",
+   "method": "每条在 AR6121 / S5700 / S3700 / USG6000V / PC 的常用视图里试，任一处认得就算能用",
+   "actual": "2/2 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CMD-2",
+   "topic": "视图是一级一级进入的",
+   "claim": "章节里写的 3 条命令都能用",
+   "method": "每条在 AR6121 / S5700 / S3700 / USG6000V / PC 的常用视图里试，任一处认得就算能用",
+   "actual": "3/3 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CMD-3",
+   "topic": "命令行速查",
+   "claim": "章节里写的 109 条命令都能用",
+   "method": "每条在 AR6121 / S5700 / S3700 / USG6000V / PC 的常用视图里试，任一处认得就算能用",
+   "actual": "106/109 认得；不认：security acl；未判定 2（vrrp vrid 1 priority 120；vrrp vrid 1 preempt-mode）",
+   "pass": false
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "TREE-[SW1]",
+   "topic": "视图是一级一级进入的",
+   "claim": "敲「system-view」后提示符是 [SW1]",
+   "method": "S5700（改名 SW1）：system-view",
+   "actual": "提示符 [SW1]",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "TREE-[SW1-vlan10]",
+   "topic": "视图是一级一级进入的",
+   "claim": "敲「vlan 10」后提示符是 [SW1-vlan10]",
+   "method": "S5700（改名 SW1）：system-view → vlan 10",
+   "actual": "提示符 [SW1-vlan10]",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "TREE-[SW1-Ethernet0/0/1]",
+   "topic": "视图是一级一级进入的",
+   "claim": "敲「interface E0/0/1」后提示符是 [SW1-Ethernet0/0/1]",
+   "method": "S3700（改名 SW1）：system-view → interface E0/0/1",
+   "actual": "提示符 [SW1-Ethernet0/0/1]",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "TREE-[SW1-Vlanif10]",
+   "topic": "视图是一级一级进入的",
+   "claim": "敲「interface Vlanif10」后提示符是 [SW1-Vlanif10]",
+   "method": "S5700（改名 SW1）：system-view → interface Vlanif10",
+   "actual": "提示符 [SW1-Vlanif10]",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "TREE-[R1-GigabitEthernet0/0/0.10]",
+   "topic": "视图是一级一级进入的",
+   "claim": "敲「interface GE0/0/0.10」后提示符是 [R1-GigabitEthernet0/0/0.10]",
+   "method": "AR6121（改名 R1）：system-view → interface GE0/0/0.10",
+   "actual": "提示符 [R1-GigabitEthernet0/0/0.10]",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "TREE-[R1-ui-vty0-4]",
+   "topic": "视图是一级一级进入的",
+   "claim": "敲「user-interface vty 0 4」后提示符是 [R1-ui-vty0-4]",
+   "method": "AR6121（改名 R1）：system-view → user-interface vty 0 4",
+   "actual": "提示符 [R1-ui-vty0-4]",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "TREE-[R1-aaa]",
+   "topic": "视图是一级一级进入的",
+   "claim": "敲「aaa」后提示符是 [R1-aaa]",
+   "method": "AR6121（改名 R1）：system-view → aaa",
+   "actual": "提示符 [R1-aaa]",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "TREE-[SW1-port-group]",
+   "topic": "视图是一级一级进入的",
+   "claim": "敲「interface range GigabitEthernet0/0/1 to GigabitEthernet0/0/5」后提示符是 [SW1-port-group]",
+   "method": "S5700（改名 SW1）：system-view → interface range GigabitEthernet0/0/1 to GigabitEthernet0/0/5",
+   "actual": "提示符 [SW1-port-group]",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "TREE-[SW1-acl-adv-3000]",
+   "topic": "视图是一级一级进入的",
+   "claim": "敲「acl number 3000」后提示符是 [SW1-acl-adv-3000]",
+   "method": "S5700（改名 SW1）：system-view → acl number 3000",
+   "actual": "提示符 [SW1-acl-adv-3000]",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "TREE-[SW1-ospf-1]",
+   "topic": "视图是一级一级进入的",
+   "claim": "敲「ospf 1」后提示符是 [SW1-ospf-1]",
+   "method": "S5700（改名 SW1）：system-view → ospf 1",
+   "actual": "提示符 [SW1-ospf-1]",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "TREE-[SW1-rip-1]",
+   "topic": "视图是一级一级进入的",
+   "claim": "敲「rip 1」后提示符是 [SW1-rip-1]",
+   "method": "S5700（改名 SW1）：system-view → rip 1",
+   "actual": "提示符 [SW1-rip-1]",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "TREE-[FW1-zone-trust]",
+   "topic": "视图是一级一级进入的",
+   "claim": "敲「firewall zone trust」后提示符是 [FW1-zone-trust]",
+   "method": "USG6000V（改名 FW1）：system-view → firewall zone trust",
+   "actual": "提示符 [FW1-zone-trust]",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "TREE-[FW1-policy-security]",
+   "topic": "视图是一级一级进入的",
+   "claim": "敲「security-policy」后提示符是 [FW1-policy-security]",
+   "method": "USG6000V（改名 FW1）：system-view → security-policy",
+   "actual": "提示符 [FW1-policy-security]",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "TREE-[FW1-policy-security-rule-allow-icmp]",
+   "topic": "视图是一级一级进入的",
+   "claim": "敲「rule name allow-icmp」后提示符是 [FW1-policy-security-rule-allow-icmp]",
+   "method": "USG6000V（改名 FW1）：system-view → security-policy → rule name allow-icmp",
+   "actual": "提示符 [FW1-policy-security-rule-allow-icmp]",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "TREE-[SW1-ospf-1-area-0.0.0.0]",
+   "topic": "视图是一级一级进入的",
+   "claim": "敲「area 0」后提示符是 [SW1-ospf-1-area-0.0.0.0]",
+   "method": "S5700（改名 SW1）：system-view → ospf 1 → area 0",
+   "actual": "提示符 [SW1-ospf-1-area-0.0.0.0]",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CL-01",
+   "topic": "四步上手",
+   "claim": "1. 点左侧「设备库」里的设备，把它加到画布上",
+   "method": "看左侧设备库（#palette）开机时是否可见",
+   "actual": "#palette display=flex",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CL-02",
+   "topic": "四步上手",
+   "claim": "4. 双击 PC 输入 ip 192.168.10.1 24 配地址",
+   "method": "看双击 PC 打开的是命令行还是电脑桌面（NEX_PC）",
+   "actual": "有电脑桌面模块（NEX_PC）：双击 PC 先进桌面，需再点「⌨ 命令提示符」才能输入（与试用路径第二批网页走查一致）",
+   "pass": false
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CL-03",
+   "topic": "四步上手",
+   "claim": "打不全命令？电脑上按 Tab",
+   "method": "命令输入框 #cmd 填 sys，按 Tab",
+   "actual": "补全为「system-view 」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CL-04",
+   "topic": "视图是一级一级进入的",
+   "claim": "quit 只退回上一层：area 0 里 quit 回 [SW1-ospf-1]",
+   "method": "S5700 改名 SW1：system-view → ospf 1 → area 0 → quit",
+   "actual": "提示符 [SW1-ospf-1]",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CL-05",
+   "topic": "视图是一级一级进入的",
+   "claim": "return 一步直接回到用户视图 <SW1>",
+   "method": "在 area 0 里 return",
+   "actual": "提示符 <SW1>",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CL-06",
+   "topic": "视图是一级一级进入的",
+   "claim": "vlan 10 之后要 quit 才能敲 interface——在 VLAN 视图里敲 interface 会报错",
+   "method": "S5700：system-view → vlan 10 → interface GigabitEthernet0/0/1",
+   "actual": "报错：Error: Unrecognized command found at '^' position.",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CL-07",
+   "topic": "视图是一级一级进入的",
+   "claim": "输入 ?，第一行会显示完整的视图路径",
+   "method": "area 0 里执行 ?，看第一行",
+   "actual": "第一行：  ---- 当前视图路径：系统视图  ›  OSPF 视图  ›  OSPF 区域视图 ----",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CL-08",
+   "topic": "命令行速查",
+   "claim": "save 会先问 Are you sure to continue? (y/n) 再问文件名，直接回车用默认的 vrpcfg.zip",
+   "method": "AR6121：save → y → 回车",
+   "actual": "save→「The current configuration will be written to the device. // 当前配置将写入设备（」；y→「Info: Please input the file name(*.cfg, *.zip)[vrpcfg.zip]: // 输入保存的文件」；回车→「Now saving the current configuration to the slot 0. // 正在保存配」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CL-09",
+   "topic": "命令行速查",
+   "claim": "报错怎么读：vlan 9999 的 ^ 会指在 9999 下面",
+   "method": "S5700 系统视图 vlan 9999，比 ^ 的列和 9999 的列",
+   "actual": "^ 在第 14 列；「9999」在第 14（含提示符）或 5（不含）列",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CL-10",
+   "topic": "命令行速查",
+   "claim": "静态路由：下一跳当前不可达时，路由表里那条的 Flags 只有 R 没有 D，并在表下面列出来",
+   "method": "AR6121：ip route-static 9.9.9.0 24 10.99.99.2（下一跳不可达）→ display ip routing-table",
+   "actual": "9.9.9.0/24  Static  60   0           R   10.99.99.2      -",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CL-11",
+   "topic": "命令行速查",
+   "claim": "RIP：缺省是 version 1，只配一端 version 2 会永远没邻居",
+   "method": "AR6121：rip 1 → display this，看是否没有 version 2（缺省 v1）",
+   "actual": "# / rip 1 / # / return",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CL-12",
+   "topic": "命令行速查",
+   "claim": "单臂路由：少 arp broadcast enable ping 不通",
+   "method": "排错实验 fault-arp（子接口缺 arp broadcast enable）：PC1 ping 192.168.20.10",
+   "actual": "不通；失败原因：R1 的 GigabitEthernet0/0/2.20 没有开 arp broadcast enable，子接口无法发起 ARP，报文发不出去 ",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CL-13",
+   "topic": "命令行速查",
+   "claim": "IPv6：先全局 ipv6（不执行这步接口地址不生效）",
+   "method": "AR6121：不执行全局 ipv6，接口下 ipv6 address，看提示与 display ipv6 interface brief",
+   "actual": "配地址时：// 提示：还没在系统视图执行 ipv6（全局开启 IPv6），接口地址配了也不会生效。 # 备注：给接口配 IPv6 地址；brief：没有该地址",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CL-14",
+   "topic": "配置的导出与导入",
+   "claim": "导出配置生成一个 .txt：开头是拓扑段，后面是每台设备的 running-config",
+   "method": "载入 static 实验，点工具条「导出配置」，看下载文件名与内容",
+   "actual": "文件「网络拓扑与配置_2026-12-29.txt」；@topology 在 133，第一段「设备：」在 694",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CL-15",
+   "topic": "配置的导出与导入",
+   "claim": "重复导入不会翻倍 —— 同名设备复用、已经连好的线跳过",
+   "method": "导出后在同一画布连导入两次，比设备数与连线数",
+   "actual": "设备 6 → 6；连线 5 → 5",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CL-16",
+   "topic": "配置的导出与导入",
+   "claim": "导入结束会弹一份报告，逐台列出「18/18 条生效」",
+   "method": "导入后读弹窗",
+   "actual": "7/7 条生效；7/7 条生效；1/1 条生效",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CL-17",
+   "topic": "命令行的展开与收起",
+   "claim": "快捷键 Ctrl + ` 收起 / 展开命令行，收起不会丢掉会话",
+   "method": "打开 R1 命令行 → 按 Ctrl+` 两次，看面板状态与标签页",
+   "actual": "#term class：「term open」→「term」→「term open」；标签页 1 → 1",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "使用帮助",
+   "id": "CL-18",
+   "topic": "命令行速查",
+   "claim": "↑ ↓ 翻历史命令",
+   "method": "命令框输入 display version 回车，再按 ↑",
+   "actual": "↑ 后输入框为「display version」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "顶栏 ? 面板",
+   "id": "CL-19",
+   "topic": "顶栏「?」面板",
+   "claim": "点一下展开说明，再点一下收起（Esc 也收起）",
+   "method": "点 #nexHelpBtn 两次；再点开后按 Esc",
+   "actual": "点 1 次 展开；点 2 次 收起；Esc 收起",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "顶栏 ? 面板",
+   "id": "CL-20",
+   "topic": "顶栏「?」面板",
+   "claim": "内容 = 操作速览 + 原「使用帮助」正文（原文现取，不复制）",
+   "method": "比对面板文字是否包含「使用帮助」弹窗的各章节标题",
+   "actual": "章节 7 个都在；含操作速览",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "命令速查",
+   "id": "CL-21",
+   "topic": "命令速查",
+   "claim": "从命令库生成（华为 / 思科 / 备注），点一行填进输入框",
+   "method": "打开速查，数行数与 CMDLIB 条数，点第一行看输入框",
+   "actual": "速查 65 行（CMDLIB.cmds 139 条）；点第一行后输入框「display version」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "功能覆盖",
+   "id": "FEAT-1",
+   "topic": "拓扑图库（保存 / 打开 / 新建）",
+   "claim": "帮助里有说明",
+   "method": "在「使用帮助」弹窗与顶栏「?」面板文字里找关键词 /图库|拓扑库|另存/",
+   "actual": "有（顶栏 ? 面板）",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "功能覆盖",
+   "id": "FEAT-2",
+   "topic": "导出 / 导入拓扑文件 .nettopo.json",
+   "claim": "帮助里有说明",
+   "method": "在「使用帮助」弹窗与顶栏「?」面板文字里找关键词 /nettopo|拓扑文件/",
+   "actual": "两处都没有",
+   "pass": false
+  },
+  {
+   "note": "",
+   "part": "功能覆盖",
+   "id": "FEAT-3",
+   "topic": "导出 / 导入配置",
+   "claim": "帮助里有说明",
+   "method": "在「使用帮助」弹窗与顶栏「?」面板文字里找关键词 /导出配置|导入配置/",
+   "actual": "有（使用帮助、顶栏 ? 面板）",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "功能覆盖",
+   "id": "FEAT-4",
+   "topic": "实训实验与一键载入成品配置",
+   "claim": "帮助里有说明",
+   "method": "在「使用帮助」弹窗与顶栏「?」面板文字里找关键词 /实训|实验|成品配置/",
+   "actual": "有（使用帮助、顶栏 ? 面板）",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "功能覆盖",
+   "id": "FEAT-5",
+   "topic": "3D 视图",
+   "claim": "帮助里有说明",
+   "method": "在「使用帮助」弹窗与顶栏「?」面板文字里找关键词 /3D|三维/",
+   "actual": "两处都没有",
+   "pass": false
+  },
+  {
+   "note": "",
+   "part": "功能覆盖",
+   "id": "FEAT-6",
+   "topic": "连线故障模拟（crc / 断链等）",
+   "claim": "帮助里有说明",
+   "method": "在「使用帮助」弹窗与顶栏「?」面板文字里找关键词 /故障|crc|CRC/",
+   "actual": "两处都没有",
+   "pass": false
+  },
+  {
+   "note": "",
+   "part": "功能覆盖",
+   "id": "FEAT-7",
+   "topic": "连线质量（时延 / 抖动 / 丢包）",
+   "claim": "帮助里有说明",
+   "method": "在「使用帮助」弹窗与顶栏「?」面板文字里找关键词 /时延|抖动|丢包|连线质量/",
+   "actual": "两处都没有",
+   "pass": false
+  },
+  {
+   "note": "",
+   "part": "功能覆盖",
+   "id": "FEAT-8",
+   "topic": "分区框",
+   "claim": "帮助里有说明",
+   "method": "在「使用帮助」弹窗与顶栏「?」面板文字里找关键词 /分区/",
+   "actual": "有（顶栏 ? 面板）",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "功能覆盖",
+   "id": "FEAT-9",
+   "topic": "撤销 / 重做",
+   "claim": "帮助里有说明",
+   "method": "在「使用帮助」弹窗与顶栏「?」面板文字里找关键词 /撤销|重做|Ctrl ?\\+ ?Z/i",
+   "actual": "两处都没有",
+   "pass": false
+  },
+  {
+   "note": "",
+   "part": "功能覆盖",
+   "id": "FEAT-10",
+   "topic": "思科命令",
+   "claim": "帮助里有说明",
+   "method": "在「使用帮助」弹窗与顶栏「?」面板文字里找关键词 /思科|Cisco|IOS/",
+   "actual": "两处都没有",
+   "pass": false
+  },
+  {
+   "note": "",
+   "part": "功能覆盖",
+   "id": "FEAT-11",
+   "topic": "华三命令",
+   "claim": "帮助里有说明",
+   "method": "在「使用帮助」弹窗与顶栏「?」面板文字里找关键词 /华三|H3C|Comware/",
+   "actual": "两处都没有",
+   "pass": false
+  },
+  {
+   "note": "",
+   "part": "功能覆盖",
+   "id": "FEAT-12",
+   "topic": "电脑桌面（命令提示符）",
+   "claim": "帮助里有说明",
+   "method": "在「使用帮助」弹窗与顶栏「?」面板文字里找关键词 /命令提示符|桌面/",
+   "actual": "有（顶栏 ? 面板）",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "功能覆盖",
+   "id": "FEAT-13",
+   "topic": "Linux 服务器",
+   "claim": "帮助里有说明",
+   "method": "在「使用帮助」弹窗与顶栏「?」面板文字里找关键词 /Linux|systemctl|vi /",
+   "actual": "有（使用帮助、顶栏 ? 面板）",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "功能覆盖",
+   "id": "FEAT-14",
+   "topic": "命令速查",
+   "claim": "帮助里有说明",
+   "method": "在「使用帮助」弹窗与顶栏「?」面板文字里找关键词 /速查/",
+   "actual": "有（使用帮助、顶栏 ? 面板）",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "功能覆盖",
+   "id": "FEAT-15",
+   "topic": "配置 + 备注",
+   "claim": "帮助里有说明",
+   "method": "在「使用帮助」弹窗与顶栏「?」面板文字里找关键词 /配置\\+备注|配置 \\+ 备注|备注/",
+   "actual": "两处都没有",
+   "pass": false
+  },
+  {
+   "note": "",
+   "part": "功能覆盖",
+   "id": "FEAT-16",
+   "topic": "诊断 / 排错包",
+   "claim": "帮助里有说明",
+   "method": "在「使用帮助」弹窗与顶栏「?」面板文字里找关键词 /诊断|排错/",
+   "actual": "两处都没有",
+   "pass": false
+  },
+  {
+   "note": "",
+   "part": "仓库文档",
+   "id": "DOC-README.md-L1",
+   "topic": "README.md 相对链接",
+   "claim": "链接 download/NetSim-win64-v0.38.0.zip 指向存在的文件",
+   "method": "查文件 / 标题",
+   "actual": "存在",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "仓库文档",
+   "id": "DOC-README.md-L2",
+   "topic": "README.md 相对链接",
+   "claim": "链接 download/网络设备模拟器.html 指向存在的文件",
+   "method": "查文件 / 标题",
+   "actual": "存在",
+   "pass": true
+  },
+  {
+   "note": "外链未核对（本批不联网）",
+   "part": "仓库文档",
+   "id": "DOC-README.md-L3",
+   "topic": "README.md 外链",
+   "claim": "链接可用",
+   "method": "未联网检查",
+   "actual": "https://github.com/maqiang586/xunjiJH/releases/tag/v0.14.0",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "仓库文档",
+   "id": "DOC-README.md-L4",
+   "topic": "README.md 相对链接",
+   "claim": "链接 download/使用说明.txt 指向存在的文件",
+   "method": "查文件 / 标题",
+   "actual": "存在",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "仓库文档",
+   "id": "DOC-README.md-L5",
+   "topic": "README.md 相对链接",
+   "claim": "链接 HANDOFF.md 指向存在的文件",
+   "method": "查文件 / 标题",
+   "actual": "存在",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "仓库文档",
+   "id": "DOC-README.md-DIR1",
+   "topic": "README.md「目录」",
+   "claim": "列出的 engine/shell.html 存在",
+   "method": "查仓库文件",
+   "actual": "存在",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "仓库文档",
+   "id": "DOC-README.md-DIR2",
+   "topic": "README.md「目录」",
+   "claim": "列出的 engine/core/ 存在",
+   "method": "查仓库文件",
+   "actual": "存在",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "仓库文档",
+   "id": "DOC-README.md-DIR3",
+   "topic": "README.md「目录」",
+   "claim": "列出的 engine/vrp/ 存在",
+   "method": "查仓库文件",
+   "actual": "存在",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "仓库文档",
+   "id": "DOC-README.md-DIR4",
+   "topic": "README.md「目录」",
+   "claim": "列出的 engine/ui/ 存在",
+   "method": "查仓库文件",
+   "actual": "存在",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "仓库文档",
+   "id": "DOC-README.md-DIR5",
+   "topic": "README.md「目录」",
+   "claim": "列出的 *.js 存在",
+   "method": "查仓库文件",
+   "actual": "存在",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "仓库文档",
+   "id": "DOC-README.md-DIR6",
+   "topic": "README.md「目录」",
+   "claim": "列出的 test/ 存在",
+   "method": "查仓库文件",
+   "actual": "存在",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "仓库文档",
+   "id": "DOC-README.md-DIR7",
+   "topic": "README.md「目录」",
+   "claim": "列出的 vendor/ 存在",
+   "method": "查仓库文件",
+   "actual": "存在",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "仓库文档",
+   "id": "REF-1",
+   "topic": "界面文案引用 README「上真机前核对清单」",
+   "claim": "被引用的章节存在",
+   "method": "在 README.md 全文找「上真机前核对清单」",
+   "actual": "找到",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "仓库文档",
+   "id": "REF-2",
+   "topic": "界面文案引用 HANDOFF「模拟值依据」",
+   "claim": "被引用的章节存在",
+   "method": "在 HANDOFF.md 全文找「模拟值依据」",
+   "actual": "没找到",
+   "pass": false
+  },
+  {
+   "note": "",
+   "part": "仓库文档",
+   "id": "REF-3",
+   "topic": "界面文案引用 HANDOFF「待真机核对」",
+   "claim": "被引用的章节存在",
+   "method": "在 HANDOFF.md 全文找「待真机核对」",
+   "actual": "找到",
+   "pass": true
+  },
+  {
+   "note": "",
+   "part": "仓库文档",
+   "id": "REF-4",
+   "topic": "界面文案引用 HANDOFF「仍不对齐」",
+   "claim": "被引用的章节存在",
+   "method": "在 HANDOFF.md 全文找「仍不对齐」",
+   "actual": "找到",
+   "pass": true
+  }
+ ],
+ "cmdRows": [
+  {
+   "sec": "四步上手",
+   "cmd": "system-view",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "四步上手",
+   "cmd": "ip 192.168.10.1 24",
+   "ok": true,
+   "where": "PC 用户视图"
+  },
+  {
+   "sec": "视图是一级一级进入的",
+   "cmd": "area 0",
+   "ok": true,
+   "where": "AR6121 system-view → ospf 1"
+  },
+  {
+   "sec": "视图是一级一级进入的",
+   "cmd": "quit",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "视图是一级一级进入的",
+   "cmd": "vlan 10",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "system-view",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "quit",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "return",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "vlan 10",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "vlan batch 10 20",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "port link-type access",
+   "ok": true,
+   "where": "S5700 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "port default vlan 10",
+   "ok": true,
+   "where": "S5700 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "port link-type trunk",
+   "ok": true,
+   "where": "S5700 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "port trunk allow-pass vlan 10 20",
+   "ok": true,
+   "where": "S5700 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "interface Vlanif10",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "ip address 192.168.10.1 24",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "undo portswitch",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "firewall zone trust",
+   "ok": true,
+   "where": "USG6000V system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "add interface GigabitEthernet1/0/1",
+   "ok": true,
+   "where": "USG6000V system-view → firewall zone trust"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "rule name allow-icmp",
+   "ok": true,
+   "where": "USG6000V system-view → security-policy"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "source-zone trust",
+   "ok": true,
+   "where": "USG6000V system-view → security-policy → rule name r1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "destination-zone untrust",
+   "ok": true,
+   "where": "USG6000V system-view → security-policy → rule name r1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "service icmp",
+   "ok": true,
+   "where": "USG6000V system-view → security-policy → rule name r1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "action permit",
+   "ok": true,
+   "where": "USG6000V system-view → security-policy → rule name r1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display security-policy rule all",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display firewall session table",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "http server enable",
+   "ok": true,
+   "where": "Server 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "dns server enable",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "ftp server enable",
+   "ok": true,
+   "where": "Server 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "dns add www.lab.cn 192.168.1.100",
+   "ok": true,
+   "where": "Server 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display server",
+   "ok": true,
+   "where": "Server 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "dns 192.168.1.100",
+   "ok": true,
+   "where": "AR6121 system-view → dhcp enable → ip pool pool1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "http get www.lab.cn",
+   "ok": true,
+   "where": "PC 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "net start w3svc",
+   "ok": true,
+   "where": "Server 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "dnscmd /recordadd",
+   "ok": true,
+   "where": "Server 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "os linux",
+   "ok": true,
+   "where": "Server 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "ls",
+   "ok": true,
+   "where": "LINUX 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "pwd",
+   "ok": true,
+   "where": "LINUX 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "systemctl restart named|httpd",
+   "ok": true,
+   "where": "LINUX 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "tail -n 5",
+   "ok": true,
+   "where": "LINUX 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "ps aux",
+   "ok": true,
+   "where": "LINUX 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "df -h",
+   "ok": true,
+   "where": "LINUX 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "free -h",
+   "ok": true,
+   "where": "LINUX 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "netstat -tunlp",
+   "ok": true,
+   "where": "LINUX 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "uname -a",
+   "ok": true,
+   "where": "LINUX 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "rpm -qa",
+   "ok": true,
+   "where": "LINUX 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "vrrp vrid 1 virtual-ip 192.168.1.254",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1（需先有 ACL / 全局 ipv6 / 接口地址等前置配置）"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "vrrp vrid 1 priority 120",
+   "ok": false,
+   "where": "未判定：依赖同组前一条「vrrp vrid 1 virtual-ip 192.168.1.254」",
+   "undetermined": true
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "vrrp vrid 1 preempt-mode",
+   "ok": false,
+   "where": "未判定：依赖同组前一条「vrrp vrid 1 virtual-ip 192.168.1.254」",
+   "undetermined": true
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display vrrp brief",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "acl number 3000",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "rule permit ip source 192.168.1.0 0.0.0.255 destination 192.168.2.0 0.0.0.255",
+   "ok": true,
+   "where": "AR6121 system-view → acl number 3000"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "ipsec proposal prop1",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "ike peer peer1 v2",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "ipsec policy p1 10 isakmp",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "security acl",
+   "ok": false,
+   "where": "所有设备 / 视图都不认"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display ipsec sa",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "interface GigabitEthernet0/0/0.10",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "dot1q termination vid 10",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/0.10"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "ip address 192.168.10.254 24",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "arp broadcast enable",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/0.10"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "ip route-static 192.168.2.0 24 10.0.0.2",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "ip route-static 192.168.2.0 24 GigabitEthernet0/0/1",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "rip 1",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "version 2",
+   "ok": true,
+   "where": "AR6121 system-view → rip 1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "network 192.168.1.0",
+   "ok": true,
+   "where": "AR6121 system-view → rip 1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "network 10.0.0.0 0.0.0.255",
+   "ok": true,
+   "where": "AR6121 system-view → ospf 1 → area 0"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display rip routing",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display rip neighbor",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "silent-interface all",
+   "ok": true,
+   "where": "AR6121 system-view → ospf 1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "ospf 1 router-id 1.1.1.1",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "area 0",
+   "ok": true,
+   "where": "AR6121 system-view → ospf 1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "dhcp enable",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "ip pool pool1",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "network 192.168.10.0 mask 24",
+   "ok": true,
+   "where": "AR6121 system-view → dhcp enable → ip pool pool1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "gateway-list 192.168.10.1",
+   "ok": true,
+   "where": "AR6121 system-view → dhcp enable → ip pool pool1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "dhcp select global",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "dhcp select relay",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "dhcp relay server-ip 10.0.0.2",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "interface GigabitEthernet0/0/1",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "nat server global 100.1.1.2 inside 192.168.10.10",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "nat server protocol tcp global 100.1.1.2 8080 inside 192.168.10.10 80",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display nat server",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "telnet server enable",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "local-user admin service-type telnet",
+   "ok": true,
+   "where": "AR6121 system-view → aaa"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "user-interface vty 0 4",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "authentication-mode aaa",
+   "ok": true,
+   "where": "AR6121 system-view → user-interface vty 0 4"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "telnet 10.0.0.1",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "ipv6 address 2001:db8:1::1 64",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "ipv6 route-static 2001:db8:2:: 64 2001:db8:12::2",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "ping ipv6 2001:db8:2::10",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display ipv6 neighbors",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display this",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display ip interface brief",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display interface GE0/0/1",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display port vlan",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display vlan",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display ip routing-table",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display mac-address",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display stp brief",
+   "ok": true,
+   "where": "S5700 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display ospf peer brief",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display ospf interface",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display ipv6 interface brief",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display ipv6 routing-table",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "interface range GigabitEthernet0/0/1 to GigabitEthernet0/0/5",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "port-group group-member GE0/0/1 to GE0/0/8",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "rule 5 deny ip source 192.168.10.0 0.0.0.255 destination 192.168.20.0 0.0.0.255",
+   "ok": true,
+   "where": "AR6121 system-view → acl number 3000"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "rule 10 permit ip",
+   "ok": true,
+   "where": "AR6121 system-view → acl number 3000"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "traffic-filter inbound acl 3000",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "acl number 2000",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "rule 5 permit source 192.168.1.0 0.0.0.255",
+   "ok": true,
+   "where": "AR6121 system-view → acl number 3000"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "nat outbound 2000",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "display nat session all",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  },
+  {
+   "sec": "命令行速查",
+   "cmd": "save",
+   "ok": true,
+   "where": "AR6121 用户视图"
+  }
+ ]
+}
