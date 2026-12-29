@@ -1,0 +1,234 @@
+{
+ "meta": {
+  "time": "2026-12-29T06:58:42.347Z",
+  "target": "/tmp/intg_all8/dist/网络设备模拟器.html",
+  "baseline": "82c68a8 R19（03_net.js：crc 不断链）",
+  "repeat": 2,
+  "stable": true
+ },
+ "summary": {
+  "total": 18,
+  "pass": 13,
+  "fail": 5,
+  "knownFail": 5,
+  "newFail": 0
+ },
+ "rows": [
+  {
+   "id": "CRC-00",
+   "title": "故障前基准：直连通、邻居 Full、端到端通、诊断可达",
+   "pre": "R1—R2 直连 + R1—R3—R2 备份，OSPF 全宣告；PC1(192.168.1.10)—R1，PC2(192.168.2.10)—R2；推进 60 s 让邻居 Full",
+   "input": "不设故障",
+   "expect": "四项都成立",
+   "actual": "{\"ping\":true,\"nbr\":true,\"e2e\":true,\"diag\":true}",
+   "pass": true,
+   "part": "crc",
+   "baseline": "82c68a8 R19（03_net.js：crc 不断链）"
+  },
+  {
+   "id": "CRC-01",
+   "title": "cableFault 识别 crc",
+   "pre": "R1—R2 直连 + R1—R3—R2 备份，OSPF 全宣告；PC1(192.168.1.10)—R1，PC2(192.168.2.10)—R2；推进 60 s 让邻居 Full",
+   "input": "NE.Net.setCableFault(R1—R2 直连, 'crc')（等同连线右键「模拟大量 CRC 错包」）",
+   "expect": "NE.Net.cableFault(c) = 'crc'",
+   "actual": "crc",
+   "pass": true,
+   "part": "crc",
+   "baseline": "82c68a8 R19（03_net.js：crc 不断链）"
+  },
+  {
+   "id": "CRC-02",
+   "title": "crc 不算物理断链",
+   "pre": "R1—R2 直连 + R1—R3—R2 备份，OSPF 全宣告；PC1(192.168.1.10)—R1，PC2(192.168.2.10)—R2；推进 60 s 让邻居 Full",
+   "input": "NE.Net.setCableFault(R1—R2 直连, 'crc')（等同连线右键「模拟大量 CRC 错包」）",
+   "expect": "NE.Net.cableBroken(c) = false",
+   "actual": "false",
+   "pass": true,
+   "part": "crc",
+   "baseline": "82c68a8 R19（03_net.js：crc 不断链）"
+  },
+  {
+   "id": "CRC-03",
+   "title": "两端接口仍 UP",
+   "pre": "R1—R2 直连 + R1—R3—R2 备份，OSPF 全宣告；PC1(192.168.1.10)—R1，PC2(192.168.2.10)—R2；推进 60 s 让邻居 Full",
+   "input": "NE.Net.setCableFault(R1—R2 直连, 'crc')（等同连线右键「模拟大量 CRC 错包」）；两端 display interface GigabitEthernet0/0/0",
+   "expect": "current state : UP",
+   "actual": "GigabitEthernet0/0/0 current state : UP / GigabitEthernet0/0/0 current state : UP",
+   "pass": true,
+   "part": "crc",
+   "baseline": "82c68a8 R19（03_net.js：crc 不断链）"
+  },
+  {
+   "id": "CRC-04",
+   "title": "直连 ping 仍通（错包不丢包）",
+   "pre": "R1—R2 直连 + R1—R3—R2 备份，OSPF 全宣告；PC1(192.168.1.10)—R1，PC2(192.168.2.10)—R2；推进 60 s 让邻居 Full",
+   "input": "NE.Net.setCableFault(R1—R2 直连, 'crc')（等同连线右键「模拟大量 CRC 错包」）；R1 ping 10.0.12.2",
+   "expect": "通",
+   "actual": "通",
+   "pass": true,
+   "part": "crc",
+   "baseline": "82c68a8 R19（03_net.js：crc 不断链）"
+  },
+  {
+   "id": "CRC-05",
+   "title": "OSPF 邻居保持 Full",
+   "pre": "R1—R2 直连 + R1—R3—R2 备份，OSPF 全宣告；PC1(192.168.1.10)—R1，PC2(192.168.2.10)—R2；推进 60 s 让邻居 Full",
+   "input": "NE.Net.setCableFault(R1—R2 直连, 'crc')（等同连线右键「模拟大量 CRC 错包」）；R1 display ospf peer",
+   "expect": "2.2.2.2 Full",
+   "actual": "Full",
+   "pass": true,
+   "part": "crc",
+   "baseline": "82c68a8 R19（03_net.js：crc 不断链）"
+  },
+  {
+   "id": "CRC-06",
+   "title": "选路不变（仍走直连 10.0.12.2）",
+   "pre": "R1—R2 直连 + R1—R3—R2 备份，OSPF 全宣告；PC1(192.168.1.10)—R1，PC2(192.168.2.10)—R2；推进 60 s 让邻居 Full",
+   "input": "NE.Net.setCableFault(R1—R2 直连, 'crc')（等同连线右键「模拟大量 CRC 错包」）；R1 display ip routing-table 2.2.2.2/32",
+   "expect": "下一跳 10.0.12.2（与故障前相同）",
+   "actual": "2.2.2.2/32  OSPF    10   1           D   10.0.12.2       GigabitEthernet0/0/0",
+   "pass": true,
+   "part": "crc",
+   "baseline": "82c68a8 R19（03_net.js：crc 不断链）"
+  },
+  {
+   "id": "CRC-07",
+   "title": "端到端 PC1 → PC2 通",
+   "pre": "R1—R2 直连 + R1—R3—R2 备份，OSPF 全宣告；PC1(192.168.1.10)—R1，PC2(192.168.2.10)—R2；推进 60 s 让邻居 Full",
+   "input": "NE.Net.setCableFault(R1—R2 直连, 'crc')（等同连线右键「模拟大量 CRC 错包」）；PC1 ping 192.168.2.10",
+   "expect": "通",
+   "actual": "通",
+   "pass": true,
+   "part": "crc",
+   "baseline": "82c68a8 R19（03_net.js：crc 不断链）"
+  },
+  {
+   "id": "CRC-08",
+   "title": "画布连线不标红（不加 fault 样式、无 ⚡）",
+   "pre": "R1—R2 直连 + R1—R3—R2 备份，OSPF 全宣告；PC1(192.168.1.10)—R1，PC2(192.168.2.10)—R2；推进 60 s 让邻居 Full",
+   "input": "NE.Net.setCableFault(R1—R2 直连, 'crc')（等同连线右键「模拟大量 CRC 错包」）；看 #wires 里这条线",
+   "expect": "无 .fault",
+   "actual": "无 .fault",
+   "pass": true,
+   "part": "crc",
+   "baseline": "82c68a8 R19（03_net.js：crc 不断链）"
+  },
+  {
+   "id": "CRC-09",
+   "title": "诊断包 troubleshoot.diagnose 判可达（与引擎一致）",
+   "pre": "R1—R2 直连 + R1—R3—R2 备份，OSPF 全宣告；PC1(192.168.1.10)—R1，PC2(192.168.2.10)—R2；推进 60 s 让邻居 Full",
+   "input": "NE.Net.setCableFault(R1—R2 直连, 'crc')（等同连线右键「模拟大量 CRC 错包」）；NEX_DIAG.troubleshoot.diagnose(拓扑, {src:'PC1', dst:'PC2'}, {aclDefault:'deny'})",
+   "expect": "reachable = true（crc 只告警不判断链）",
+   "actual": "reachable = false，首条结论 LINK_FAULT",
+   "pass": false,
+   "diff": "引擎 ping 通，诊断却判不可达（结论与实际不符）",
+   "part": "crc",
+   "baseline": "82c68a8 R19（03_net.js：crc 不断链）",
+   "known": true,
+   "cause": "nex_diag/diag/common.js 的 cableFault() 把任何非空 fault 都当故障，linkState / memberRaw 据此给 LINK_FAULT（common.js 约 207、240 行），没有像引擎 cableBroken() 那样排除 crc；属 NEX_DIAG 包与引擎 R19 约定不一致（主体待办第 6 项）"
+  },
+  {
+   "id": "CRC-10",
+   "title": "排错模式（diagnoseAll）不出 LINK_FAULT",
+   "pre": "R1—R2 直连 + R1—R3—R2 备份，OSPF 全宣告；PC1(192.168.1.10)—R1，PC2(192.168.2.10)—R2；推进 60 s 让邻居 Full",
+   "input": "NE.Net.setCableFault(R1—R2 直连, 'crc')（等同连线右键「模拟大量 CRC 错包」）；NEX_DIAG.troubleshoot.diagnoseAll",
+   "expect": "无 LINK_FAULT（crc 不是断链）",
+   "actual": "出现 LINK_FAULT",
+   "pass": false,
+   "diff": "排错模式把 crc 报成链路故障",
+   "part": "crc",
+   "baseline": "82c68a8 R19（03_net.js：crc 不断链）",
+   "known": true,
+   "cause": "同 CRC-09：排错模式按 LINK_FAULT 给出「链路故障」结论"
+  },
+  {
+   "id": "CRC-11",
+   "title": "转发追踪（数据包动画用）不在 crc 线上丢包",
+   "pre": "R1—R2 直连 + R1—R3—R2 备份，OSPF 全宣告；PC1(192.168.1.10)—R1，PC2(192.168.2.10)—R2；推进 60 s 让邻居 Full",
+   "input": "NE.Net.setCableFault(R1—R2 直连, 'crc')（等同连线右键「模拟大量 CRC 错包」）；NEX_DIAG.forward.trace(index, 'PC1', '192.168.2.10')",
+   "expect": "无 drop",
+   "actual": "drop LINK_FAULT",
+   "pass": false,
+   "diff": "动画会显示报文在 R1—R2 丢弃",
+   "part": "crc",
+   "baseline": "82c68a8 R19（03_net.js：crc 不断链）",
+   "known": true,
+   "cause": "同 CRC-09：数据包动画（packetanim，内部走 forward.trace）在 crc 线上丢包"
+  },
+  {
+   "id": "CRC-12",
+   "title": "配置体检提示错包偏多（warn）",
+   "pre": "R1—R2 直连 + R1—R3—R2 备份，OSPF 全宣告；PC1(192.168.1.10)—R1，PC2(192.168.2.10)—R2；推进 60 s 让邻居 Full",
+   "input": "NE.Net.setCableFault(R1—R2 直连, 'crc')（等同连线右键「模拟大量 CRC 错包」）；NEX_DIAG.cfgcheck.check(拓扑)",
+   "expect": "至少 1 条 IF_ERRORS_HIGH，级别 warn",
+   "actual": "2 条 IF_ERRORS_HIGH（warn，）",
+   "pass": true,
+   "part": "crc",
+   "baseline": "82c68a8 R19（03_net.js：crc 不断链）"
+  },
+  {
+   "id": "CRC-13",
+   "title": "恢复后回到基准",
+   "pre": "R1—R2 直连 + R1—R3—R2 备份，OSPF 全宣告；PC1(192.168.1.10)—R1，PC2(192.168.2.10)—R2；推进 60 s 让邻居 Full；已设 crc",
+   "input": "NE.Net.setCableFault(同一条线, 'none')",
+   "expect": "cableFault = null，直连与端到端通，诊断可达",
+   "actual": "{\"fault\":null,\"ping\":true,\"e2e\":true,\"diag\":true}",
+   "pass": true,
+   "part": "crc",
+   "baseline": "82c68a8 R19（03_net.js：crc 不断链）"
+  },
+  {
+   "id": "CRC-14",
+   "title": "对照组：cut 断链（直连不通、线标红）",
+   "pre": "R1—R2 直连 + R1—R3—R2 备份，OSPF 全宣告；PC1(192.168.1.10)—R1，PC2(192.168.2.10)—R2；推进 60 s 让邻居 Full",
+   "input": "NE.Net.setCableFault(同一条线, 'cut')，推进 60 s",
+   "expect": "cableBroken = true；R1 ping 10.0.12.2 不通；连线有 .fault",
+   "actual": "{\"broken\":true,\"ping\":false,\"wf\":true}",
+   "pass": true,
+   "part": "crc",
+   "baseline": "82c68a8 R19（03_net.js：crc 不断链）"
+  },
+  {
+   "id": "CRC-15",
+   "title": "对照组：cut 后 PC1 直接 ping PC2，经 R3 绕行",
+   "pre": "R1—R2 直连 + R1—R3—R2 备份，OSPF 全宣告；PC1(192.168.1.10)—R1，PC2(192.168.2.10)—R2；推进 60 s 让邻居 Full；已 cut 并推进 60 s，期间没在路由器上执行任何命令",
+   "input": "PC1 ping 192.168.2.10",
+   "expect": "通（OSPF 已按断链收敛，走 R1—R3—R2）",
+   "actual": "不通（失败原因：R1 仍按旧路由走 10.0.12.2）",
+   "pass": false,
+   "diff": "PC 发起的 ping 用了断链前的路由",
+   "part": "crc",
+   "baseline": "82c68a8 R19（03_net.js：crc 不断链）",
+   "known": true,
+   "cause": "本批新发现，与 crc 无关，基线 82c68a8 同样存在（推断/未验证根因）：R19 注释写「路由、OSPF、STP 在下一次显示或 ping 时按断链重算」，实测只有在 R1 上执行 display ospf peer（打出 KillNbr 邻居老化日志）后路由才按断链重算；推进时钟、display ip routing-table、R1 自己 ping 都不触发，PC 发起的 ping 也不触发，所以一直走旧路由。CRC-16 / 17 佐证。交 H 判断：邻居老化是否应随时钟推进或任何转发自动发生"
+  },
+  {
+   "id": "CRC-16",
+   "title": "对照组：R1 上 display ip routing-table 后，PC1 再 ping PC2",
+   "pre": "R1—R2 直连 + R1—R3—R2 备份，OSPF 全宣告；PC1(192.168.1.10)—R1，PC2(192.168.2.10)—R2；推进 60 s 让邻居 Full；已 cut 并推进 60 s",
+   "input": "R1 display ip routing-table；PC1 ping 192.168.2.10",
+   "expect": "通",
+   "actual": "不通（路由表仍显示经 10.0.12.2）",
+   "pass": false,
+   "part": "crc",
+   "baseline": "82c68a8 R19（03_net.js：crc 不断链）",
+   "known": true,
+   "cause": "同 CRC-15：display ip routing-table 不触发 OSPF 邻居老化与重算"
+  },
+  {
+   "id": "CRC-17",
+   "title": "对照组：R1 上 display ospf peer 后，PC1 再 ping PC2",
+   "pre": "R1—R2 直连 + R1—R3—R2 备份，OSPF 全宣告；PC1(192.168.1.10)—R1，PC2(192.168.2.10)—R2；推进 60 s 让邻居 Full；已 cut 并推进 60 s",
+   "input": "R1 display ospf peer（此时打出 KillNbr 日志）；PC1 ping 192.168.2.10",
+   "expect": "通",
+   "actual": "通",
+   "pass": true,
+   "part": "crc",
+   "baseline": "82c68a8 R19（03_net.js：crc 不断链）"
+  }
+ ],
+ "runs": [
+  "CRC-00:1,CRC-01:1,CRC-02:1,CRC-03:1,CRC-04:1,CRC-05:1,CRC-06:1,CRC-07:1,CRC-08:1,CRC-09:0,CRC-10:0,CRC-11:0,CRC-12:1,CRC-13:1,CRC-14:1,CRC-15:0,CRC-16:0,CRC-17:1",
+  "CRC-00:1,CRC-01:1,CRC-02:1,CRC-03:1,CRC-04:1,CRC-05:1,CRC-06:1,CRC-07:1,CRC-08:1,CRC-09:0,CRC-10:0,CRC-11:0,CRC-12:1,CRC-13:1,CRC-14:1,CRC-15:0,CRC-16:0,CRC-17:1"
+ ]
+}

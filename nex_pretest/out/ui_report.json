@@ -1,0 +1,308 @@
+{
+ "meta": {
+  "time": "2026-12-29T06:59:58+0000",
+  "target": "/tmp/intg_all8/dist/网络设备模拟器.html",
+  "baseline": "82c68a8 实测（/workspace/work/w82/dist/网络设备模拟器.html）；预期按此前交付 HANDOFF（含 PR6 四处改）",
+  "repeat": 2,
+  "stable": true
+ },
+ "summary": {
+  "total": 26,
+  "pass": 25,
+  "fail": 1,
+  "knownFail": 0,
+  "newFail": 1
+ },
+ "rows": [
+  {
+   "id": "UI-01",
+   "part": "启动页",
+   "title": "首次启动显示开始页（eNSP 式三栏）",
+   "input": "新浏览器上下文首次打开页面",
+   "expect": "画布区出现开始页，三栏：快速开始 / 已保存的拓扑 / 样例",
+   "actual": "开始页显示，3 栏",
+   "pass": true,
+   "baseline": "无开始页",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-02",
+   "part": "启动页",
+   "title": "开始页不与样例实验说明弹窗叠两层",
+   "input": "同 UI-01",
+   "expect": "实验说明弹窗（#mask）未打开",
+   "actual": "实验说明弹窗未打开",
+   "pass": true,
+   "baseline": "实验说明弹窗打开着",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-03",
+   "part": "启动页",
+   "title": "启动时隐藏「拓扑图库」",
+   "input": "同 UI-01（画布是内置样例、没打开自己的拓扑）",
+   "expect": "左栏拓扑图库组 display:none",
+   "actual": "拓扑图库 display = none",
+   "pass": true,
+   "baseline": "拓扑图库 display = flex",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-04",
+   "part": "启动页",
+   "title": "启动时隐藏「设备库」（PR6 第 2 处）",
+   "input": "同 UI-01",
+   "expect": "左栏「设备库」标题与 #palette 都隐藏",
+   "actual": "设备库隐藏（标题隐藏）",
+   "pass": true,
+   "baseline": "设备库可见（标题可见）",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-05",
+   "part": "启动页",
+   "title": "样例列表 = 全部内置实验",
+   "input": "同 UI-01",
+   "expect": "开始页样例数 = NE.LABS.length",
+   "actual": "样例 32 个 / 内置实验 32 个",
+   "pass": true,
+   "baseline": "样例 0 个 / 内置实验 32 个",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-06",
+   "part": "启动页",
+   "title": "点样例：载入实验，两库保持隐藏",
+   "input": "开始页点第 3 个样例",
+   "expect": "开始页关闭、画布有设备、当前实验 = 所点样例、拓扑图库与设备库仍隐藏",
+   "actual": "{\"start\": false, \"devs\": 3, \"lab\": true, \"lib\": \"none\", \"pal\": false}",
+   "pass": true,
+   "baseline": "无开始页，无法点样例",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-07",
+   "part": "启动页",
+   "title": "开始页「＋ 新建拓扑」：空画布 + 两库显示",
+   "input": "左栏「开始页」再打开 → 点「＋ 新建拓扑」并确认",
+   "expect": "画布空、UI.current 有值、拓扑图库显示、设备库显示且有设备按钮",
+   "actual": "{\"devs\": 0, \"cur\": true, \"lib\": \"flex\", \"pal\": true, \"palBtns\": 14}",
+   "pass": true,
+   "baseline": "无开始页，无法新建",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-08",
+   "part": "启动页",
+   "title": "取消「启动时显示开始页」后再次启动（真实路径，保留自动存档）不弹，图库仍隐藏",
+   "input": "首次启动 → 开始页里取消勾选 → 刷新（不清存储）",
+   "expect": "刷新后无开始页；画布仍是上次的样例，拓扑图库 display:none",
+   "actual": "再次启动开始页不弹，图库 display = flex；尝试 1 次",
+   "pass": false,
+   "baseline": "无开始页",
+   "diff": "实际值与基线不同",
+   "cause": "本批新发现。再次启动时页面恢复的是上次自动存档的画布（仍是那套样例的设备），但 NE.UI.currentLab 为空；lib_hide.js 的规则是「currentLab 有值且没打开自己的拓扑才隐藏」，所以判为非样例、图库与设备库都显示。此前 startlib_test 在刷新前清空了 localStorage（没有自动存档、启动加载内置样例），没覆盖到这条真实路径。UI-08B 佐证：清空存储后再启动则按规则隐藏。修法待定：主体在自动存档里带上 currentLab，或 lib_hide 改判「画布内容 = 某个内置样例」；本批只记录不改"
+  },
+  {
+   "id": "UI-08B",
+   "part": "启动页",
+   "title": "同 UI-08，但刷新前清空存储（无自动存档）",
+   "input": "清空 localStorage、关开始页 → 刷新",
+   "expect": "无开始页；加载内置样例，拓扑图库 display:none",
+   "actual": "开始页不弹，currentLab 有，图库 display = none",
+   "pass": true,
+   "baseline": "未测",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-09",
+   "part": "启动页",
+   "title": "左栏有「开始页」入口",
+   "input": "同 UI-01",
+   "expect": "#nexStartBtn 可见",
+   "actual": "左栏「开始页」入口有",
+   "pass": true,
+   "baseline": "左栏「开始页」入口无",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-10",
+   "part": "诊断",
+   "title": "左栏「诊断工具」组收起不占位",
+   "input": "关开始页后打开页面",
+   "expect": "左栏排错模式按钮不可见（仍在 DOM）",
+   "actual": "左栏「排错模式」按钮隐藏",
+   "pass": true,
+   "baseline": "左栏「排错模式」按钮可见",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-11",
+   "part": "诊断",
+   "title": "顶栏顺序：诊断 · 设置 · ?",
+   "input": "同 UI-10",
+   "expect": "三个按钮都可见，从左到右为 诊断、设置、?",
+   "actual": "左坐标 诊断 1257 / 设置 1321 / ? 1396",
+   "pass": true,
+   "baseline": "左坐标 诊断 None / 设置 None / ? 1396",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-12",
+   "part": "诊断",
+   "title": "点「诊断 ▾」在按钮下方展开三项",
+   "input": "点 #nexDiagBtn",
+   "expect": "菜单顶边在按钮底边下 0–10 px；项为 排错模式 / 配置体检 / 数据包动画",
+   "actual": "菜单在按钮下方，项：排错模式 / 配置体检 / 数据包动画",
+   "pass": true,
+   "baseline": "无「诊断」按钮",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-13",
+   "part": "诊断",
+   "title": "菜单从按钮正下方展开（PR6 第 4 处）",
+   "input": "同 UI-12，窗口 1440×900",
+   "expect": "放得下时左边与按钮左边对齐，放不下时贴视口右边 6 px；不出窗口；小三角对准按钮中线（±2 px）",
+   "actual": "菜单 x=1214、右缘=1434，按钮 x=1257；贴右 6 px；小三角偏差 -0.0 px",
+   "pass": true,
+   "baseline": "无「诊断」按钮",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-14",
+   "part": "诊断",
+   "title": "菜单项 = 点原按钮，点后菜单收起",
+   "input": "点菜单「配置体检」",
+   "expect": "原 #nexTool-cfgcheck 被点 1 次、菜单收起、体检弹窗打开",
+   "actual": "原按钮被点 1 次，菜单已收起，弹窗打开",
+   "pass": true,
+   "baseline": "无「诊断」按钮",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-15",
+   "part": "诊断",
+   "title": "Esc / 点空白收起菜单",
+   "input": "打开菜单后按 Esc；再打开后点画布空白",
+   "expect": "两次都收起",
+   "actual": "Esc 收起，点画布空白 收起",
+   "pass": true,
+   "baseline": "无「诊断」按钮",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-16",
+   "part": "诊断",
+   "title": "窄窗口仍在按钮下方、不出窗口",
+   "input": "窗口 700×800 打开菜单",
+   "expect": "菜单在按钮下方、左右都在窗口内",
+   "actual": "700 px 宽：菜单 x=474、右缘=694、在按钮下方=True",
+   "pass": true,
+   "baseline": "无「诊断」按钮",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-17",
+   "part": "顶栏",
+   "title": "画布工具条去掉重复按钮，含保存 / 新建（PR6 第 1 处）",
+   "input": "关开始页后打开页面，看 #nexEditBar 可见按钮",
+   "expect": "不再显示：连线、分区框、面板、文字、导入、另存、管理、保存、新建",
+   "actual": "工具条仍显示：（无）；工具条可见按钮：toggle / edit / del / fit / hist-undo / hist-redo / hist-box / btnSave / btnClear",
+   "pass": true,
+   "baseline": "工具条仍显示：link / zone / view / note / import / saveas / manage / save / new；工具条可见按钮：toggle / link / note / zone / edit / del / fit / view / hist-undo / hist-redo / hist-box / btnImport / btnSave / btnClear / save / new / import / saveas / manage",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-18",
+   "part": "顶栏",
+   "title": "别处没有的按钮保留",
+   "input": "同 UI-17",
+   "expect": "保留：编辑设备、删除、适应、撤销、重做、框选、导出配置、清空、✎收起",
+   "actual": "缺少：（无）",
+   "pass": true,
+   "baseline": "缺少：（无）",
+   "diff": "与基线相同"
+  },
+  {
+   "id": "UI-19",
+   "part": "顶栏",
+   "title": "文件组整组不显示",
+   "input": "同 UI-17",
+   "expect": "#nexEditBar .eb-file display:none",
+   "actual": "文件组 none",
+   "pass": true,
+   "baseline": "文件组 显示",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-20",
+   "part": "顶栏",
+   "title": "「保存」移到左栏图库「新建」右边",
+   "input": "同 UI-17",
+   "expect": "#libNew 的下一个元素是 #nexLibSaveCur，文字「保存」",
+   "actual": "{\"n\": true, \"s\": true, \"next\": true, \"t\": \"保存\"}",
+   "pass": true,
+   "baseline": "{\"n\": true, \"s\": false, \"next\": false, \"t\": \"\"}",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-21",
+   "part": "顶栏",
+   "title": "左栏「保存」= 原工具条保存（未入库 → 起名存入）",
+   "input": "清空画布加 1 台 S5700，prompt 返回「对照测试」，点左栏「保存」",
+   "expect": "图库条目 +1，UI.current 有值",
+   "actual": "图库条目 0 → 1，当前拓扑有",
+   "pass": true,
+   "baseline": "无左栏「保存」",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-22",
+   "part": "顶栏",
+   "title": "Ctrl+S 覆盖当前拓扑",
+   "input": "再加 1 台 S5700，点画布后按 Ctrl+S",
+   "expect": "图库条目数不变，存档里有 2 台 S5700",
+   "actual": "条目 1（应仍 1），存档里 S5700 出现 4 次",
+   "pass": true,
+   "baseline": "无左栏「保存」",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-23",
+   "part": "顶栏",
+   "title": "去掉的按钮仍在 DOM（引擎 / 脚本 / 快捷键可调）",
+   "input": "同 UI-17",
+   "expect": "save / new / link / import / saveas / manage 元素都在",
+   "actual": "save/new/link/import/saveas/manage 在 DOM：[true, true, true, true, true, true]",
+   "pass": true,
+   "baseline": "save/new/link/import/saveas/manage 在 DOM：[true, true, true, true, true, true]",
+   "diff": "与基线相同"
+  },
+  {
+   "id": "UI-24",
+   "part": "顶栏",
+   "title": "立体图入口在画布右上（PR6 第 3 处）",
+   "input": "同 UI-17",
+   "expect": "#nexView3dBtn 在 .stage 内、不在左栏、距右边 ≤ 20 px、在线型图例下方、可见",
+   "actual": "{\"inSide\": false, \"inStage\": true, \"right\": 14, \"top\": 49, \"belowLegend\": true, \"vis\": true}",
+   "pass": true,
+   "baseline": "无立体图入口",
+   "diff": "新增 / 改变的行为（此前交付的 UI 项，预期内）"
+  },
+  {
+   "id": "UI-ERR",
+   "part": "整体",
+   "title": "页面无脚本报错",
+   "baseline": "",
+   "input": "各组加载与操作过程",
+   "expect": "无 pageerror",
+   "actual": "无",
+   "pass": true
+  }
+ ],
+ "runs": [
+  "UI-01:1,UI-02:1,UI-03:1,UI-04:1,UI-05:1,UI-06:1,UI-07:1,UI-08:0,UI-08B:1,UI-09:1,UI-10:1,UI-11:1,UI-12:1,UI-13:1,UI-14:1,UI-15:1,UI-16:1,UI-17:1,UI-18:1,UI-19:1,UI-20:1,UI-21:1,UI-22:1,UI-23:1,UI-24:1",
+  "UI-01:1,UI-02:1,UI-03:1,UI-04:1,UI-05:1,UI-06:1,UI-07:1,UI-08:0,UI-08B:1,UI-09:1,UI-10:1,UI-11:1,UI-12:1,UI-13:1,UI-14:1,UI-15:1,UI-16:1,UI-17:1,UI-18:1,UI-19:1,UI-20:1,UI-21:1,UI-22:1,UI-23:1,UI-24:1"
+ ]
+}
