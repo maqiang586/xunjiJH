@@ -1,0 +1,61 @@
+{
+ "target": "/workspace/work/w82/dist/网络设备模拟器.html",
+ "rows": [
+  {
+   "id": "IPS-00",
+   "title": "两端一致（基准）",
+   "real": "隧道建立，PC1 ping PC2 通",
+   "diag": "可达",
+   "actual": "PC1 ping PC2 通；R1 display ipsec sa 有 SA",
+   "consistent": true
+  },
+  {
+   "id": "IPS-01",
+   "title": "两端预共享密钥不同",
+   "real": "IKE 第一阶段认证失败，隧道建不起来，感兴趣流不通（实验 tips 原文：「两端 pre-shared-key 必须完全一致，否则 IKE 第一阶段就失败」）",
+   "diag": "不可达（PSK_MISMATCH）",
+   "actual": "PC1 ping PC2 通；R1 display ipsec sa 有 SA",
+   "consistent": false
+  },
+  {
+   "id": "IPS-02",
+   "title": "两端 ESP 加密算法不同（aes-128 / aes-256）",
+   "real": "IPsec SA（第二阶段）提议不匹配，协商失败，不通",
+   "diag": "不可达（PROPOSAL_MISMATCH）",
+   "actual": "PC1 ping PC2 通；R1 display ipsec sa 有 SA",
+   "consistent": false
+  },
+  {
+   "id": "IPS-03",
+   "title": "两端 ESP 认证算法不同（sha2-256 / md5）",
+   "real": "第二阶段提议不匹配，协商失败，不通",
+   "diag": "不可达（PROPOSAL_MISMATCH）",
+   "actual": "PC1 ping PC2 通；R1 display ipsec sa 有 SA",
+   "consistent": false
+  },
+  {
+   "id": "IPS-04",
+   "title": "两端 IKE 版本不同（v2 / v1）",
+   "real": "IKE 版本不一致，协商失败，不通",
+   "diag": "不可达（VERSION_MISMATCH）",
+   "actual": "PC1 ping PC2 通；R1 display ipsec sa 有 SA",
+   "consistent": false
+  },
+  {
+   "id": "IPS-05",
+   "title": "R2 的 remote-address 写错（不指向 R1 公网口）",
+   "real": "R2 认不出 R1 的协商请求（对端地址不符），隧道建不起来，不通",
+   "diag": "不可达（REMOTE_MISMATCH）",
+   "actual": "PC1 ping PC2 通；R1 display ipsec sa 有 SA",
+   "consistent": false
+  },
+  {
+   "id": "IPS-06",
+   "title": "R2 没有配预共享密钥",
+   "real": "IKE 认证失败，不通",
+   "diag": "不可达（NO_REVERSE_POLICY）",
+   "actual": "PC1 ping PC2 通；R1 display ipsec sa 有 SA",
+   "consistent": false
+  }
+ ]
+}
