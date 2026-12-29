@@ -1,0 +1,1003 @@
+{
+ "target": "/workspace/work/intg_all8.html",
+ "summary": {
+  "claimed": 17,
+  "implemented": 26,
+  "skipped": 1,
+  "staticKeys": 13,
+  "checks": 75,
+  "pass": 65,
+  "fail": 9,
+  "dynamicChecked": 26
+ },
+ "byPart": {
+  "动态": {
+   "total": 38,
+   "pass": 38
+  },
+  "宣称未实现？": {
+   "total": 1,
+   "pass": 0
+  },
+  "文档": {
+   "total": 27,
+   "pass": 20
+  },
+  "冲突": {
+   "total": 9,
+   "pass": 7
+  }
+ },
+ "staticKeys": [
+  "Escape",
+  "Enter",
+  "Delete",
+  "Backspace",
+  "`",
+  "Alt+Shift+L",
+  "Alt+Shift+C",
+  "Alt+Shift+R",
+  "Alt+Shift+T",
+  "Alt+Shift+M",
+  "Alt+Shift+B",
+  "Alt+Shift+H",
+  "Alt+Shift+V"
+ ],
+ "staticOnly": [],
+ "claims": [
+  {
+   "key": "ctrl+`",
+   "count": 7,
+   "srcs": [
+    "源码字符串",
+    "使用帮助",
+    "顶栏 ? 面板",
+    "按钮 title"
+   ],
+   "examples": [
+    "展开 / 收起下方命令行面板（Ctrl+`）",
+    "收起下方命令行面板（Ctrl+`）",
+    "展开下方命令行面板（Ctrl+`）"
+   ]
+  },
+  {
+   "key": "ctrl+z",
+   "count": 8,
+   "srcs": [
+    "源码字符串",
+    "按钮 title"
+   ],
+   "examples": [
+    "已进入系统视图（可以配置了）。按 Ctrl+Z 或输入 return 回用户视图。",
+    "直接回到特权模式（Ctrl+Z 也行）",
+    " 台设备？连线一起删除（可以 Ctrl+Z 撤销）"
+   ]
+  },
+  {
+   "key": "enter",
+   "count": 4,
+   "srcs": [
+    "源码字符串",
+    "使用帮助",
+    "顶栏 ? 面板"
+   ],
+   "examples": [
+    "输入保存的文件名，直接回车就用默认的 vrpcfg.zip。",
+    "\" title=\"点这里改名，回车保存\">",
+    "continue? (y/n) 再问文件名，直接回车用默认的 vrpcfg.zip "
+   ]
+  },
+  {
+   "key": "delete",
+   "count": 5,
+   "srcs": [
+    "源码字符串",
+    "使用帮助",
+    "顶栏 ? 面板"
+   ],
+   "examples": [
+    " 台：拖其中一台一起移动，Delete 删除，Esc 取消",
+    "口 断开连线点连线选中后按 Delete；或点线上的 ×；或右键连线；或双击已连线的端口",
+    "删除设备点设备右上角 ×，或右键设备；选中后按 Delete 键 加文字注释点画布左下角"
+   ]
+  },
+  {
+   "key": "esc",
+   "count": 3,
+   "srcs": [
+    "源码字符串",
+    "使用帮助",
+    "顶栏 ? 面板"
+   ],
+   "examples": [
+    " 台：拖其中一台一起移动，Delete 删除，Esc 取消",
+    "个灰色端口，再点另一个灰色端口，即完成连线。按 Esc 取消当前选择。 3双击设备"
+   ]
+  },
+  {
+   "key": "ctrl+y",
+   "count": 3,
+   "srcs": [
+    "源码字符串",
+    "按钮 title"
+   ],
+   "examples": [
+    "重做（Ctrl+Y），可重做 ",
+    "k=\"hist-redo\" title=\"重做（Ctrl+Y）\">↷ 重做</button><button ",
+    "重做（Ctrl+Y），可重做 0 步"
+   ]
+  },
+  {
+   "key": "shift(拖)",
+   "count": 2,
+   "srcs": [
+    "源码字符串",
+    "按钮 title"
+   ],
+   "examples": [
+    "le=\"框选：在画布上拖出矩形选多台设备（也可以按住 Shift 拖）\">框选</button>",
+    "框选：在画布上拖出矩形选多台设备（也可以按住 Shift 拖）"
+   ]
+  },
+  {
+   "key": "ctrl+s",
+   "count": 5,
+   "srcs": [
+    "源码字符串",
+    "按钮 title"
+   ],
+   "examples": [
+    "左栏图库「保存」（本模块加，也可 Ctrl+S）",
+    "前拓扑（已在图库里就覆盖，否则起名存进图库）· Ctrl+S",
+    "库）（已去重：左栏图库「保存」（本模块加，也可 Ctrl+S））（已去重：左栏图库「保存」（本模块加，也可 "
+   ]
+  },
+  {
+   "key": "tab",
+   "count": 6,
+   "srcs": [
+    "使用帮助",
+    "顶栏 ? 面板"
+   ],
+   "examples": [
+    "。 ?打不全命令？电脑上按 Tab；手机上没有 Tab，打字时输入框上方会自动冒出",
+    " ?打不全命令？电脑上按 Tab；手机上没有 Tab，打字时输入框上方会自动冒出一行候选，点哪个就把",
+    " 小技巧输入 ? 看当前视图可用命令；按 Tab 自动补全；↑ ↓ 翻历史命令 "
+   ]
+  },
+  {
+   "key": "up",
+   "count": 2,
+   "srcs": [
+    "使用帮助",
+    "顶栏 ? 面板"
+   ],
+   "examples": [
+    " ? 看当前视图可用命令；按 Tab 自动补全；↑ ↓ 翻历史命令 "
+   ]
+  },
+  {
+   "key": "down",
+   "count": 2,
+   "srcs": [
+    "使用帮助",
+    "顶栏 ? 面板"
+   ],
+   "examples": [
+    " 看当前视图可用命令；按 Tab 自动补全；↑ ↓ 翻历史命令 "
+   ]
+  },
+  {
+   "key": "alt+shift+l",
+   "count": 1,
+   "srcs": [
+    "对齐工具条"
+   ],
+   "examples": [
+    "直居中⊥底对齐↔水平等间距↕垂直等间距 左对齐（Alt+Shift+L） 水平居中（Alt+Shift+C） 右对齐（"
+   ]
+  },
+  {
+   "key": "alt+shift+c",
+   "count": 1,
+   "srcs": [
+    "对齐工具条"
+   ],
+   "examples": [
+    "距 左对齐（Alt+Shift+L） 水平居中（Alt+Shift+C） 右对齐（Alt+Shift+R） 顶对齐（A"
+   ]
+  },
+  {
+   "key": "alt+shift+r",
+   "count": 1,
+   "srcs": [
+    "对齐工具条"
+   ],
+   "examples": [
+    "） 水平居中（Alt+Shift+C） 右对齐（Alt+Shift+R） 顶对齐（Alt+Shift+T） 垂直居中（"
+   ]
+  },
+  {
+   "key": "alt+shift+t",
+   "count": 1,
+   "srcs": [
+    "对齐工具条"
+   ],
+   "examples": [
+    "C） 右对齐（Alt+Shift+R） 顶对齐（Alt+Shift+T） 垂直居中（Alt+Shift+M） 底对齐（"
+   ]
+  },
+  {
+   "key": "alt+shift+m",
+   "count": 1,
+   "srcs": [
+    "对齐工具条"
+   ],
+   "examples": [
+    "） 顶对齐（Alt+Shift+T） 垂直居中（Alt+Shift+M） 底对齐（Alt+Shift+B） 水平等间距"
+   ]
+  },
+  {
+   "key": "alt+shift+b",
+   "count": 1,
+   "srcs": [
+    "对齐工具条"
+   ],
+   "examples": [
+    "） 垂直居中（Alt+Shift+M） 底对齐（Alt+Shift+B） 水平等间距 垂直等间距"
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "part": "动态",
+   "key": "ctrl+z",
+   "claimed": "撤销画布上的上一步改动",
+   "context": "canvas",
+   "expect": "撤销画布上的上一步改动",
+   "actual": "加一台后 7 台，按下后 6 台",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "ctrl+z",
+   "claimed": "撤销画布上的上一步改动",
+   "context": "不该生效：cli",
+   "expect": "不触发",
+   "actual": "设备 7 → 7（没撤销）",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "ctrl+z",
+   "claimed": "撤销画布上的上一步改动",
+   "context": "不该生效：text",
+   "expect": "不触发",
+   "actual": "设备 7 → 7（没撤销）",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "ctrl+y",
+   "claimed": "重做",
+   "context": "canvas",
+   "expect": "重做",
+   "actual": "撤销后 6 台，按下后 7 台",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "ctrl+y",
+   "claimed": "重做",
+   "context": "不该生效：cli",
+   "expect": "不触发",
+   "actual": "撤销后 6 台，按下后 6 台",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "ctrl+shift+z",
+   "claimed": "重做（同 Ctrl+Y）",
+   "context": "canvas",
+   "expect": "重做（同 Ctrl+Y）",
+   "actual": "撤销后 6 台，按下后 7 台",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "ctrl+a",
+   "claimed": "全选画布上的设备",
+   "context": "canvas",
+   "expect": "全选画布上的设备",
+   "actual": "选中 6/6 台",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "ctrl+a",
+   "claimed": "全选画布上的设备",
+   "context": "不该生效：cli",
+   "expect": "不触发",
+   "actual": "选中 0 台",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "esc",
+   "claimed": "取消选择 / 连线中途取消 / 关闭弹窗、菜单、帮助面板、立体图、诊断浮层",
+   "context": "canvas",
+   "expect": "取消选择 / 连线中途取消 / 关闭弹窗、菜单、帮助面板、立体图、诊断浮层",
+   "actual": "按前：弹窗 关、选中 2 台、选中连线；按一次后：弹窗 关、选中 0 台、连线取消",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "esc",
+   "claimed": "取消选择 / 连线中途取消 / 关闭弹窗、菜单、帮助面板、立体图、诊断浮层",
+   "context": "dialog",
+   "expect": "取消选择 / 连线中途取消 / 关闭弹窗、菜单、帮助面板、立体图、诊断浮层",
+   "actual": "按前：弹窗 开、选中 2 台、选中连线；按一次后：弹窗 关、选中 0 台、连线仍选中",
+   "pass": true,
+   "note": "一次 Esc 同时关弹窗并清掉画布选择（多处监听同时生效），记录"
+  },
+  {
+   "part": "动态",
+   "key": "delete",
+   "claimed": "删除选中的连线 / 文字备注；多选时删除选中的设备（先确认）",
+   "context": "canvas",
+   "expect": "删除选中的连线 / 文字备注；多选时删除选中的设备（先确认）",
+   "actual": "选中一根连线按 Delete：连线 5 → 4",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "delete",
+   "claimed": "删除选中的连线 / 文字备注；多选时删除选中的设备（先确认）",
+   "context": "不该生效：cli",
+   "expect": "不触发",
+   "actual": "连线 5 → 5",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "delete",
+   "claimed": "删除选中的连线 / 文字备注；多选时删除选中的设备（先确认）",
+   "context": "不该生效：text",
+   "expect": "不触发",
+   "actual": "连线 5 → 5",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "backspace",
+   "claimed": "同 Delete",
+   "context": "canvas",
+   "expect": "同 Delete",
+   "actual": "连线 5 → 4",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "backspace",
+   "claimed": "同 Delete",
+   "context": "不该生效：cli",
+   "expect": "不触发",
+   "actual": "连线 5 → 5",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "delete(多选)",
+   "claimed": "多选 ≥ 2 台时删除选中设备，先弹确认，确认框里回车 = 确定",
+   "context": "canvas",
+   "expect": "多选 ≥ 2 台时删除选中设备，先弹确认，确认框里回车 = 确定",
+   "actual": "按 Delete：弹出确认（设备 6）；确认框里回车：设备 4",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "alt+shift+l",
+   "claimed": "多选时左对齐（至少 2 台）",
+   "context": "canvas",
+   "expect": "多选时左对齐（至少 2 台）",
+   "actual": "左对齐后值 100、100、100",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "alt+shift+l",
+   "claimed": "多选时左对齐（至少 2 台）",
+   "context": "不该生效：cli",
+   "expect": "不触发",
+   "actual": "值 100、420、260（没动）",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "alt+shift+r",
+   "claimed": "多选时右对齐（至少 2 台）",
+   "context": "canvas",
+   "expect": "多选时右对齐（至少 2 台）",
+   "actual": "右对齐后值 512、512、512",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "alt+shift+c",
+   "claimed": "多选时水平居中（至少 2 台）",
+   "context": "canvas",
+   "expect": "多选时水平居中（至少 2 台）",
+   "actual": "水平居中后值 306、306、306",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "alt+shift+t",
+   "claimed": "多选时顶对齐（至少 2 台）",
+   "context": "canvas",
+   "expect": "多选时顶对齐（至少 2 台）",
+   "actual": "顶对齐后值 60、60、60",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "alt+shift+b",
+   "claimed": "多选时底对齐（至少 2 台）",
+   "context": "canvas",
+   "expect": "多选时底对齐（至少 2 台）",
+   "actual": "底对齐后值 548、548、548",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "alt+shift+m",
+   "claimed": "多选时垂直居中（至少 2 台）",
+   "context": "canvas",
+   "expect": "多选时垂直居中（至少 2 台）",
+   "actual": "垂直居中后值 304、304、304",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "alt+shift+h",
+   "claimed": "多选时水平等间距（至少 3 台）",
+   "context": "canvas",
+   "expect": "多选时水平等间距（至少 3 台）",
+   "actual": "水平等间距后值 68、68",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "alt+shift+v",
+   "claimed": "多选时垂直等间距（至少 3 台）",
+   "context": "canvas",
+   "expect": "多选时垂直等间距（至少 3 台）",
+   "actual": "垂直等间距后值 127、127",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "ctrl+s",
+   "claimed": "保存当前拓扑到图库",
+   "context": "canvas",
+   "expect": "保存当前拓扑到图库",
+   "actual": "已存进图库：快捷键测试；浏览器默认动作已拦下",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "ctrl+s",
+   "claimed": "保存当前拓扑到图库",
+   "context": "cli",
+   "expect": "保存当前拓扑到图库",
+   "actual": "已存进图库：快捷键测试；浏览器默认动作已拦下",
+   "pass": true,
+   "note": "命令行输入框里按也会保存拓扑（只排除了 textarea），记录"
+  },
+  {
+   "part": "动态",
+   "key": "ctrl+s",
+   "claimed": "保存当前拓扑到图库",
+   "context": "不该生效：text",
+   "expect": "不触发",
+   "actual": "无提示",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "ctrl+`",
+   "claimed": "展开 / 收起命令行面板（有标签页时）",
+   "context": "canvas",
+   "expect": "展开 / 收起命令行面板（有标签页时）",
+   "actual": "#term class「term open」→「term」",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "ctrl+`",
+   "claimed": "展开 / 收起命令行面板（有标签页时）",
+   "context": "cli",
+   "expect": "展开 / 收起命令行面板（有标签页时）",
+   "actual": "#term class「term open」→「term」",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "宣称未实现？",
+   "key": "ctrl+z(命令行)",
+   "claimed": "宣称：命令行里按 Ctrl+Z 回用户视图（系统视图提示语原话「按 Ctrl+Z 或输入 return 回用户视图」）",
+   "context": "cli",
+   "expect": "宣称：命令行里按 Ctrl+Z 回用户视图（系统视图提示语原话「按 Ctrl+Z 或输入 return 回用户视图」）",
+   "actual": "提示符 [R1] → [R1]",
+   "pass": false,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "enter",
+   "claimed": "命令行：执行命令",
+   "context": "cli",
+   "expect": "命令行：执行命令",
+   "actual": "输入框已清空；终端出现版本信息",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "up",
+   "claimed": "命令行：上一条历史命令",
+   "context": "cli",
+   "expect": "命令行：上一条历史命令",
+   "actual": "↑「display arp」，再 ↑「display version」",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "down",
+   "claimed": "命令行：下一条历史命令",
+   "context": "cli",
+   "expect": "命令行：下一条历史命令",
+   "actual": "↑↑↓ 后「display arp」",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "tab",
+   "claimed": "命令行：补全命令",
+   "context": "cli",
+   "expect": "命令行：补全命令",
+   "actual": "「dis」→「display 」",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "?",
+   "claimed": "命令行：输入框为空时按 ? 直接列出可用命令",
+   "context": "cli",
+   "expect": "命令行：输入框为空时按 ? 直接列出可用命令",
+   "actual": "空输入框按 ?：终端增加 967 字",
+   "pass": true,
+   "note": "输入框有内容时按 ? 交给浏览器输入（不拦截）"
+  },
+  {
+   "part": "动态",
+   "key": "ctrl+enter",
+   "claimed": "编辑文字备注时：提交",
+   "context": "note",
+   "expect": "编辑文字备注时：提交",
+   "actual": "备注文字「new-text」",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "esc(备注)",
+   "claimed": "编辑文字备注时：放弃",
+   "context": "note",
+   "expect": "编辑文字备注时：放弃",
+   "actual": "编辑状态退出；文字「old」",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "动态",
+   "key": "enter(实验搜索)",
+   "claimed": "实验列表搜索框里回车不误开第一个实验",
+   "context": "labsearch",
+   "expect": "实验列表搜索框里回车不误开第一个实验",
+   "actual": "弹窗仍开；当前实验没变",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "ctrl+z",
+   "claimed": "撤销画布上的上一步改动",
+   "context": "canvas",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "提到 8 次（源码字符串、按钮 title）：已进入系统视图（可以配置了）。按 Ctrl+Z 或输入 return 回用户视图。",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "ctrl+y",
+   "claimed": "重做",
+   "context": "canvas",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "提到 3 次（源码字符串、按钮 title）：重做（Ctrl+Y），可重做 ",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "ctrl+shift+z",
+   "claimed": "重做（同 Ctrl+Y）",
+   "context": "canvas",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "没有任何地方提到",
+   "pass": false,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "ctrl+a",
+   "claimed": "全选画布上的设备",
+   "context": "canvas",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "没有任何地方提到",
+   "pass": false,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "esc",
+   "claimed": "取消选择 / 连线中途取消 / 关闭弹窗、菜单、帮助面板、立体图、诊断浮层",
+   "context": "canvas、dialog",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "提到 3 次（源码字符串、使用帮助、顶栏 ? 面板）： 台：拖其中一台一起移动，Delete 删除，Esc 取消",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "delete",
+   "claimed": "删除选中的连线 / 文字备注；多选时删除选中的设备（先确认）",
+   "context": "canvas",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "提到 5 次（源码字符串、使用帮助、顶栏 ? 面板）： 台：拖其中一台一起移动，Delete 删除，Esc 取消",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "backspace",
+   "claimed": "同 Delete",
+   "context": "canvas",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "没有任何地方提到",
+   "pass": false,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "delete(多选)",
+   "claimed": "多选 ≥ 2 台时删除选中设备，先弹确认，确认框里回车 = 确定",
+   "context": "canvas",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "提到 5 次（源码字符串、使用帮助、顶栏 ? 面板）： 台：拖其中一台一起移动，Delete 删除，Esc 取消",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "alt+shift+l",
+   "claimed": "多选时左对齐（至少 2 台）",
+   "context": "canvas",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "提到 1 次（对齐工具条）：直居中⊥底对齐↔水平等间距↕垂直等间距 左对齐（Alt+Shift+L） 水平居中（Alt+Shift+C） 右对齐（",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "alt+shift+r",
+   "claimed": "多选时右对齐（至少 2 台）",
+   "context": "canvas",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "提到 1 次（对齐工具条）：） 水平居中（Alt+Shift+C） 右对齐（Alt+Shift+R） 顶对齐（Alt+Shift+T） 垂直居中（",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "alt+shift+c",
+   "claimed": "多选时水平居中（至少 2 台）",
+   "context": "canvas",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "提到 1 次（对齐工具条）：距 左对齐（Alt+Shift+L） 水平居中（Alt+Shift+C） 右对齐（Alt+Shift+R） 顶对齐（A",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "alt+shift+t",
+   "claimed": "多选时顶对齐（至少 2 台）",
+   "context": "canvas",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "提到 1 次（对齐工具条）：C） 右对齐（Alt+Shift+R） 顶对齐（Alt+Shift+T） 垂直居中（Alt+Shift+M） 底对齐（",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "alt+shift+b",
+   "claimed": "多选时底对齐（至少 2 台）",
+   "context": "canvas",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "提到 1 次（对齐工具条）：） 垂直居中（Alt+Shift+M） 底对齐（Alt+Shift+B） 水平等间距 垂直等间距",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "alt+shift+m",
+   "claimed": "多选时垂直居中（至少 2 台）",
+   "context": "canvas",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "提到 1 次（对齐工具条）：） 顶对齐（Alt+Shift+T） 垂直居中（Alt+Shift+M） 底对齐（Alt+Shift+B） 水平等间距",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "alt+shift+h",
+   "claimed": "多选时水平等间距（至少 3 台）",
+   "context": "canvas",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "没有任何地方提到",
+   "pass": false,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "alt+shift+v",
+   "claimed": "多选时垂直等间距（至少 3 台）",
+   "context": "canvas",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "没有任何地方提到",
+   "pass": false,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "ctrl+s",
+   "claimed": "保存当前拓扑到图库",
+   "context": "canvas、cli",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "提到 5 次（源码字符串、按钮 title）：左栏图库「保存」（本模块加，也可 Ctrl+S）",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "ctrl+`",
+   "claimed": "展开 / 收起命令行面板（有标签页时）",
+   "context": "canvas、cli",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "提到 7 次（源码字符串、使用帮助、顶栏 ? 面板、按钮 title）：展开 / 收起下方命令行面板（Ctrl+`）",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "enter",
+   "claimed": "命令行：执行命令",
+   "context": "cli",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "提到 4 次（源码字符串、使用帮助、顶栏 ? 面板）：输入保存的文件名，直接回车就用默认的 vrpcfg.zip。",
+   "pass": true,
+   "note": "对话框 / 输入框里的通用操作，不要求单独说明"
+  },
+  {
+   "part": "文档",
+   "key": "up",
+   "claimed": "命令行：上一条历史命令",
+   "context": "cli",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "提到 2 次（使用帮助、顶栏 ? 面板）： ? 看当前视图可用命令；按 Tab 自动补全；↑ ↓ 翻历史命令 ",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "down",
+   "claimed": "命令行：下一条历史命令",
+   "context": "cli",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "提到 2 次（使用帮助、顶栏 ? 面板）： 看当前视图可用命令；按 Tab 自动补全；↑ ↓ 翻历史命令 ",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "tab",
+   "claimed": "命令行：补全命令",
+   "context": "cli",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "提到 6 次（使用帮助、顶栏 ? 面板）：。 ?打不全命令？电脑上按 Tab；手机上没有 Tab，打字时输入框上方会自动冒出",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "?",
+   "claimed": "命令行：输入框为空时按 ? 直接列出可用命令",
+   "context": "cli",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "没有任何地方提到",
+   "pass": false,
+   "note": ""
+  },
+  {
+   "part": "文档",
+   "key": "ctrl+enter",
+   "claimed": "编辑文字备注时：提交",
+   "context": "note",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "没有任何地方提到",
+   "pass": true,
+   "note": "对话框 / 输入框里的通用操作，不要求单独说明"
+  },
+  {
+   "part": "文档",
+   "key": "esc(备注)",
+   "claimed": "编辑文字备注时：放弃",
+   "context": "note",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "提到 3 次（源码字符串、使用帮助、顶栏 ? 面板）： 台：拖其中一台一起移动，Delete 删除，Esc 取消",
+   "pass": true,
+   "note": "对话框 / 输入框里的通用操作，不要求单独说明"
+  },
+  {
+   "part": "文档",
+   "key": "enter(实验搜索)",
+   "claimed": "实验列表搜索框里回车不误开第一个实验",
+   "context": "labsearch",
+   "expect": "帮助 / 提示 / 按钮说明里提到",
+   "actual": "提到 4 次（源码字符串、使用帮助、顶栏 ? 面板）：输入保存的文件名，直接回车就用默认的 vrpcfg.zip。",
+   "pass": true,
+   "note": "对话框 / 输入框里的通用操作，不要求单独说明"
+  },
+  {
+   "part": "文档",
+   "key": "shift(拖)",
+   "claimed": "le=\"框选：在画布上拖出矩形选多台设备（也可以按住 Shift 拖）\">框选</button>",
+   "context": "源码字符串、按钮 title",
+   "expect": "宣称的操作有实现",
+   "actual": "未核对：按住 Shift 在画布上拖出矩形框选（指针操作的修饰键，需要真实指针与布局，jsdom 无法核对）",
+   "pass": null,
+   "note": "不计入通过 / 失败"
+  },
+  {
+   "part": "冲突",
+   "key": "ctrl+z",
+   "claimed": "撤销画布上的上一步改动",
+   "context": "canvas",
+   "expect": "不与浏览器 / 系统 / 文字编辑键冲突",
+   "actual": "与文本框里的撤销同键",
+   "pass": true,
+   "note": "已做处理：焦点在输入框 / 文本框 / 命令行时不处理（typing 判断）"
+  },
+  {
+   "part": "冲突",
+   "key": "ctrl+a",
+   "claimed": "全选画布上的设备",
+   "context": "canvas",
+   "expect": "不与浏览器 / 系统 / 文字编辑键冲突",
+   "actual": "浏览器「全选页面文字」",
+   "pass": true,
+   "note": "已做处理：画布上 preventDefault；输入框里不处理，保留文字全选"
+  },
+  {
+   "part": "冲突",
+   "key": "delete",
+   "claimed": "删除选中的连线 / 文字备注；多选时删除选中的设备（先确认）",
+   "context": "canvas",
+   "expect": "不与浏览器 / 系统 / 文字编辑键冲突",
+   "actual": "文本框里的删字键",
+   "pass": true,
+   "note": "已做处理：焦点在输入框 / 文本框时不处理"
+  },
+  {
+   "part": "冲突",
+   "key": "backspace",
+   "claimed": "同 Delete",
+   "context": "canvas",
+   "expect": "不与浏览器 / 系统 / 文字编辑键冲突",
+   "actual": "旧版浏览器「后退」、文本框删字",
+   "pass": true,
+   "note": "已做处理：画布上 preventDefault；输入框里不处理"
+  },
+  {
+   "part": "冲突",
+   "key": "alt+shift+l",
+   "claimed": "多选时左对齐（至少 2 台）",
+   "context": "canvas",
+   "expect": "不与浏览器 / 系统 / 文字编辑键冲突",
+   "actual": "Windows 默认用 Alt+Shift 切换输入法 / 键盘布局；中文用户按下可能先切输入法",
+   "pass": false,
+   "note": ""
+  },
+  {
+   "part": "冲突",
+   "key": "ctrl+s",
+   "claimed": "保存当前拓扑到图库",
+   "context": "canvas、cli",
+   "expect": "不与浏览器 / 系统 / 文字编辑键冲突",
+   "actual": "浏览器「保存网页」",
+   "pass": true,
+   "note": "已做处理：preventDefault；文本框（textarea）里不处理"
+  },
+  {
+   "part": "冲突",
+   "key": "ctrl+`",
+   "claimed": "展开 / 收起命令行面板（有标签页时）",
+   "context": "canvas、cli",
+   "expect": "不与浏览器 / 系统 / 文字编辑键冲突",
+   "actual": "德语等键盘布局上 ` 是死键，不好按",
+   "pass": true,
+   "note": "已做处理：主流浏览器没有占用此组合"
+  },
+  {
+   "part": "冲突",
+   "key": "tab",
+   "claimed": "命令行：补全命令",
+   "context": "cli",
+   "expect": "不与浏览器 / 系统 / 文字编辑键冲突",
+   "actual": "Tab 本是切换焦点的键；在命令行输入框里被占用后，键盘用户无法用 Tab 离开输入框",
+   "pass": false,
+   "note": ""
+  },
+  {
+   "part": "冲突",
+   "key": "?",
+   "claimed": "命令行：输入框为空时按 ? 直接列出可用命令",
+   "context": "cli",
+   "expect": "不与浏览器 / 系统 / 文字编辑键冲突",
+   "actual": "与输入字符 ? 同键",
+   "pass": true,
+   "note": "已做处理：只在输入框为空时生效，不影响输入 ?"
+  }
+ ]
+}
