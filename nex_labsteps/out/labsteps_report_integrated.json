@@ -1,0 +1,4546 @@
+{
+ "target": "/workspace/work/intg_all8.html",
+ "summary": {
+  "labs": 32,
+  "labsChecked": 32,
+  "steps": 167,
+  "tips": 120,
+  "checks": 277,
+  "pass": 275,
+  "fail": 2,
+  "commands": 212,
+  "commandsChecked": 208,
+  "commandsOk": 207
+ },
+ "byCheck": {
+  "S8": {
+   "total": 32,
+   "pass": 32,
+   "name": "S8 说明完整"
+  },
+  "S8b": {
+   "total": 32,
+   "pass": 32,
+   "name": "S8b 实验简介弹窗"
+  },
+  "S6": {
+   "total": 22,
+   "pass": 21,
+   "name": "S6 简介里的设备数量"
+  },
+  "S2": {
+   "total": 111,
+   "pass": 111,
+   "name": "S2 点名的设备存在"
+  },
+  "S4": {
+   "total": 31,
+   "pass": 31,
+   "name": "S4 ping / tracert 目标在实验里存在"
+  },
+  "S5": {
+   "total": 19,
+   "pass": 19,
+   "name": "S5 查看之前先配置"
+  },
+  "S3": {
+   "total": 3,
+   "pass": 3,
+   "name": "S3 写到的互联有连线"
+  },
+  "S7": {
+   "total": 1,
+   "pass": 1,
+   "name": "S7 引用的界面文字存在"
+  },
+  "S1": {
+   "total": 26,
+   "pass": 25,
+   "name": "S1 说明里的命令能用"
+  }
+ },
+ "labs": [
+  {
+   "id": "vlan-basic",
+   "name": "VLAN 基础与端口划分",
+   "group": "lan",
+   "goals": 4,
+   "tips": 3
+  },
+  {
+   "id": "trunk",
+   "name": "Trunk 跨交换机 VLAN",
+   "group": "lan",
+   "goals": 4,
+   "tips": 2
+  },
+  {
+   "id": "intervlan",
+   "name": "三层交换实现 VLAN 间互通",
+   "group": "lan",
+   "goals": 5,
+   "tips": 2
+  },
+  {
+   "id": "one-arm",
+   "name": "单臂路由（Router-on-a-Stick）",
+   "group": "lan",
+   "goals": 5,
+   "tips": 5
+  },
+  {
+   "id": "static",
+   "name": "静态路由实现跨网段互通",
+   "group": "route",
+   "goals": 5,
+   "tips": 2
+  },
+  {
+   "id": "ospf",
+   "name": "OSPF 单区域动态路由",
+   "group": "route",
+   "goals": 5,
+   "tips": 4
+  },
+  {
+   "id": "ospf-multi",
+   "name": "OSPF 多区域（ABR 与骨干区域）",
+   "group": "route",
+   "goals": 7,
+   "tips": 5
+  },
+  {
+   "id": "rip",
+   "name": "RIP 动态路由",
+   "group": "route",
+   "goals": 5,
+   "tips": 5
+  },
+  {
+   "id": "dhcp",
+   "name": "DHCP 自动分配地址",
+   "group": "svc",
+   "goals": 6,
+   "tips": 2
+  },
+  {
+   "id": "dhcp-relay",
+   "name": "DHCP 中继（跨网段分配）",
+   "group": "svc",
+   "goals": 5,
+   "tips": 6
+  },
+  {
+   "id": "acl",
+   "name": "ACL 访问控制",
+   "group": "sec",
+   "goals": 6,
+   "tips": 5
+  },
+  {
+   "id": "nat",
+   "name": "NAT 网络地址转换",
+   "group": "sec",
+   "goals": 6,
+   "tips": 5
+  },
+  {
+   "id": "nat-server",
+   "name": "NAT Server（内网服务器对外发布）",
+   "group": "sec",
+   "goals": 5,
+   "tips": 5
+  },
+  {
+   "id": "mgmt",
+   "name": "设备远程管理（Telnet + AAA）",
+   "group": "ops",
+   "goals": 5,
+   "tips": 5
+  },
+  {
+   "id": "ipv6",
+   "name": "IPv6 基础",
+   "group": "route",
+   "goals": 6,
+   "tips": 5
+  },
+  {
+   "id": "srv-dns",
+   "name": "服务器发布（DNS + NAT Server）",
+   "group": "svc",
+   "goals": 5,
+   "tips": 4
+  },
+  {
+   "id": "fw-policy",
+   "name": "防火墙安全策略",
+   "group": "sec",
+   "goals": 6,
+   "tips": 5
+  },
+  {
+   "id": "vrrp",
+   "name": "VRRP 网关冗余",
+   "group": "ops",
+   "goals": 7,
+   "tips": 6
+  },
+  {
+   "id": "linux-srv",
+   "name": "Linux 服务器（DNS + Apache）",
+   "group": "svc",
+   "goals": 7,
+   "tips": 6
+  },
+  {
+   "id": "ipsec",
+   "name": "IPsec VPN 站点互联",
+   "group": "sec",
+   "goals": 8,
+   "tips": 7
+  },
+  {
+   "id": "fault-trunk",
+   "name": "Trunk 没放行 VLAN",
+   "group": "fault",
+   "goals": 4,
+   "tips": 3
+  },
+  {
+   "id": "fault-arp",
+   "name": "单臂路由缺一条命令",
+   "group": "fault",
+   "goals": 5,
+   "tips": 3
+  },
+  {
+   "id": "fault-acl",
+   "name": "ACL 把所有人都拦了",
+   "group": "fault",
+   "goals": 4,
+   "tips": 4
+  },
+  {
+   "id": "fault-nat",
+   "name": "NAT 不生效",
+   "group": "fault",
+   "goals": 4,
+   "tips": 3
+  },
+  {
+   "id": "fault-fw",
+   "name": "防火墙接口没加区域",
+   "group": "fault",
+   "goals": 4,
+   "tips": 3
+  },
+  {
+   "id": "fault-ospf",
+   "name": "OSPF 邻居起不来",
+   "group": "fault",
+   "goals": 4,
+   "tips": 3
+  },
+  {
+   "id": "c-vlan",
+   "name": "思科：VLAN + Trunk 跨交换机",
+   "group": "lan",
+   "goals": 5,
+   "tips": 2
+  },
+  {
+   "id": "c-roas",
+   "name": "思科：单臂路由（Router-on-a-Stick）",
+   "group": "route",
+   "goals": 5,
+   "tips": 2
+  },
+  {
+   "id": "c-ospf",
+   "name": "思科 + 华为：OSPF 混合组网",
+   "group": "route",
+   "goals": 5,
+   "tips": 2
+  },
+  {
+   "id": "c-nat-dhcp",
+   "name": "思科：核心 DHCP + 出口 NAT 上网",
+   "group": "svc",
+   "goals": 5,
+   "tips": 2
+  },
+  {
+   "id": "c-asa",
+   "name": "思科 ASA：内网上网 + DMZ 发布网站",
+   "group": "sec",
+   "goals": 5,
+   "tips": 2
+  },
+  {
+   "id": "c-ssh",
+   "name": "思科：SSH 远程管理",
+   "group": "ops",
+   "goals": 5,
+   "tips": 2
+  }
+ ],
+ "rows": [
+  {
+   "note": "",
+   "lab": "vlan-basic",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 4 条；提示 3 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vlan-basic",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 4 条步骤、3 条提示，有「开始」按钮",
+   "actual": "步骤 4/4，提示 3/3，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vlan-basic",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "1 台交换机",
+   "expect": "1 台交换机",
+   "actual": "拓扑里 1 台",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vlan-basic",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "2 台 PC",
+   "expect": "2 台PC",
+   "actual": "拓扑里 2 台",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vlan-basic",
+   "step": "步骤 3",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vlan-basic",
+   "step": "步骤 3",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.10.2",
+   "expect": "192.168.10.2 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vlan-basic",
+   "step": "步骤 4",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vlan-basic",
+   "step": "提示 3",
+   "check": "S2 点名的设备存在",
+   "said": "SW1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "trunk",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 4 条；提示 2 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "trunk",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 4 条步骤、2 条提示，有「开始」按钮",
+   "actual": "步骤 4/4，提示 2/2，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "trunk",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "2 台交换机",
+   "expect": "2 台交换机",
+   "actual": "拓扑里 2 台",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "trunk",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "两台 PC",
+   "expect": "2 台PC",
+   "actual": "拓扑里 2 台",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "trunk",
+   "step": "步骤 4",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "trunk",
+   "step": "步骤 4",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.10.2",
+   "expect": "192.168.10.2 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "intervlan",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 5 条；提示 2 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "intervlan",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 5 条步骤、2 条提示，有「开始」按钮",
+   "actual": "步骤 5/5，提示 2/2，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "intervlan",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "2 台 PC",
+   "expect": "2 台PC",
+   "actual": "拓扑里 2 台",
+   "pass": true
+  },
+  {
+   "note": "初始已配好，查看在前合理",
+   "lab": "intervlan",
+   "step": "步骤 1",
+   "check": "S5 查看之前先配置",
+   "said": "display vlan",
+   "expect": "之前或本步有配置 vlan 的步骤（或实验初始已配好）",
+   "actual": "前面没有配置步骤，但实验初始配置里已有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "intervlan",
+   "step": "步骤 4",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "intervlan",
+   "step": "步骤 4",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.20.10",
+   "expect": "192.168.20.10 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "one-arm",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 5 条；提示 5 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "one-arm",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 5 条步骤、5 条提示，有「开始」按钮",
+   "actual": "步骤 5/5，提示 5/5，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "one-arm",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "1 台路由器",
+   "expect": "1 台路由器",
+   "actual": "拓扑里 1 台",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "one-arm",
+   "step": "步骤 5",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "one-arm",
+   "step": "步骤 5",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.20.10",
+   "expect": "192.168.20.10 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "static",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 5 条；提示 2 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "static",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 5 条步骤、2 条提示，有「开始」按钮",
+   "actual": "步骤 5/5，提示 2/2，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "static",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "2 台路由器",
+   "expect": "2 台路由器",
+   "actual": "拓扑里 2 台",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "static",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "2 台 PC",
+   "expect": "2 台PC",
+   "actual": "拓扑里 2 台",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "static",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "R1、R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "static",
+   "step": "步骤 2",
+   "check": "S2 点名的设备存在",
+   "said": "R1、R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "static",
+   "step": "步骤 3",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "static",
+   "step": "步骤 4",
+   "check": "S2 点名的设备存在",
+   "said": "R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "static",
+   "step": "步骤 5",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "static",
+   "step": "步骤 5",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.2.10",
+   "expect": "192.168.2.10 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 5 条；提示 4 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 5 条步骤、4 条提示，有「开始」按钮",
+   "actual": "步骤 5/5，提示 4/4，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "3 台路由器",
+   "expect": "3 台路由器",
+   "actual": "拓扑里 3 台",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "R1、R2、R3",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf",
+   "step": "步骤 1",
+   "check": "S3 写到的互联有连线",
+   "said": "R1-R2",
+   "expect": "R1 与 R2 之间有线",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf",
+   "step": "步骤 1",
+   "check": "S3 写到的互联有连线",
+   "said": "R1-R3",
+   "expect": "R1 与 R3 之间有线",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf",
+   "step": "步骤 1",
+   "check": "S3 写到的互联有连线",
+   "said": "R2-R3",
+   "expect": "R2 与 R3 之间有线",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf",
+   "step": "步骤 3",
+   "check": "S5 查看之前先配置",
+   "said": "display ospf peer brief",
+   "expect": "之前或本步有配置 ospf 的步骤（或实验初始已配好）",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf",
+   "step": "步骤 5",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf",
+   "step": "步骤 5",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.2.10",
+   "expect": "192.168.2.10 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf",
+   "step": "提示 4",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf-multi",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 7 条；提示 5 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf-multi",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 7 条步骤、5 条提示，有「开始」按钮",
+   "actual": "步骤 7/7，提示 5/5，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf-multi",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "3 台路由器",
+   "expect": "3 台路由器",
+   "actual": "拓扑里 3 台",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf-multi",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "2 台 PC",
+   "expect": "2 台PC",
+   "actual": "拓扑里 2 台",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf-multi",
+   "step": "步骤 2",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf-multi",
+   "step": "步骤 3",
+   "check": "S2 点名的设备存在",
+   "said": "R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf-multi",
+   "step": "步骤 4",
+   "check": "S2 点名的设备存在",
+   "said": "R3",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf-multi",
+   "step": "步骤 5",
+   "check": "S2 点名的设备存在",
+   "said": "R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf-multi",
+   "step": "步骤 5",
+   "check": "S5 查看之前先配置",
+   "said": "display ospf peer",
+   "expect": "之前或本步有配置 ospf 的步骤（或实验初始已配好）",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf-multi",
+   "step": "步骤 6",
+   "check": "S2 点名的设备存在",
+   "said": "R1、PC1、PC2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf-multi",
+   "step": "步骤 7",
+   "check": "S2 点名的设备存在",
+   "said": "R2、PC1、PC2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf-multi",
+   "step": "提示 5",
+   "check": "S2 点名的设备存在",
+   "said": "R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "rip",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 5 条；提示 5 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "rip",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 5 条步骤、5 条提示，有「开始」按钮",
+   "actual": "步骤 5/5，提示 5/5，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "rip",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "两台路由器",
+   "expect": "2 台路由器",
+   "actual": "拓扑里 2 台",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "rip",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "两台 PC",
+   "expect": "2 台PC",
+   "actual": "拓扑里 2 台",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "rip",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "R1、R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "rip",
+   "step": "步骤 2",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "rip",
+   "step": "步骤 3",
+   "check": "S2 点名的设备存在",
+   "said": "R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "rip",
+   "step": "步骤 4",
+   "check": "S5 查看之前先配置",
+   "said": "display rip neighbor",
+   "expect": "之前或本步有配置 rip 的步骤（或实验初始已配好）",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "rip",
+   "step": "步骤 5",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "rip",
+   "step": "步骤 5",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.2.10",
+   "expect": "192.168.2.10 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "dhcp",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 6 条；提示 2 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "dhcp",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 6 条步骤、2 条提示，有「开始」按钮",
+   "actual": "步骤 6/6，提示 2/2，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "dhcp",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "dhcp",
+   "step": "步骤 4",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "dhcp",
+   "step": "步骤 5",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "dhcp",
+   "step": "步骤 5",
+   "check": "S5 查看之前先配置",
+   "said": "display ip pool",
+   "expect": "之前或本步有配置 dhcp 的步骤（或实验初始已配好）",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "dhcp",
+   "step": "步骤 6",
+   "check": "S2 点名的设备存在",
+   "said": "PC1、PC2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "dhcp-relay",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 5 条；提示 6 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "dhcp-relay",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 5 条步骤、6 条提示，有「开始」按钮",
+   "actual": "步骤 5/5，提示 6/6，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "dhcp-relay",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "dhcp-relay",
+   "step": "步骤 3",
+   "check": "S2 点名的设备存在",
+   "said": "R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "dhcp-relay",
+   "step": "步骤 4",
+   "check": "S2 点名的设备存在",
+   "said": "R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "dhcp-relay",
+   "step": "步骤 5",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "acl",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 6 条；提示 5 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "acl",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 6 条步骤、5 条提示，有「开始」按钮",
+   "actual": "步骤 6/6，提示 5/5，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "acl",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "3 台 PC",
+   "expect": "3 台PC",
+   "actual": "拓扑里 3 台",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "acl",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "acl",
+   "step": "步骤 1",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.20.10",
+   "expect": "192.168.20.10 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "acl",
+   "step": "步骤 1",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.30.10",
+   "expect": "192.168.30.10 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "acl",
+   "step": "步骤 5",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "acl",
+   "step": "步骤 6",
+   "check": "S5 查看之前先配置",
+   "said": "display acl 3000",
+   "expect": "之前或本步有配置 acl 的步骤（或实验初始已配好）",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 6 条；提示 5 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 6 条步骤、5 条提示，有「开始」按钮",
+   "actual": "步骤 6/6，提示 5/5，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat",
+   "step": "步骤 2",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat",
+   "step": "步骤 3",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat",
+   "step": "步骤 3",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 8.8.8.2",
+   "expect": "8.8.8.2 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat",
+   "step": "步骤 6",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat",
+   "step": "步骤 6",
+   "check": "S5 查看之前先配置",
+   "said": "display nat session all",
+   "expect": "之前或本步有配置 nat 的步骤（或实验初始已配好）",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat",
+   "step": "提示 4",
+   "check": "S2 点名的设备存在",
+   "said": "R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat-server",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 5 条；提示 5 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat-server",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 5 条步骤、5 条提示，有「开始」按钮",
+   "actual": "步骤 5/5，提示 5/5，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat-server",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat-server",
+   "step": "步骤 1",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 100.1.1.2",
+   "expect": "100.1.1.2 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat-server",
+   "step": "步骤 2",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat-server",
+   "step": "步骤 4",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 100.1.1.2",
+   "expect": "100.1.1.2 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat-server",
+   "step": "步骤 5",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat-server",
+   "step": "步骤 5",
+   "check": "S5 查看之前先配置",
+   "said": "display nat server",
+   "expect": "之前或本步有配置 nat 的步骤（或实验初始已配好）",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat-server",
+   "step": "步骤 5",
+   "check": "S5 查看之前先配置",
+   "said": "display nat session all",
+   "expect": "之前或本步有配置 nat 的步骤（或实验初始已配好）",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat-server",
+   "step": "提示 3",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "mgmt",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 5 条；提示 5 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "mgmt",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 5 条步骤、5 条提示，有「开始」按钮",
+   "actual": "步骤 5/5，提示 5/5，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "mgmt",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "mgmt",
+   "step": "步骤 2",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "mgmt",
+   "step": "步骤 3",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "mgmt",
+   "step": "步骤 4",
+   "check": "S2 点名的设备存在",
+   "said": "R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "mgmt",
+   "step": "步骤 5",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipv6",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 6 条；提示 5 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipv6",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 6 条步骤、5 条提示，有「开始」按钮",
+   "actual": "步骤 6/6，提示 5/5，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipv6",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "两台路由器",
+   "expect": "2 台路由器",
+   "actual": "拓扑里 2 台",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipv6",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "两台 PC",
+   "expect": "2 台PC",
+   "actual": "拓扑里 2 台",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipv6",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "R1、R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipv6",
+   "step": "步骤 2",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipv6",
+   "step": "步骤 3",
+   "check": "S2 点名的设备存在",
+   "said": "R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipv6",
+   "step": "步骤 4",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipv6",
+   "step": "步骤 5",
+   "check": "S2 点名的设备存在",
+   "said": "R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipv6",
+   "step": "步骤 6",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipv6",
+   "step": "步骤 6",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping ipv6 2001:db8:2::10",
+   "expect": "2001:db8:2::10 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipv6",
+   "step": "步骤 6",
+   "check": "S5 查看之前先配置",
+   "said": "display ipv6 neighbors",
+   "expect": "之前或本步有配置 ipv6 的步骤（或实验初始已配好）",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "srv-dns",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 5 条；提示 4 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "srv-dns",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 5 条步骤、4 条提示，有「开始」按钮",
+   "actual": "步骤 5/5，提示 4/4，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "srv-dns",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "SRV1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "srv-dns",
+   "step": "步骤 3",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "srv-dns",
+   "step": "步骤 4",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "srv-dns",
+   "step": "步骤 5",
+   "check": "S2 点名的设备存在",
+   "said": "PC2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "srv-dns",
+   "step": "提示 4",
+   "check": "S2 点名的设备存在",
+   "said": "PC2、R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fw-policy",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 6 条；提示 5 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fw-policy",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 6 条步骤、5 条提示，有「开始」按钮",
+   "actual": "步骤 6/6，提示 5/5，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fw-policy",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "两台 PC",
+   "expect": "2 台PC",
+   "actual": "拓扑里 2 台",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fw-policy",
+   "step": "步骤 3",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fw-policy",
+   "step": "步骤 3",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 10.1.1.10",
+   "expect": "10.1.1.10 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fw-policy",
+   "step": "步骤 5",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vrrp",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 7 条；提示 6 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vrrp",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 7 条步骤、6 条提示，有「开始」按钮",
+   "actual": "步骤 7/7，提示 6/6，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vrrp",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "两台路由器",
+   "expect": "2 台路由器",
+   "actual": "拓扑里 3 台",
+   "pass": false
+  },
+  {
+   "note": "",
+   "lab": "vrrp",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vrrp",
+   "step": "步骤 2",
+   "check": "S2 点名的设备存在",
+   "said": "R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vrrp",
+   "step": "步骤 3",
+   "check": "S2 点名的设备存在",
+   "said": "R3",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vrrp",
+   "step": "步骤 4",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vrrp",
+   "step": "步骤 5",
+   "check": "S2 点名的设备存在",
+   "said": "R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vrrp",
+   "step": "步骤 6",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vrrp",
+   "step": "步骤 6",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 10.0.0.3",
+   "expect": "10.0.0.3 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "成品配置里有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vrrp",
+   "step": "步骤 6",
+   "check": "S5 查看之前先配置",
+   "said": "display vrrp brief",
+   "expect": "之前或本步有配置 vrrp 的步骤（或实验初始已配好）",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vrrp",
+   "step": "步骤 7",
+   "check": "S2 点名的设备存在",
+   "said": "R1、R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vrrp",
+   "step": "步骤 7",
+   "check": "S5 查看之前先配置",
+   "said": "display vrrp brief",
+   "expect": "之前或本步有配置 vrrp 的步骤（或实验初始已配好）",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vrrp",
+   "step": "提示 2",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "linux-srv",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 7 条；提示 6 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "linux-srv",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 7 条步骤、6 条提示，有「开始」按钮",
+   "actual": "步骤 7/7，提示 6/6，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "linux-srv",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "SRV1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "linux-srv",
+   "step": "步骤 5",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "linux-srv",
+   "step": "步骤 6",
+   "check": "S2 点名的设备存在",
+   "said": "SRV1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipsec",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 8 条；提示 7 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipsec",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 8 条步骤、7 条提示，有「开始」按钮",
+   "actual": "步骤 8/8，提示 7/7，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipsec",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipsec",
+   "step": "步骤 2",
+   "check": "S2 点名的设备存在",
+   "said": "R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipsec",
+   "step": "步骤 3",
+   "check": "S2 点名的设备存在",
+   "said": "R1、R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipsec",
+   "step": "步骤 4",
+   "check": "S2 点名的设备存在",
+   "said": "R1、R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipsec",
+   "step": "步骤 5",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipsec",
+   "step": "步骤 6",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipsec",
+   "step": "步骤 7",
+   "check": "S2 点名的设备存在",
+   "said": "R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipsec",
+   "step": "步骤 8",
+   "check": "S2 点名的设备存在",
+   "said": "PC1、R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipsec",
+   "step": "步骤 8",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.2.10",
+   "expect": "192.168.2.10 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipsec",
+   "step": "步骤 8",
+   "check": "S5 查看之前先配置",
+   "said": "display ipsec sa",
+   "expect": "之前或本步有配置 ipsec 的步骤（或实验初始已配好）",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-trunk",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 4 条；提示 3 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-trunk",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 4 条步骤、3 条提示，有「开始」按钮",
+   "actual": "步骤 4/4，提示 3/3，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-trunk",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "两台交换机",
+   "expect": "2 台交换机",
+   "actual": "拓扑里 2 台",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-trunk",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-trunk",
+   "step": "步骤 1",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.1.20",
+   "expect": "192.168.1.20 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-trunk",
+   "step": "步骤 2",
+   "check": "S2 点名的设备存在",
+   "said": "SW1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "初始已配好，查看在前合理",
+   "lab": "fault-trunk",
+   "step": "步骤 2",
+   "check": "S5 查看之前先配置",
+   "said": "display vlan",
+   "expect": "之前或本步有配置 vlan 的步骤（或实验初始已配好）",
+   "actual": "前面没有配置步骤，但实验初始配置里已有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-trunk",
+   "step": "步骤 3",
+   "check": "S2 点名的设备存在",
+   "said": "SW1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-trunk",
+   "step": "步骤 4",
+   "check": "S2 点名的设备存在",
+   "said": "SW1、SW2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-arp",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 5 条；提示 3 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-arp",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 5 条步骤、3 条提示，有「开始」按钮",
+   "actual": "步骤 5/5，提示 3/3，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-arp",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "两台 PC",
+   "expect": "2 台PC",
+   "actual": "拓扑里 2 台",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-arp",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-arp",
+   "step": "步骤 1",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.10.254",
+   "expect": "192.168.10.254 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-arp",
+   "step": "步骤 2",
+   "check": "S2 点名的设备存在",
+   "said": "PC2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-arp",
+   "step": "步骤 2",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.20.10",
+   "expect": "192.168.20.10 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-arp",
+   "step": "步骤 3",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-arp",
+   "step": "步骤 4",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-acl",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 4 条；提示 4 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-acl",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 4 条步骤、4 条提示，有「开始」按钮",
+   "actual": "步骤 4/4，提示 4/4，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-acl",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "PC1、PC2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-acl",
+   "step": "步骤 1",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.2.100",
+   "expect": "192.168.2.100 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-acl",
+   "step": "步骤 2",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "初始已配好，查看在前合理",
+   "lab": "fault-acl",
+   "step": "步骤 2",
+   "check": "S5 查看之前先配置",
+   "said": "display acl all",
+   "expect": "之前或本步有配置 acl 的步骤（或实验初始已配好）",
+   "actual": "前面没有配置步骤，但实验初始配置里已有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-acl",
+   "step": "提示 2",
+   "check": "S7 引用的界面文字存在",
+   "said": "「拒绝所有」",
+   "expect": "界面上有这个按钮 / 菜单",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-nat",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 4 条；提示 3 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-nat",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 4 条步骤、3 条提示，有「开始」按钮",
+   "actual": "步骤 4/4，提示 3/3，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-nat",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-nat",
+   "step": "步骤 1",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 200.1.1.10",
+   "expect": "200.1.1.10 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-nat",
+   "step": "步骤 1",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.10.1",
+   "expect": "192.168.10.1 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-nat",
+   "step": "步骤 2",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "初始已配好，查看在前合理",
+   "lab": "fault-nat",
+   "step": "步骤 2",
+   "check": "S5 查看之前先配置",
+   "said": "display acl all",
+   "expect": "之前或本步有配置 acl 的步骤（或实验初始已配好）",
+   "actual": "前面没有配置步骤，但实验初始配置里已有",
+   "pass": true
+  },
+  {
+   "note": "初始已配好，查看在前合理",
+   "lab": "fault-nat",
+   "step": "步骤 4",
+   "check": "S5 查看之前先配置",
+   "said": "display nat session all",
+   "expect": "之前或本步有配置 nat 的步骤（或实验初始已配好）",
+   "actual": "前面没有配置步骤，但实验初始配置里已有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-fw",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 4 条；提示 3 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-fw",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 4 条步骤、3 条提示，有「开始」按钮",
+   "actual": "步骤 4/4，提示 3/3，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-fw",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-fw",
+   "step": "步骤 1",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 10.1.1.10",
+   "expect": "10.1.1.10 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-fw",
+   "step": "步骤 2",
+   "check": "S2 点名的设备存在",
+   "said": "FW1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-ospf",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 4 条；提示 3 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-ospf",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 4 条步骤、3 条提示，有「开始」按钮",
+   "actual": "步骤 4/4，提示 3/3，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-ospf",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "两台路由器",
+   "expect": "2 台路由器",
+   "actual": "拓扑里 2 台",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-ospf",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-ospf",
+   "step": "步骤 1",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.2.10",
+   "expect": "192.168.2.10 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-ospf",
+   "step": "步骤 2",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "初始已配好，查看在前合理",
+   "lab": "fault-ospf",
+   "step": "步骤 2",
+   "check": "S5 查看之前先配置",
+   "said": "display ospf peer",
+   "expect": "之前或本步有配置 ospf 的步骤（或实验初始已配好）",
+   "actual": "前面没有配置步骤，但实验初始配置里已有",
+   "pass": true
+  },
+  {
+   "note": "初始已配好，查看在前合理",
+   "lab": "fault-ospf",
+   "step": "步骤 2",
+   "check": "S5 查看之前先配置",
+   "said": "display ospf interface",
+   "expect": "之前或本步有配置 ospf 的步骤（或实验初始已配好）",
+   "actual": "前面没有配置步骤，但实验初始配置里已有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-ospf",
+   "step": "步骤 3",
+   "check": "S2 点名的设备存在",
+   "said": "R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-vlan",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 5 条；提示 2 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-vlan",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 5 条步骤、2 条提示，有「开始」按钮",
+   "actual": "步骤 5/5，提示 2/2，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-vlan",
+   "step": "简介",
+   "check": "S6 简介里的设备数量",
+   "said": "两台交换机",
+   "expect": "2 台交换机",
+   "actual": "拓扑里 2 台",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-vlan",
+   "step": "步骤 4",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-vlan",
+   "step": "步骤 4",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.10.2",
+   "expect": "192.168.10.2 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-vlan",
+   "step": "步骤 4",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.20.2",
+   "expect": "192.168.20.2 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-roas",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 5 条；提示 2 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-roas",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 5 条步骤、2 条提示，有「开始」按钮",
+   "actual": "步骤 5/5，提示 2/2，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-roas",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "SW1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-roas",
+   "step": "步骤 2",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-roas",
+   "step": "步骤 3",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-roas",
+   "step": "步骤 4",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-roas",
+   "step": "步骤 4",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.20.10",
+   "expect": "192.168.20.10 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-ospf",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 5 条；提示 2 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-ospf",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 5 条步骤、2 条提示，有「开始」按钮",
+   "actual": "步骤 5/5，提示 2/2，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-ospf",
+   "step": "步骤 1",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-ospf",
+   "step": "步骤 2",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-ospf",
+   "step": "步骤 3",
+   "check": "S2 点名的设备存在",
+   "said": "R2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-ospf",
+   "step": "步骤 4",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-ospf",
+   "step": "步骤 4",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.2.10",
+   "expect": "192.168.2.10 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-nat-dhcp",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 5 条；提示 2 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-nat-dhcp",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 5 条步骤、2 条提示，有「开始」按钮",
+   "actual": "步骤 5/5，提示 2/2，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-nat-dhcp",
+   "step": "步骤 5",
+   "check": "S2 点名的设备存在",
+   "said": "PC1、PC2",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-nat-dhcp",
+   "step": "步骤 5",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 203.0.113.10",
+   "expect": "203.0.113.10 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-asa",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 5 条；提示 2 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-asa",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 5 条步骤、2 条提示，有「开始」按钮",
+   "actual": "步骤 5/5，提示 2/2，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-asa",
+   "step": "步骤 5",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-asa",
+   "step": "步骤 5",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 203.0.113.10",
+   "expect": "203.0.113.10 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-asa",
+   "step": "步骤 5",
+   "check": "S4 ping / tracert 目标在实验里存在",
+   "said": "ping 192.168.1.10",
+   "expect": "192.168.1.10 是实验里某台设备（初始或成品配置）的地址",
+   "actual": "初始拓扑里就有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-ssh",
+   "step": "—",
+   "check": "S8 说明完整",
+   "said": "简介 有；步骤 5 条；提示 2 条",
+   "expect": "有简介、≥ 2 条步骤、≥ 1 条提示",
+   "actual": "齐全",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-ssh",
+   "step": "—",
+   "check": "S8b 实验简介弹窗",
+   "said": "弹窗显示步骤与提示",
+   "expect": "显示 5 条步骤、2 条提示，有「开始」按钮",
+   "actual": "步骤 5/5，提示 2/2，有「开始配置」",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-ssh",
+   "step": "步骤 2",
+   "check": "S2 点名的设备存在",
+   "said": "R1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "c-ssh",
+   "step": "步骤 5",
+   "check": "S2 点名的设备存在",
+   "said": "PC1",
+   "expect": "拓扑里都有",
+   "actual": "都有",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vlan-basic",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "6 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "6/6 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "trunk",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "3 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "3/3 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "intervlan",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "6 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "6/6 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "one-arm",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "9 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "9/9 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "static",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "2 条命令（另有占位 / 未判定 1 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "2/2 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "4 条命令（另有占位 / 未判定 2 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "4/4 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ospf-multi",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "13 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "13/13 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "rip",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "7 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "7/7 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "dhcp",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "9 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "9/9 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "dhcp-relay",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "9 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "9/9 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "acl",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "8 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "8/8 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "8 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "8/8 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "nat-server",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "6 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "6/6 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "mgmt",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "9 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "9/9 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipv6",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "9 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "9/9 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "srv-dns",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "8 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "8/8 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fw-policy",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "14 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "14/14 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "vrrp",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "12 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "12/12 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "linux-srv",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "17 条命令（另有占位 / 未判定 1 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "17/17 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "ipsec",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "20 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "20/20 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-trunk",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "4 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "4/4 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-arp",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "6 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "6/6 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-acl",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "4 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "3/4 认得；不认：提示 2「deny ip」",
+   "pass": false
+  },
+  {
+   "note": "",
+   "lab": "fault-nat",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "6 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "6/6 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-fw",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "4 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "4/4 认得",
+   "pass": true
+  },
+  {
+   "note": "",
+   "lab": "fault-ospf",
+   "step": "全部",
+   "check": "S1 说明里的命令能用",
+   "said": "5 条命令（另有占位 / 未判定 0 条）",
+   "expect": "实验用到的设备型号上认得",
+   "actual": "5/5 认得",
+   "pass": true
+  }
+ ],
+ "cmdRows": [
+  {
+   "lab": "vlan-basic",
+   "step": "步骤 1",
+   "cmd": "vlan batch 10 20",
+   "ok": true,
+   "where": "S3700 system-view"
+  },
+  {
+   "lab": "vlan-basic",
+   "step": "步骤 2",
+   "cmd": "port link-type access",
+   "ok": true,
+   "where": "S3700 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "vlan-basic",
+   "step": "步骤 2",
+   "cmd": "port default vlan 10",
+   "ok": true,
+   "where": "S3700 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "vlan-basic",
+   "step": "提示 2",
+   "cmd": "ip 192.168.10.1 24",
+   "ok": true,
+   "where": "PC"
+  },
+  {
+   "lab": "vlan-basic",
+   "step": "提示 3",
+   "cmd": "vlan 10",
+   "ok": true,
+   "where": "S3700 system-view"
+  },
+  {
+   "lab": "vlan-basic",
+   "step": "提示 3",
+   "cmd": "quit",
+   "ok": true,
+   "where": "S3700"
+  },
+  {
+   "lab": "trunk",
+   "step": "步骤 3",
+   "cmd": "port link-type trunk",
+   "ok": true,
+   "where": "S3700 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "trunk",
+   "step": "步骤 3",
+   "cmd": "port trunk allow-pass vlan 10",
+   "ok": true,
+   "where": "S3700 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "trunk",
+   "step": "提示 2",
+   "cmd": "display vlan 10",
+   "ok": true,
+   "where": "S3700"
+  },
+  {
+   "lab": "intervlan",
+   "step": "步骤 1",
+   "cmd": "display vlan",
+   "ok": true,
+   "where": "S5700"
+  },
+  {
+   "lab": "intervlan",
+   "step": "步骤 2",
+   "cmd": "interface Vlanif10",
+   "ok": true,
+   "where": "S5700 system-view"
+  },
+  {
+   "lab": "intervlan",
+   "step": "步骤 2",
+   "cmd": "ip address 192.168.10.1 24",
+   "ok": true,
+   "where": "S5700 system-view → interface Vlanif10"
+  },
+  {
+   "lab": "intervlan",
+   "step": "步骤 3",
+   "cmd": "interface Vlanif20",
+   "ok": true,
+   "where": "S5700 system-view"
+  },
+  {
+   "lab": "intervlan",
+   "step": "步骤 3",
+   "cmd": "ip address 192.168.20.1 24",
+   "ok": true,
+   "where": "S5700 system-view → interface Vlanif10"
+  },
+  {
+   "lab": "intervlan",
+   "step": "步骤 5",
+   "cmd": "display ip routing-table",
+   "ok": true,
+   "where": "S5700"
+  },
+  {
+   "lab": "one-arm",
+   "step": "步骤 1",
+   "cmd": "vlan batch 10 20",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "one-arm",
+   "step": "步骤 2",
+   "cmd": "port link-type trunk",
+   "ok": true,
+   "where": "AR6121 system-view → interface Eth-Trunk1"
+  },
+  {
+   "lab": "one-arm",
+   "step": "步骤 2",
+   "cmd": "port trunk allow-pass vlan 10 20",
+   "ok": true,
+   "where": "AR6121 system-view → interface Eth-Trunk1"
+  },
+  {
+   "lab": "one-arm",
+   "step": "步骤 3",
+   "cmd": "interface GigabitEthernet0/0/0.10",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "one-arm",
+   "step": "步骤 3",
+   "cmd": "dot1q termination vid 10",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1.10"
+  },
+  {
+   "lab": "one-arm",
+   "step": "步骤 3",
+   "cmd": "ip address 192.168.10.254 24",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "one-arm",
+   "step": "步骤 3",
+   "cmd": "arp broadcast enable",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1.10"
+  },
+  {
+   "lab": "one-arm",
+   "step": "步骤 5",
+   "cmd": "display ip interface brief",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "one-arm",
+   "step": "提示 1",
+   "cmd": "dot1q termination vid",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1（命令名对；说明里只写了命令名，缺参数）"
+  },
+  {
+   "lab": "static",
+   "step": "步骤 3",
+   "cmd": "ip route-static 192.168.2.0 24 10.0.0.2",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "static",
+   "step": "步骤 4",
+   "cmd": "ip route-static 192.168.1.0 24 10.0.0.1",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "static",
+   "step": "提示 2",
+   "cmd": "ip route-static 目标网段 掩码 下一跳地址",
+   "ok": null,
+   "where": "占位写法，跳过"
+  },
+  {
+   "lab": "ospf",
+   "step": "步骤 2",
+   "cmd": "ospf 1 router-id x.x.x.x",
+   "ok": null,
+   "where": "占位写法，跳过"
+  },
+  {
+   "lab": "ospf",
+   "step": "步骤 2",
+   "cmd": "area 0",
+   "ok": true,
+   "where": "AR6121 system-view → ospf 1"
+  },
+  {
+   "lab": "ospf",
+   "step": "步骤 2",
+   "cmd": "network 网段 反掩码",
+   "ok": null,
+   "where": "占位写法，跳过"
+  },
+  {
+   "lab": "ospf",
+   "step": "步骤 3",
+   "cmd": "display ospf peer brief",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "ospf",
+   "step": "步骤 4",
+   "cmd": "display ip routing-table",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "ospf",
+   "step": "提示 4",
+   "cmd": "quit",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "ospf-multi",
+   "step": "步骤 1",
+   "cmd": "ospf 1",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "ospf-multi",
+   "step": "步骤 2",
+   "cmd": "area 1",
+   "ok": true,
+   "where": "AR6121 system-view → ospf 1"
+  },
+  {
+   "lab": "ospf-multi",
+   "step": "步骤 2",
+   "cmd": "network 192.168.10.0 0.0.0.255",
+   "ok": true,
+   "where": "AR6121 system-view → ospf 1 → area 0"
+  },
+  {
+   "lab": "ospf-multi",
+   "step": "步骤 2",
+   "cmd": "network 10.1.12.0 0.0.0.255",
+   "ok": true,
+   "where": "AR6121 system-view → ospf 1 → area 0"
+  },
+  {
+   "lab": "ospf-multi",
+   "step": "步骤 3",
+   "cmd": "area 0",
+   "ok": true,
+   "where": "AR6121 system-view → ospf 1"
+  },
+  {
+   "lab": "ospf-multi",
+   "step": "步骤 4",
+   "cmd": "network 10.1.23.0 0.0.0.255",
+   "ok": true,
+   "where": "AR6121 system-view → ospf 1 → area 0"
+  },
+  {
+   "lab": "ospf-multi",
+   "step": "步骤 4",
+   "cmd": "network 192.168.20.0 0.0.0.255",
+   "ok": true,
+   "where": "AR6121 system-view → ospf 1 → area 0"
+  },
+  {
+   "lab": "ospf-multi",
+   "step": "步骤 5",
+   "cmd": "display ospf peer",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "ospf-multi",
+   "step": "步骤 6",
+   "cmd": "display ip routing-table",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "ospf-multi",
+   "step": "步骤 7",
+   "cmd": "undo area 0",
+   "ok": true,
+   "where": "AR6121 system-view → ospf 1"
+  },
+  {
+   "lab": "ospf-multi",
+   "step": "步骤 7",
+   "cmd": "area 2",
+   "ok": true,
+   "where": "AR6121 system-view → ospf 1"
+  },
+  {
+   "lab": "ospf-multi",
+   "step": "提示 4",
+   "cmd": "area 0.0.0.0",
+   "ok": true,
+   "where": "AR6121 system-view → ospf 1"
+  },
+  {
+   "lab": "ospf-multi",
+   "step": "提示 5",
+   "cmd": "quit",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "rip",
+   "step": "步骤 2",
+   "cmd": "rip 1",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "rip",
+   "step": "步骤 2",
+   "cmd": "version 2",
+   "ok": true,
+   "where": "AR6121 system-view → rip 1"
+  },
+  {
+   "lab": "rip",
+   "step": "步骤 2",
+   "cmd": "network 192.168.1.0",
+   "ok": true,
+   "where": "AR6121 system-view → ospf 1 → area 0（命令名对；说明里只写了命令名，缺参数）"
+  },
+  {
+   "lab": "rip",
+   "step": "步骤 2",
+   "cmd": "network 10.0.0.0",
+   "ok": true,
+   "where": "AR6121 system-view → ospf 1 → area 0（命令名对；说明里只写了命令名，缺参数）"
+  },
+  {
+   "lab": "rip",
+   "step": "步骤 4",
+   "cmd": "display rip neighbor",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "rip",
+   "step": "步骤 4",
+   "cmd": "display ip routing-table",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "rip",
+   "step": "提示 2",
+   "cmd": "network 10.0.0.0 0.0.0.255",
+   "ok": true,
+   "where": "AR6121 system-view → ospf 1 → area 0"
+  },
+  {
+   "lab": "dhcp",
+   "step": "步骤 1",
+   "cmd": "dhcp enable",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "dhcp",
+   "step": "步骤 2",
+   "cmd": "ip pool pool1",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "dhcp",
+   "step": "步骤 2",
+   "cmd": "network 192.168.10.0 mask 255.255.255.0",
+   "ok": true,
+   "where": "AR6121 system-view → dhcp enable → ip pool pool1"
+  },
+  {
+   "lab": "dhcp",
+   "step": "步骤 2",
+   "cmd": "gateway-list 192.168.10.1",
+   "ok": true,
+   "where": "AR6121 system-view → dhcp enable → ip pool pool1"
+  },
+  {
+   "lab": "dhcp",
+   "step": "步骤 2",
+   "cmd": "dns-list 8.8.8.8",
+   "ok": true,
+   "where": "AR6121 system-view → dhcp enable → ip pool pool1"
+  },
+  {
+   "lab": "dhcp",
+   "step": "步骤 3",
+   "cmd": "interface GigabitEthernet0/0/0",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "dhcp",
+   "step": "步骤 3",
+   "cmd": "dhcp select global",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "dhcp",
+   "step": "步骤 4",
+   "cmd": "ipconfig /renew",
+   "ok": true,
+   "where": "PC"
+  },
+  {
+   "lab": "dhcp",
+   "step": "步骤 5",
+   "cmd": "display ip pool",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "dhcp-relay",
+   "step": "步骤 1",
+   "cmd": "dhcp enable",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "dhcp-relay",
+   "step": "步骤 1",
+   "cmd": "interface GigabitEthernet0/0/0",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "dhcp-relay",
+   "step": "步骤 1",
+   "cmd": "ip address 192.168.10.254 24",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "dhcp-relay",
+   "step": "步骤 2",
+   "cmd": "dhcp select relay",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "dhcp-relay",
+   "step": "步骤 2",
+   "cmd": "dhcp relay server-ip 10.0.0.2",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "dhcp-relay",
+   "step": "步骤 3",
+   "cmd": "ip pool p10",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "dhcp-relay",
+   "step": "步骤 3",
+   "cmd": "network 192.168.10.0 mask 255.255.255.0",
+   "ok": true,
+   "where": "AR6121 system-view → dhcp enable → ip pool pool1"
+  },
+  {
+   "lab": "dhcp-relay",
+   "step": "步骤 3",
+   "cmd": "gateway-list 192.168.10.254",
+   "ok": true,
+   "where": "AR6121 system-view → dhcp enable → ip pool pool1"
+  },
+  {
+   "lab": "dhcp-relay",
+   "step": "步骤 4",
+   "cmd": "ip route-static 192.168.10.0 24 10.0.0.1",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "acl",
+   "step": "步骤 1",
+   "cmd": "ping 192.168.20.10",
+   "ok": true,
+   "where": "S5700"
+  },
+  {
+   "lab": "acl",
+   "step": "步骤 1",
+   "cmd": "ping 192.168.30.10",
+   "ok": true,
+   "where": "S5700"
+  },
+  {
+   "lab": "acl",
+   "step": "步骤 2",
+   "cmd": "acl number 3000",
+   "ok": true,
+   "where": "S5700 system-view"
+  },
+  {
+   "lab": "acl",
+   "step": "步骤 2",
+   "cmd": "rule 5 deny ip source 192.168.10.0 0.0.0.255 destination 192.168.20.0 0.0.0.255",
+   "ok": true,
+   "where": "S5700 system-view → acl number 3000"
+  },
+  {
+   "lab": "acl",
+   "step": "步骤 3",
+   "cmd": "rule 10 permit ip",
+   "ok": true,
+   "where": "S5700 system-view → acl number 3000"
+  },
+  {
+   "lab": "acl",
+   "step": "步骤 4",
+   "cmd": "interface Vlanif10",
+   "ok": true,
+   "where": "S5700 system-view"
+  },
+  {
+   "lab": "acl",
+   "step": "步骤 4",
+   "cmd": "traffic-filter inbound acl 3000",
+   "ok": true,
+   "where": "S5700 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "acl",
+   "step": "步骤 6",
+   "cmd": "display acl 3000",
+   "ok": true,
+   "where": "S5700"
+  },
+  {
+   "lab": "nat",
+   "step": "步骤 2",
+   "cmd": "ip route-static 0.0.0.0 0 200.1.1.2",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "nat",
+   "step": "步骤 3",
+   "cmd": "ping 8.8.8.2",
+   "ok": true,
+   "where": "PC"
+  },
+  {
+   "lab": "nat",
+   "step": "步骤 4",
+   "cmd": "acl number 2000",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "nat",
+   "step": "步骤 4",
+   "cmd": "rule 5 permit source 192.168.1.0 0.0.0.255",
+   "ok": true,
+   "where": "AR6121 system-view → acl number 3000"
+  },
+  {
+   "lab": "nat",
+   "step": "步骤 5",
+   "cmd": "interface GigabitEthernet0/0/1",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "nat",
+   "step": "步骤 5",
+   "cmd": "nat outbound 2000",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "nat",
+   "step": "步骤 6",
+   "cmd": "display nat session all",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "nat",
+   "step": "提示 2",
+   "cmd": "nat address-group",
+   "ok": true,
+   "where": "AR6121 system-view（命令名对；说明里只写了命令名，缺参数）"
+  },
+  {
+   "lab": "nat-server",
+   "step": "步骤 1",
+   "cmd": "ping 100.1.1.2",
+   "ok": true,
+   "where": "PC"
+  },
+  {
+   "lab": "nat-server",
+   "step": "步骤 2",
+   "cmd": "interface GigabitEthernet0/0/1",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "nat-server",
+   "step": "步骤 2",
+   "cmd": "nat server global 100.1.1.2 inside 192.168.10.10",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "nat-server",
+   "step": "步骤 3",
+   "cmd": "nat server protocol tcp global 100.1.1.2 8080 inside 192.168.10.10 80",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "nat-server",
+   "step": "步骤 5",
+   "cmd": "display nat server",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "nat-server",
+   "step": "步骤 5",
+   "cmd": "display nat session all",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "mgmt",
+   "step": "步骤 1",
+   "cmd": "telnet server enable",
+   "ok": true,
+   "where": "AR6121（命令名对；说明里只写了命令名，缺参数）"
+  },
+  {
+   "lab": "mgmt",
+   "step": "步骤 2",
+   "cmd": "local-user admin password irreversible-cipher Huawei@123",
+   "ok": true,
+   "where": "AR6121 system-view → aaa"
+  },
+  {
+   "lab": "mgmt",
+   "step": "步骤 2",
+   "cmd": "local-user admin privilege level 15",
+   "ok": true,
+   "where": "AR6121 system-view → aaa"
+  },
+  {
+   "lab": "mgmt",
+   "step": "步骤 2",
+   "cmd": "local-user admin service-type telnet",
+   "ok": true,
+   "where": "AR6121 system-view → aaa"
+  },
+  {
+   "lab": "mgmt",
+   "step": "步骤 3",
+   "cmd": "user-interface vty 0 4",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "mgmt",
+   "step": "步骤 3",
+   "cmd": "authentication-mode aaa",
+   "ok": true,
+   "where": "AR6121 system-view → user-interface vty 0 4"
+  },
+  {
+   "lab": "mgmt",
+   "step": "步骤 4",
+   "cmd": "telnet 10.0.0.1",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "mgmt",
+   "step": "步骤 5",
+   "cmd": "display ip interface brief",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "mgmt",
+   "step": "提示 3",
+   "cmd": "protocol inbound ssh",
+   "ok": true,
+   "where": "AR6121 system-view → user-interface vty 0 4"
+  },
+  {
+   "lab": "ipv6",
+   "step": "步骤 2",
+   "cmd": "ipv6 address 2001:db8:1::1 64",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "ipv6",
+   "step": "步骤 2",
+   "cmd": "ipv6 address 2001:db8:12::1 64",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "ipv6",
+   "step": "步骤 3",
+   "cmd": "ipv6 address 2001:db8:2::1 64",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "ipv6",
+   "step": "步骤 3",
+   "cmd": "ipv6 address 2001:db8:12::2 64",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "ipv6",
+   "step": "步骤 4",
+   "cmd": "ipv6 route-static 2001:db8:2:: 64 2001:db8:12::2",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "ipv6",
+   "step": "步骤 5",
+   "cmd": "ipv6 route-static 2001:db8:1:: 64 2001:db8:12::1",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "ipv6",
+   "step": "步骤 6",
+   "cmd": "ping ipv6 2001:db8:2::10",
+   "ok": true,
+   "where": "PC"
+  },
+  {
+   "lab": "ipv6",
+   "step": "步骤 6",
+   "cmd": "display ipv6 neighbors",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "ipv6",
+   "step": "提示 2",
+   "cmd": "ipv6 address",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "srv-dns",
+   "step": "步骤 1",
+   "cmd": "http server enable",
+   "ok": true,
+   "where": "Server"
+  },
+  {
+   "lab": "srv-dns",
+   "step": "步骤 1",
+   "cmd": "dns server enable",
+   "ok": true,
+   "where": "S3700 system-view"
+  },
+  {
+   "lab": "srv-dns",
+   "step": "步骤 2",
+   "cmd": "dns add www.lab.cn 192.168.1.100",
+   "ok": true,
+   "where": "Server"
+  },
+  {
+   "lab": "srv-dns",
+   "step": "步骤 3",
+   "cmd": "dns 192.168.1.100",
+   "ok": true,
+   "where": "S3700 system-view → dhcp enable → ip pool pool1"
+  },
+  {
+   "lab": "srv-dns",
+   "step": "步骤 3",
+   "cmd": "ping www.lab.cn",
+   "ok": true,
+   "where": "S3700"
+  },
+  {
+   "lab": "srv-dns",
+   "step": "步骤 4",
+   "cmd": "nat server protocol tcp global 200.1.1.1 80 inside 192.168.1.100 80",
+   "ok": true,
+   "where": "S3700 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "srv-dns",
+   "step": "步骤 5",
+   "cmd": "http get 200.1.1.1",
+   "ok": true,
+   "where": "Server"
+  },
+  {
+   "lab": "srv-dns",
+   "step": "提示 3",
+   "cmd": "nat outbound",
+   "ok": true,
+   "where": "S3700 system-view → interface GigabitEthernet0/0/1（命令名对；说明里只写了命令名，缺参数）"
+  },
+  {
+   "lab": "fw-policy",
+   "step": "步骤 1",
+   "cmd": "interface GigabitEthernet1/0/1",
+   "ok": true,
+   "where": "USG6000V system-view"
+  },
+  {
+   "lab": "fw-policy",
+   "step": "步骤 1",
+   "cmd": "ip address 192.168.1.254 24",
+   "ok": true,
+   "where": "USG6000V system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "fw-policy",
+   "step": "步骤 1",
+   "cmd": "ip address 10.1.1.254 24",
+   "ok": true,
+   "where": "USG6000V system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "fw-policy",
+   "step": "步骤 2",
+   "cmd": "firewall zone trust",
+   "ok": true,
+   "where": "USG6000V system-view"
+  },
+  {
+   "lab": "fw-policy",
+   "step": "步骤 2",
+   "cmd": "add interface GigabitEthernet1/0/1",
+   "ok": true,
+   "where": "USG6000V system-view → firewall zone trust"
+  },
+  {
+   "lab": "fw-policy",
+   "step": "步骤 2",
+   "cmd": "firewall zone untrust",
+   "ok": true,
+   "where": "USG6000V system-view"
+  },
+  {
+   "lab": "fw-policy",
+   "step": "步骤 2",
+   "cmd": "add interface GigabitEthernet1/0/0",
+   "ok": true,
+   "where": "USG6000V system-view → firewall zone trust"
+  },
+  {
+   "lab": "fw-policy",
+   "step": "步骤 3",
+   "cmd": "ping 10.1.1.10",
+   "ok": true,
+   "where": "PC"
+  },
+  {
+   "lab": "fw-policy",
+   "step": "步骤 4",
+   "cmd": "rule name allow-icmp",
+   "ok": true,
+   "where": "USG6000V system-view → security-policy"
+  },
+  {
+   "lab": "fw-policy",
+   "step": "步骤 4",
+   "cmd": "source-zone trust",
+   "ok": true,
+   "where": "USG6000V system-view → security-policy → rule name r1"
+  },
+  {
+   "lab": "fw-policy",
+   "step": "步骤 4",
+   "cmd": "destination-zone untrust",
+   "ok": true,
+   "where": "USG6000V system-view → security-policy → rule name r1"
+  },
+  {
+   "lab": "fw-policy",
+   "step": "步骤 4",
+   "cmd": "service icmp",
+   "ok": true,
+   "where": "USG6000V system-view → security-policy → rule name r1"
+  },
+  {
+   "lab": "fw-policy",
+   "step": "步骤 4",
+   "cmd": "action permit",
+   "ok": true,
+   "where": "USG6000V system-view → security-policy → rule name r1"
+  },
+  {
+   "lab": "fw-policy",
+   "step": "步骤 5",
+   "cmd": "display firewall session table",
+   "ok": true,
+   "where": "USG6000V"
+  },
+  {
+   "lab": "vrrp",
+   "step": "步骤 1",
+   "cmd": "interface GigabitEthernet0/0/2",
+   "ok": true,
+   "where": "AR6121 system-view"
+  },
+  {
+   "lab": "vrrp",
+   "step": "步骤 1",
+   "cmd": "ip address 192.168.1.1 24",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "vrrp",
+   "step": "步骤 1",
+   "cmd": "ip address 10.0.0.1 24",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "vrrp",
+   "step": "步骤 2",
+   "cmd": "ip address 192.168.1.2 24",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "vrrp",
+   "step": "步骤 2",
+   "cmd": "ip address 10.0.1.2 24",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "vrrp",
+   "step": "步骤 3",
+   "cmd": "ip address 10.0.0.3 24",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "vrrp",
+   "step": "步骤 3",
+   "cmd": "ip address 10.0.1.3 24",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "vrrp",
+   "step": "步骤 4",
+   "cmd": "vrrp vrid 1 virtual-ip 192.168.1.254",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1（命令名对；说明里只写了命令名，缺参数）"
+  },
+  {
+   "lab": "vrrp",
+   "step": "步骤 4",
+   "cmd": "vrrp vrid 1 priority 120",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1（命令名对；说明里只写了命令名，缺参数）"
+  },
+  {
+   "lab": "vrrp",
+   "step": "步骤 6",
+   "cmd": "ping 10.0.0.3",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "vrrp",
+   "step": "步骤 6",
+   "cmd": "display vrrp brief",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "vrrp",
+   "step": "提示 5",
+   "cmd": "vrrp vrid 1 track interface GigabitEthernet0/0/0 reduced 30",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1（命令名对；说明里只写了命令名，缺参数）"
+  },
+  {
+   "lab": "linux-srv",
+   "step": "步骤 1",
+   "cmd": "ls /etc",
+   "ok": true,
+   "where": "LINUX"
+  },
+  {
+   "lab": "linux-srv",
+   "step": "步骤 1",
+   "cmd": "cd /etc/httpd/conf",
+   "ok": true,
+   "where": "LINUX"
+  },
+  {
+   "lab": "linux-srv",
+   "step": "步骤 1",
+   "cmd": "cat httpd.conf",
+   "ok": true,
+   "where": "LINUX"
+  },
+  {
+   "lab": "linux-srv",
+   "step": "步骤 2",
+   "cmd": "systemctl start named",
+   "ok": true,
+   "where": "LINUX"
+  },
+  {
+   "lab": "linux-srv",
+   "step": "步骤 2",
+   "cmd": "systemctl start httpd",
+   "ok": true,
+   "where": "LINUX"
+  },
+  {
+   "lab": "linux-srv",
+   "step": "步骤 3",
+   "cmd": "vi /var/named/lab.cn.zone",
+   "ok": true,
+   "where": "LINUX"
+  },
+  {
+   "lab": "linux-srv",
+   "step": "步骤 4",
+   "cmd": "systemctl restart named",
+   "ok": true,
+   "where": "LINUX"
+  },
+  {
+   "lab": "linux-srv",
+   "step": "步骤 5",
+   "cmd": "dns 192.168.1.100",
+   "ok": true,
+   "where": "S3700 system-view → dhcp enable → ip pool pool1"
+  },
+  {
+   "lab": "linux-srv",
+   "step": "步骤 5",
+   "cmd": "ping www.lab.cn",
+   "ok": true,
+   "where": "S3700"
+  },
+  {
+   "lab": "linux-srv",
+   "step": "步骤 6",
+   "cmd": "http get www.lab.cn",
+   "ok": true,
+   "where": "LINUX"
+  },
+  {
+   "lab": "linux-srv",
+   "step": "步骤 6",
+   "cmd": "ps aux",
+   "ok": true,
+   "where": "LINUX"
+  },
+  {
+   "lab": "linux-srv",
+   "step": "步骤 6",
+   "cmd": "netstat -tunlp",
+   "ok": true,
+   "where": "LINUX"
+  },
+  {
+   "lab": "linux-srv",
+   "step": "步骤 7",
+   "cmd": "vi /etc/httpd/conf/httpd.conf",
+   "ok": true,
+   "where": "LINUX"
+  },
+  {
+   "lab": "linux-srv",
+   "step": "提示 5",
+   "cmd": "net start w3svc",
+   "ok": true,
+   "where": "Server"
+  },
+  {
+   "lab": "linux-srv",
+   "step": "提示 5",
+   "cmd": "dnscmd /recordadd",
+   "ok": true,
+   "where": "Server"
+  },
+  {
+   "lab": "linux-srv",
+   "step": "提示 5",
+   "cmd": "ipconfig",
+   "ok": true,
+   "where": "LINUX"
+  },
+  {
+   "lab": "linux-srv",
+   "step": "提示 5",
+   "cmd": "os windows",
+   "ok": true,
+   "where": "LINUX"
+  },
+  {
+   "lab": "linux-srv",
+   "step": "提示 6",
+   "cmd": "echo ... >> zone文件",
+   "ok": null,
+   "where": "占位写法，跳过"
+  },
+  {
+   "lab": "ipsec",
+   "step": "步骤 1",
+   "cmd": "ip address 192.168.1.1 24",
+   "ok": true,
+   "where": "S3700 system-view → interface Vlanif10"
+  },
+  {
+   "lab": "ipsec",
+   "step": "步骤 1",
+   "cmd": "ip address 200.1.1.1 24",
+   "ok": true,
+   "where": "S3700 system-view → interface Vlanif10"
+  },
+  {
+   "lab": "ipsec",
+   "step": "步骤 2",
+   "cmd": "ip address 192.168.2.1 24",
+   "ok": true,
+   "where": "S3700 system-view → interface Vlanif10"
+  },
+  {
+   "lab": "ipsec",
+   "step": "步骤 2",
+   "cmd": "ip address 200.1.1.2 24",
+   "ok": true,
+   "where": "S3700 system-view → interface Vlanif10"
+  },
+  {
+   "lab": "ipsec",
+   "step": "步骤 3",
+   "cmd": "ip route-static 192.168.2.0 24 200.1.1.2",
+   "ok": true,
+   "where": "S3700 system-view"
+  },
+  {
+   "lab": "ipsec",
+   "step": "步骤 3",
+   "cmd": "ip route-static 192.168.1.0 24 200.1.1.1",
+   "ok": true,
+   "where": "S3700 system-view"
+  },
+  {
+   "lab": "ipsec",
+   "step": "步骤 4",
+   "cmd": "acl number 3000",
+   "ok": true,
+   "where": "S3700 system-view"
+  },
+  {
+   "lab": "ipsec",
+   "step": "步骤 4",
+   "cmd": "rule permit ip source 192.168.1.0 0.0.0.255 destination 192.168.2.0 0.0.0.255",
+   "ok": true,
+   "where": "S3700 system-view → acl number 3000"
+  },
+  {
+   "lab": "ipsec",
+   "step": "步骤 5",
+   "cmd": "ipsec proposal prop1",
+   "ok": true,
+   "where": "S3700 system-view"
+  },
+  {
+   "lab": "ipsec",
+   "step": "步骤 5",
+   "cmd": "esp encryption-algorithm aes-256",
+   "ok": true,
+   "where": "S3700 system-view → ipsec proposal p1"
+  },
+  {
+   "lab": "ipsec",
+   "step": "步骤 5",
+   "cmd": "ike peer peer1 v2",
+   "ok": true,
+   "where": "S3700 system-view"
+  },
+  {
+   "lab": "ipsec",
+   "step": "步骤 5",
+   "cmd": "pre-shared-key cipher Huawei@123",
+   "ok": true,
+   "where": "S3700 system-view → ike peer peer1 v2"
+  },
+  {
+   "lab": "ipsec",
+   "step": "步骤 5",
+   "cmd": "remote-address 200.1.1.2",
+   "ok": true,
+   "where": "S3700 system-view → ike peer peer1 v2"
+  },
+  {
+   "lab": "ipsec",
+   "step": "步骤 6",
+   "cmd": "ipsec policy p1 10 isakmp",
+   "ok": true,
+   "where": "S3700 system-view"
+  },
+  {
+   "lab": "ipsec",
+   "step": "步骤 6",
+   "cmd": "security acl 3000",
+   "ok": true,
+   "where": "S3700 system-view → ipsec policy p1 10 isakmp"
+  },
+  {
+   "lab": "ipsec",
+   "step": "步骤 6",
+   "cmd": "ike-peer peer1",
+   "ok": true,
+   "where": "S3700 system-view → ipsec policy p1 10 isakmp"
+  },
+  {
+   "lab": "ipsec",
+   "step": "步骤 6",
+   "cmd": "proposal prop1",
+   "ok": true,
+   "where": "S3700 system-view → ipsec policy p1 10 isakmp"
+  },
+  {
+   "lab": "ipsec",
+   "step": "步骤 6",
+   "cmd": "ipsec policy p1",
+   "ok": true,
+   "where": "S3700 system-view（命令名对；说明里只写了命令名，缺参数）"
+  },
+  {
+   "lab": "ipsec",
+   "step": "步骤 8",
+   "cmd": "ping 192.168.2.10",
+   "ok": true,
+   "where": "S3700"
+  },
+  {
+   "lab": "ipsec",
+   "step": "步骤 8",
+   "cmd": "display ipsec sa",
+   "ok": true,
+   "where": "S3700"
+  },
+  {
+   "lab": "fault-trunk",
+   "step": "步骤 1",
+   "cmd": "ping 192.168.1.20",
+   "ok": true,
+   "where": "S3700"
+  },
+  {
+   "lab": "fault-trunk",
+   "step": "步骤 2",
+   "cmd": "display vlan",
+   "ok": true,
+   "where": "S3700"
+  },
+  {
+   "lab": "fault-trunk",
+   "step": "步骤 3",
+   "cmd": "display interface GigabitEthernet0/0/1",
+   "ok": true,
+   "where": "S3700"
+  },
+  {
+   "lab": "fault-trunk",
+   "step": "提示 1",
+   "cmd": "port trunk allow-pass vlan 20",
+   "ok": true,
+   "where": "S3700 system-view → interface GigabitEthernet0/0/1"
+  },
+  {
+   "lab": "fault-arp",
+   "step": "步骤 1",
+   "cmd": "ping 192.168.10.254",
+   "ok": true,
+   "where": "S3700"
+  },
+  {
+   "lab": "fault-arp",
+   "step": "步骤 2",
+   "cmd": "ping 192.168.20.10",
+   "ok": true,
+   "where": "S3700"
+  },
+  {
+   "lab": "fault-arp",
+   "step": "步骤 3",
+   "cmd": "display ip interface brief",
+   "ok": true,
+   "where": "S3700"
+  },
+  {
+   "lab": "fault-arp",
+   "step": "步骤 4",
+   "cmd": "display current-configuration interface GigabitEthernet0/0/2.10",
+   "ok": true,
+   "where": "S3700"
+  },
+  {
+   "lab": "fault-arp",
+   "step": "提示 1",
+   "cmd": "dot1q termination vid",
+   "ok": true,
+   "where": "S3700 system-view → interface GigabitEthernet0/0/1（命令名对；说明里只写了命令名，缺参数）"
+  },
+  {
+   "lab": "fault-arp",
+   "step": "提示 1",
+   "cmd": "arp broadcast enable",
+   "ok": true,
+   "where": "AR6121 system-view → interface GigabitEthernet0/0/1.10"
+  },
+  {
+   "lab": "fault-acl",
+   "step": "步骤 1",
+   "cmd": "ping 192.168.2.100",
+   "ok": true,
+   "where": "S3700"
+  },
+  {
+   "lab": "fault-acl",
+   "step": "步骤 2",
+   "cmd": "display acl all",
+   "ok": true,
+   "where": "S3700"
+  },
+  {
+   "lab": "fault-acl",
+   "step": "步骤 3",
+   "cmd": "rule 5 deny ip",
+   "ok": true,
+   "where": "S3700 system-view → acl number 3000"
+  },
+  {
+   "lab": "fault-acl",
+   "step": "提示 2",
+   "cmd": "deny ip",
+   "ok": false,
+   "where": "实验里用到的设备型号都不认（S3700、AR6121、PC、Server）"
+  },
+  {
+   "lab": "fault-nat",
+   "step": "步骤 1",
+   "cmd": "ping 200.1.1.10",
+   "ok": true,
+   "where": "S3700"
+  },
+  {
+   "lab": "fault-nat",
+   "step": "步骤 1",
+   "cmd": "ping 192.168.10.1",
+   "ok": true,
+   "where": "S3700"
+  },
+  {
+   "lab": "fault-nat",
+   "step": "步骤 2",
+   "cmd": "display acl all",
+   "ok": true,
+   "where": "S3700"
+  },
+  {
+   "lab": "fault-nat",
+   "step": "步骤 3",
+   "cmd": "display ip interface brief",
+   "ok": true,
+   "where": "S3700"
+  },
+  {
+   "lab": "fault-nat",
+   "step": "步骤 4",
+   "cmd": "display nat session all",
+   "ok": true,
+   "where": "S3700"
+  },
+  {
+   "lab": "fault-nat",
+   "step": "提示 2",
+   "cmd": "nat outbound",
+   "ok": true,
+   "where": "S3700 system-view → interface GigabitEthernet0/0/1（命令名对；说明里只写了命令名，缺参数）"
+  },
+  {
+   "lab": "fault-fw",
+   "step": "步骤 1",
+   "cmd": "ping 10.1.1.10",
+   "ok": true,
+   "where": "PC"
+  },
+  {
+   "lab": "fault-fw",
+   "step": "步骤 2",
+   "cmd": "display firewall zone",
+   "ok": true,
+   "where": "USG6000V"
+  },
+  {
+   "lab": "fault-fw",
+   "step": "步骤 3",
+   "cmd": "display security-policy rule all",
+   "ok": true,
+   "where": "USG6000V"
+  },
+  {
+   "lab": "fault-fw",
+   "step": "提示 3",
+   "cmd": "display firewall session table",
+   "ok": true,
+   "where": "USG6000V"
+  },
+  {
+   "lab": "fault-ospf",
+   "step": "步骤 1",
+   "cmd": "ping 192.168.2.10",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "fault-ospf",
+   "step": "步骤 2",
+   "cmd": "display ospf peer",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "fault-ospf",
+   "step": "步骤 2",
+   "cmd": "display ospf interface",
+   "ok": true,
+   "where": "AR6121"
+  },
+  {
+   "lab": "fault-ospf",
+   "step": "提示 2",
+   "cmd": "area 0",
+   "ok": true,
+   "where": "AR6121 system-view → ospf 1"
+  },
+  {
+   "lab": "fault-ospf",
+   "step": "提示 2",
+   "cmd": "area 1",
+   "ok": true,
+   "where": "AR6121 system-view → ospf 1"
+  }
+ ]
+}

@@ -1,0 +1,2575 @@
+{
+ "target": "/workspace/work/w82/dist/网络设备模拟器.html",
+ "repeat": 1,
+ "stable": true,
+ "summary": {
+  "types": 14,
+  "templates": 13,
+  "checks": 308,
+  "pass": 301,
+  "fail": 7,
+  "ports": 0
+ },
+ "perDev": [
+  {
+   "device": "S5700",
+   "checks": 23,
+   "pass": 23,
+   "fail": []
+  },
+  {
+   "device": "S3700",
+   "checks": 23,
+   "pass": 23,
+   "fail": []
+  },
+  {
+   "device": "AR6121",
+   "checks": 23,
+   "pass": 23,
+   "fail": []
+  },
+  {
+   "device": "PC",
+   "checks": 18,
+   "pass": 18,
+   "fail": []
+  },
+  {
+   "device": "Server",
+   "checks": 18,
+   "pass": 18,
+   "fail": []
+  },
+  {
+   "device": "USG6000V",
+   "checks": 23,
+   "pass": 23,
+   "fail": []
+  },
+  {
+   "device": "S16700",
+   "checks": 23,
+   "pass": 23,
+   "fail": []
+  },
+  {
+   "device": "C9300",
+   "checks": 23,
+   "pass": 23,
+   "fail": []
+  },
+  {
+   "device": "C9600X",
+   "checks": 23,
+   "pass": 22,
+   "fail": [
+    "P2"
+   ]
+  },
+  {
+   "device": "ISR4331",
+   "checks": 23,
+   "pass": 23,
+   "fail": []
+  },
+  {
+   "device": "ASA5506",
+   "checks": 24,
+   "pass": 19,
+   "fail": [
+    "P2b",
+    "P8",
+    "D8",
+    "D10",
+    "D11"
+   ]
+  },
+  {
+   "device": "S7506E",
+   "checks": 23,
+   "pass": 23,
+   "fail": []
+  },
+  {
+   "device": "S5130",
+   "checks": 23,
+   "pass": 23,
+   "fail": []
+  },
+  {
+   "device": "Linux",
+   "checks": 18,
+   "pass": 17,
+   "fail": [
+    "D5"
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "P1 端口数 = 设备说明",
+   "expect": "说明「24×GE 电口 + 4×GE 光口（插卡）」合计 28",
+   "actual": "引擎物理口 28",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "P2 光 / 电 / Combo 类型 = 设备说明",
+   "expect": "说明里能判断的：电 24、光 4、Combo 0",
+   "actual": "引擎：电 24、光 4、Combo 0",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "P3 端口名不重复",
+   "expect": "无重名",
+   "actual": "28 个都不同",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "P4 真机面板画出的端口 = 引擎端口",
+   "expect": "28 个，名字、顺序一致，标签为缩写（GE / E）",
+   "actual": "画出 28 个",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "P5 面板上的端口标签不重复",
+   "expect": "缩写后不撞名",
+   "actual": "不撞",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "P6 面板上每个端口都能接线",
+   "expect": "接同型号的同类端口都成功",
+   "actual": "28/28 能接",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "记录项",
+   "item": "P7 没画出来的口（逻辑口）不出现在接线里",
+   "expect": "逻辑口（LoopBack 等）不在面板上、也不让接线",
+   "actual": "没有逻辑口",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "P8 命令行接口列表 = 引擎端口",
+   "expect": "「display interface brief」列出全部 28 个物理口，不多不少",
+   "actual": "列出 28/28",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "P9 图标卡片「已连 / 总数」",
+   "expect": "接 1 根线后显示 1/28",
+   "actual": "S5700-28C-EI · 1/28",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "L1 左侧设备库里有这种设备",
+   "expect": "有这一项",
+   "actual": "有：三层交换机S5700-28C-EI",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "D1 面板能打开",
+   "expect": "弹出「查看 / 编辑设备」",
+   "actual": "已打开",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "D2 型号 / 类型 / 厂商",
+   "expect": "型号 S5700-28C-EI；类型 交换机 · Huawei",
+   "actual": "型号S5700-28C-EI；类型交换机 · Huawei",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "D3 端口表行数与计数",
+   "expect": "28 行；「28 个，已连线 1 个」",
+   "actual": "28 行；端口28 个，已连线 1 个",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "D4 对端列",
+   "expect": "GigabitEthernet0/0/1 显示对端 Huawei",
+   "actual": "Huawei GigabitEthernet0/0/1",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "D5 命令行配置后面板跟着变",
+   "expect": "GigabitEthernet0/0/2 地址 / VLAN 列显示「VLAN 10」",
+   "actual": "显示「VLAN 10」",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "D6 命令行 description → 面板描述",
+   "expect": "描述框显示 from-cli",
+   "actual": "「from-cli」",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "D7 命令行 shutdown → 面板状态",
+   "expect": "「开」不勾",
+   "actual": "不勾",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "D8 新设备端口开关状态：面板 = 命令行",
+   "expect": "面板「开」勾选与否和命令行管理状态一致",
+   "actual": "面板 勾；命令行「GigabitEthernet0/0/1 down down 0% 0% 0 0」",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "D9 面板改名 → 设备名 / 提示符 / 配置",
+   "expect": "hostname DEVS5700X；提示符与配置里的 sysname / hostname 跟着变",
+   "actual": "hostname DEVS5700X；提示符 <DEVS5700X>；配置里有新名字",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "D10 面板改描述 → 配置里的 description",
+   "expect": "interface GigabitEthernet0/0/4 下有 description from-panel",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "D11 面板关端口 → 配置里的 shutdown",
+   "expect": "interface GigabitEthernet0/0/4 下有 shutdown",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "D12 面板备注保存",
+   "expect": "备注 = 机柜A-3",
+   "actual": "备注「机柜A-3」",
+   "pass": true
+  },
+  {
+   "device": "S5700",
+   "note": "",
+   "item": "D13「打开命令行 / 打开 PC 桌面」按钮",
+   "expect": "打开这台设备的命令行",
+   "actual": "按钮「打开命令行」；点击后命令行标签已打开",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "P1 端口数 = 设备说明",
+   "expect": "说明「24×10/100 电口 + 2×GE Combo + 2×GE 光口」合计 28",
+   "actual": "引擎物理口 28",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "P2 光 / 电 / Combo 类型 = 设备说明",
+   "expect": "说明里能判断的：电 24、光 2、Combo 2",
+   "actual": "引擎：电 24、光 2、Combo 2",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "P3 端口名不重复",
+   "expect": "无重名",
+   "actual": "28 个都不同",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "P4 真机面板画出的端口 = 引擎端口",
+   "expect": "28 个，名字、顺序一致，标签为缩写（GE / E）",
+   "actual": "画出 28 个",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "P5 面板上的端口标签不重复",
+   "expect": "缩写后不撞名",
+   "actual": "不撞",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "P6 面板上每个端口都能接线",
+   "expect": "接同型号的同类端口都成功",
+   "actual": "28/28 能接",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "记录项",
+   "item": "P7 没画出来的口（逻辑口）不出现在接线里",
+   "expect": "逻辑口（LoopBack 等）不在面板上、也不让接线",
+   "actual": "没有逻辑口",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "P8 命令行接口列表 = 引擎端口",
+   "expect": "「display interface brief」列出全部 28 个物理口，不多不少",
+   "actual": "列出 28/28",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "P9 图标卡片「已连 / 总数」",
+   "expect": "接 1 根线后显示 1/28",
+   "actual": "S3700-28TP-EI · 1/28",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "L1 左侧设备库里有这种设备",
+   "expect": "有这一项",
+   "actual": "有：二层交换机S3700-28TP-EI",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "D1 面板能打开",
+   "expect": "弹出「查看 / 编辑设备」",
+   "actual": "已打开",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "D2 型号 / 类型 / 厂商",
+   "expect": "型号 S3700-28TP-EI；类型 交换机 · Huawei",
+   "actual": "型号S3700-28TP-EI；类型交换机 · Huawei",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "D3 端口表行数与计数",
+   "expect": "28 行；「28 个，已连线 1 个」",
+   "actual": "28 行；端口28 个，已连线 1 个",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "D4 对端列",
+   "expect": "Ethernet0/0/1 显示对端 Huawei",
+   "actual": "Huawei Ethernet0/0/1",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "D5 命令行配置后面板跟着变",
+   "expect": "Ethernet0/0/2 地址 / VLAN 列显示「VLAN 10」",
+   "actual": "显示「VLAN 10」",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "D6 命令行 description → 面板描述",
+   "expect": "描述框显示 from-cli",
+   "actual": "「from-cli」",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "D7 命令行 shutdown → 面板状态",
+   "expect": "「开」不勾",
+   "actual": "不勾",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "D8 新设备端口开关状态：面板 = 命令行",
+   "expect": "面板「开」勾选与否和命令行管理状态一致",
+   "actual": "面板 勾；命令行「Ethernet0/0/1 down down 0% 0% 0 0」",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "D9 面板改名 → 设备名 / 提示符 / 配置",
+   "expect": "hostname DEVS3700X；提示符与配置里的 sysname / hostname 跟着变",
+   "actual": "hostname DEVS3700X；提示符 <DEVS3700X>；配置里有新名字",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "D10 面板改描述 → 配置里的 description",
+   "expect": "interface Ethernet0/0/4 下有 description from-panel",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "D11 面板关端口 → 配置里的 shutdown",
+   "expect": "interface Ethernet0/0/4 下有 shutdown",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "D12 面板备注保存",
+   "expect": "备注 = 机柜A-3",
+   "actual": "备注「机柜A-3」",
+   "pass": true
+  },
+  {
+   "device": "S3700",
+   "note": "",
+   "item": "D13「打开命令行 / 打开 PC 桌面」按钮",
+   "expect": "打开这台设备的命令行",
+   "actual": "按钮「打开命令行」；点击后命令行标签已打开",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "P1 端口数 = 设备说明",
+   "expect": "说明「2×GE Combo WAN + 1×10GE + 9×GE LAN」合计 12",
+   "actual": "引擎物理口 12",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "P2 光 / 电 / Combo 类型 = 设备说明",
+   "expect": "说明里能判断的：电 0、光 0、Combo 2（有段没写类型，不比）",
+   "actual": "引擎：电 8、光 1、Combo 3",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "P3 端口名不重复",
+   "expect": "无重名",
+   "actual": "12 个都不同",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "P4 真机面板画出的端口 = 引擎端口",
+   "expect": "12 个，名字、顺序一致，标签为缩写（GE / E）",
+   "actual": "画出 12 个",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "P5 面板上的端口标签不重复",
+   "expect": "缩写后不撞名",
+   "actual": "不撞",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "P6 面板上每个端口都能接线",
+   "expect": "接同型号的同类端口都成功",
+   "actual": "12/12 能接",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "记录项",
+   "item": "P7 没画出来的口（逻辑口）不出现在接线里",
+   "expect": "逻辑口（LoopBack 等）不在面板上、也不让接线",
+   "actual": "没有逻辑口",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "P8 命令行接口列表 = 引擎端口",
+   "expect": "「display interface brief」列出全部 12 个物理口，不多不少",
+   "actual": "列出 12/12",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "P9 图标卡片「已连 / 总数」",
+   "expect": "接 1 根线后显示 1/12",
+   "actual": "AR6121E · 1/12",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "L1 左侧设备库里有这种设备",
+   "expect": "有这一项",
+   "actual": "有：路由器AR6121E",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "D1 面板能打开",
+   "expect": "弹出「查看 / 编辑设备」",
+   "actual": "已打开",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "D2 型号 / 类型 / 厂商",
+   "expect": "型号 AR6121E；类型 路由器 · Huawei",
+   "actual": "型号AR6121E；类型路由器 · Huawei",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "D3 端口表行数与计数",
+   "expect": "12 行；「12 个，已连线 1 个」",
+   "actual": "12 行；端口12 个，已连线 1 个",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "D4 对端列",
+   "expect": "GigabitEthernet0/0/0 显示对端 Router",
+   "actual": "Router GigabitEthernet0/0/0",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "D5 命令行配置后面板跟着变",
+   "expect": "GigabitEthernet0/0/1 地址 / VLAN 列显示「10.9.9.1/24」",
+   "actual": "显示「10.9.9.1/24」",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "D6 命令行 description → 面板描述",
+   "expect": "描述框显示 from-cli",
+   "actual": "「from-cli」",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "D7 命令行 shutdown → 面板状态",
+   "expect": "「开」不勾",
+   "actual": "不勾",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "D8 新设备端口开关状态：面板 = 命令行",
+   "expect": "面板「开」勾选与否和命令行管理状态一致",
+   "actual": "面板 勾；命令行「GigabitEthernet0/0/0 down down 0% 0% 0 0」",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "D9 面板改名 → 设备名 / 提示符 / 配置",
+   "expect": "hostname DEVAR6121X；提示符与配置里的 sysname / hostname 跟着变",
+   "actual": "hostname DEVAR6121X；提示符 <DEVAR6121X>；配置里有新名字",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "D10 面板改描述 → 配置里的 description",
+   "expect": "interface GigabitEthernet0/0/2 下有 description from-panel",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "D11 面板关端口 → 配置里的 shutdown",
+   "expect": "interface GigabitEthernet0/0/2 下有 shutdown",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "D12 面板备注保存",
+   "expect": "备注 = 机柜A-3",
+   "actual": "备注「机柜A-3」",
+   "pass": true
+  },
+  {
+   "device": "AR6121",
+   "note": "",
+   "item": "D13「打开命令行 / 打开 PC 桌面」按钮",
+   "expect": "打开这台设备的命令行",
+   "actual": "按钮「打开命令行」；点击后命令行标签已打开",
+   "pass": true
+  },
+  {
+   "device": "PC",
+   "note": "",
+   "item": "P1 端口数 = 设备说明",
+   "expect": "说明「1×以太网口」合计 1",
+   "actual": "引擎物理口 1",
+   "pass": true
+  },
+  {
+   "device": "PC",
+   "note": "",
+   "item": "P2 光 / 电 / Combo 类型 = 设备说明",
+   "expect": "说明里能判断的：电 0、光 0、Combo 0（有段没写类型，不比）",
+   "actual": "引擎：电 1、光 0、Combo 0",
+   "pass": true
+  },
+  {
+   "device": "PC",
+   "note": "",
+   "item": "P3 端口名不重复",
+   "expect": "无重名",
+   "actual": "1 个都不同",
+   "pass": true
+  },
+  {
+   "device": "PC",
+   "note": "",
+   "item": "P4 真机面板画出的端口 = 引擎端口",
+   "expect": "1 个，名字、顺序一致，标签为缩写（GE / E）",
+   "actual": "画出 1 个",
+   "pass": true
+  },
+  {
+   "device": "PC",
+   "note": "",
+   "item": "P5 面板上的端口标签不重复",
+   "expect": "缩写后不撞名",
+   "actual": "不撞",
+   "pass": true
+  },
+  {
+   "device": "PC",
+   "note": "",
+   "item": "P6 面板上每个端口都能接线",
+   "expect": "接同型号的同类端口都成功",
+   "actual": "1/1 能接",
+   "pass": true
+  },
+  {
+   "device": "PC",
+   "note": "记录项",
+   "item": "P7 没画出来的口（逻辑口）不出现在接线里",
+   "expect": "逻辑口（LoopBack 等）不在面板上、也不让接线",
+   "actual": "没有逻辑口",
+   "pass": true
+  },
+  {
+   "device": "PC",
+   "note": "终端设备只看有接口信息输出",
+   "item": "P8 命令行接口列表 = 引擎端口",
+   "expect": "「ipconfig」列出全部 1 个物理口，不多不少",
+   "actual": "终端设备：Windows IP Configuration / Ethernet adapter Ethernet0/0/0:",
+   "pass": true
+  },
+  {
+   "device": "PC",
+   "note": "",
+   "item": "P9 图标卡片「已连 / 总数」",
+   "expect": "接 1 根线后显示 1/1",
+   "actual": "PC · 1/1",
+   "pass": true
+  },
+  {
+   "device": "PC",
+   "note": "",
+   "item": "L1 左侧设备库里有这种设备",
+   "expect": "有这一项",
+   "actual": "有：PC 终端Windows 主机",
+   "pass": true
+  },
+  {
+   "device": "PC",
+   "note": "",
+   "item": "D1 面板能打开",
+   "expect": "弹出「查看 / 编辑设备」",
+   "actual": "已打开",
+   "pass": true
+  },
+  {
+   "device": "PC",
+   "note": "",
+   "item": "D2 型号 / 类型 / 厂商",
+   "expect": "型号 PC；类型 PC · PC",
+   "actual": "型号PC；类型PC · PC",
+   "pass": true
+  },
+  {
+   "device": "PC",
+   "note": "",
+   "item": "D3 端口表行数与计数",
+   "expect": "1 行；「1 个，已连线 1 个」",
+   "actual": "1 行；端口1 个，已连线 1 个",
+   "pass": true
+  },
+  {
+   "device": "PC",
+   "note": "",
+   "item": "D4 对端列",
+   "expect": "Ethernet0/0/0 显示对端 PC",
+   "actual": "PC Ethernet0/0/0",
+   "pass": true
+  },
+  {
+   "device": "PC",
+   "note": "终端的地址存在设备上，看面板是否读到",
+   "item": "D5 命令行配置后面板跟着变",
+   "expect": "Ethernet0/0/0 地址 / VLAN 列显示「10.9.9.5/24」",
+   "actual": "显示「10.9.9.5/24」",
+   "pass": true
+  },
+  {
+   "device": "PC",
+   "note": "",
+   "item": "D9 面板改名 → 设备名 / 提示符 / 配置",
+   "expect": "hostname DEVPCX；终端只看设备名",
+   "actual": "hostname DEVPCX",
+   "pass": true
+  },
+  {
+   "device": "PC",
+   "note": "",
+   "item": "D12 面板备注保存",
+   "expect": "备注 = 机柜A-3",
+   "actual": "备注「机柜A-3」",
+   "pass": true
+  },
+  {
+   "device": "PC",
+   "note": "",
+   "item": "D13「打开命令行 / 打开 PC 桌面」按钮",
+   "expect": "打开 PC 桌面",
+   "actual": "按钮「打开 PC 桌面」；点击后电脑桌面已打开",
+   "pass": true
+  },
+  {
+   "device": "Server",
+   "note": "",
+   "item": "P1 端口数 = 设备说明",
+   "expect": "说明「1×以太网口 · HTTP / DNS / FTP」合计 1",
+   "actual": "引擎物理口 1",
+   "pass": true
+  },
+  {
+   "device": "Server",
+   "note": "",
+   "item": "P2 光 / 电 / Combo 类型 = 设备说明",
+   "expect": "说明里能判断的：电 0、光 0、Combo 0（有段没写类型，不比）",
+   "actual": "引擎：电 1、光 0、Combo 0",
+   "pass": true
+  },
+  {
+   "device": "Server",
+   "note": "",
+   "item": "P3 端口名不重复",
+   "expect": "无重名",
+   "actual": "1 个都不同",
+   "pass": true
+  },
+  {
+   "device": "Server",
+   "note": "",
+   "item": "P4 真机面板画出的端口 = 引擎端口",
+   "expect": "1 个，名字、顺序一致，标签为缩写（GE / E）",
+   "actual": "画出 1 个",
+   "pass": true
+  },
+  {
+   "device": "Server",
+   "note": "",
+   "item": "P5 面板上的端口标签不重复",
+   "expect": "缩写后不撞名",
+   "actual": "不撞",
+   "pass": true
+  },
+  {
+   "device": "Server",
+   "note": "",
+   "item": "P6 面板上每个端口都能接线",
+   "expect": "接同型号的同类端口都成功",
+   "actual": "1/1 能接",
+   "pass": true
+  },
+  {
+   "device": "Server",
+   "note": "记录项",
+   "item": "P7 没画出来的口（逻辑口）不出现在接线里",
+   "expect": "逻辑口（LoopBack 等）不在面板上、也不让接线",
+   "actual": "没有逻辑口",
+   "pass": true
+  },
+  {
+   "device": "Server",
+   "note": "终端设备只看有接口信息输出",
+   "item": "P8 命令行接口列表 = 引擎端口",
+   "expect": "「ipconfig」列出全部 1 个物理口，不多不少",
+   "actual": "终端设备：Windows IP Configuration / 以太网适配器 本地连接:",
+   "pass": true
+  },
+  {
+   "device": "Server",
+   "note": "",
+   "item": "P9 图标卡片「已连 / 总数」",
+   "expect": "接 1 根线后显示 1/1",
+   "actual": "Server · 1/1",
+   "pass": true
+  },
+  {
+   "device": "Server",
+   "note": "设备库写的是系列名，不是完整型号（Server），记录",
+   "item": "L1 左侧设备库里有这种设备",
+   "expect": "有这一项",
+   "actual": "有：服务器Windows / Linux",
+   "pass": true
+  },
+  {
+   "device": "Server",
+   "note": "",
+   "item": "D1 面板能打开",
+   "expect": "弹出「查看 / 编辑设备」",
+   "actual": "已打开",
+   "pass": true
+  },
+  {
+   "device": "Server",
+   "note": "",
+   "item": "D2 型号 / 类型 / 厂商",
+   "expect": "型号 Server；类型 服务器 · Server",
+   "actual": "型号Server；类型服务器 · Server",
+   "pass": true
+  },
+  {
+   "device": "Server",
+   "note": "",
+   "item": "D3 端口表行数与计数",
+   "expect": "1 行；「1 个，已连线 1 个」",
+   "actual": "1 行；端口1 个，已连线 1 个",
+   "pass": true
+  },
+  {
+   "device": "Server",
+   "note": "",
+   "item": "D4 对端列",
+   "expect": "Ethernet0/0/0 显示对端 Server",
+   "actual": "Server Ethernet0/0/0",
+   "pass": true
+  },
+  {
+   "device": "Server",
+   "note": "终端的地址存在设备上，看面板是否读到",
+   "item": "D5 命令行配置后面板跟着变",
+   "expect": "Ethernet0/0/0 地址 / VLAN 列显示「10.9.9.5/24」",
+   "actual": "显示「10.9.9.5/24」",
+   "pass": true
+  },
+  {
+   "device": "Server",
+   "note": "",
+   "item": "D9 面板改名 → 设备名 / 提示符 / 配置",
+   "expect": "hostname DEVServerX；终端只看设备名",
+   "actual": "hostname DEVServerX",
+   "pass": true
+  },
+  {
+   "device": "Server",
+   "note": "",
+   "item": "D12 面板备注保存",
+   "expect": "备注 = 机柜A-3",
+   "actual": "备注「机柜A-3」",
+   "pass": true
+  },
+  {
+   "device": "Server",
+   "note": "",
+   "item": "D13「打开命令行 / 打开 PC 桌面」按钮",
+   "expect": "打开这台设备的命令行",
+   "actual": "按钮「打开命令行」；点击后命令行标签已打开",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "P1 端口数 = 设备说明",
+   "expect": "说明「4×GE 电口 · 安全区域 / 安全策略」合计 4",
+   "actual": "引擎物理口 4",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "P2 光 / 电 / Combo 类型 = 设备说明",
+   "expect": "说明里能判断的：电 4、光 0、Combo 0",
+   "actual": "引擎：电 4、光 0、Combo 0",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "P3 端口名不重复",
+   "expect": "无重名",
+   "actual": "4 个都不同",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "P4 真机面板画出的端口 = 引擎端口",
+   "expect": "4 个，名字、顺序一致，标签为缩写（GE / E）",
+   "actual": "画出 4 个",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "P5 面板上的端口标签不重复",
+   "expect": "缩写后不撞名",
+   "actual": "不撞",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "P6 面板上每个端口都能接线",
+   "expect": "接同型号的同类端口都成功",
+   "actual": "4/4 能接",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "记录项",
+   "item": "P7 没画出来的口（逻辑口）不出现在接线里",
+   "expect": "逻辑口（LoopBack 等）不在面板上、也不让接线",
+   "actual": "没有逻辑口",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "P8 命令行接口列表 = 引擎端口",
+   "expect": "「display interface brief」列出全部 4 个物理口，不多不少",
+   "actual": "列出 4/4",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "P9 图标卡片「已连 / 总数」",
+   "expect": "接 1 根线后显示 1/4",
+   "actual": "USG6000V · 1/4",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "L1 左侧设备库里有这种设备",
+   "expect": "有这一项",
+   "actual": "有：防火墙USG6000V",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "D1 面板能打开",
+   "expect": "弹出「查看 / 编辑设备」",
+   "actual": "已打开",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "D2 型号 / 类型 / 厂商",
+   "expect": "型号 USG6000V；类型 防火墙 · Huawei",
+   "actual": "型号USG6000V；类型防火墙 · Huawei",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "D3 端口表行数与计数",
+   "expect": "4 行；「4 个，已连线 1 个」",
+   "actual": "4 行；端口4 个，已连线 1 个",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "D4 对端列",
+   "expect": "GigabitEthernet1/0/0 显示对端 USG",
+   "actual": "USG GigabitEthernet1/0/0",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "D5 命令行配置后面板跟着变",
+   "expect": "GigabitEthernet1/0/1 地址 / VLAN 列显示「10.9.9.1/24」",
+   "actual": "显示「10.9.9.1/24」",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "D6 命令行 description → 面板描述",
+   "expect": "描述框显示 from-cli",
+   "actual": "「from-cli」",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "D7 命令行 shutdown → 面板状态",
+   "expect": "「开」不勾",
+   "actual": "不勾",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "D8 新设备端口开关状态：面板 = 命令行",
+   "expect": "面板「开」勾选与否和命令行管理状态一致",
+   "actual": "面板 勾；命令行「GigabitEthernet1/0/0 down down 0% 0% 0 0」",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "D9 面板改名 → 设备名 / 提示符 / 配置",
+   "expect": "hostname DEVUSG600X；提示符与配置里的 sysname / hostname 跟着变",
+   "actual": "hostname DEVUSG600X；提示符 <DEVUSG600X>；配置里有新名字",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "D10 面板改描述 → 配置里的 description",
+   "expect": "interface GigabitEthernet1/0/3 下有 description from-panel",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "D11 面板关端口 → 配置里的 shutdown",
+   "expect": "interface GigabitEthernet1/0/3 下有 shutdown",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "D12 面板备注保存",
+   "expect": "备注 = 机柜A-3",
+   "actual": "备注「机柜A-3」",
+   "pass": true
+  },
+  {
+   "device": "USG6000V",
+   "note": "",
+   "item": "D13「打开命令行 / 打开 PC 桌面」按钮",
+   "expect": "打开这台设备的命令行",
+   "actual": "按钮「打开命令行」；点击后命令行标签已打开",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "P1 端口数 = 设备说明",
+   "expect": "说明「框式核心：16×10GE 光口 + 8×GE 电口（模拟两块业务板）」合计 24",
+   "actual": "引擎物理口 24",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "P2 光 / 电 / Combo 类型 = 设备说明",
+   "expect": "说明里能判断的：电 8、光 16、Combo 0",
+   "actual": "引擎：电 8、光 16、Combo 0",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "P3 端口名不重复",
+   "expect": "无重名",
+   "actual": "24 个都不同",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "P4 真机面板画出的端口 = 引擎端口",
+   "expect": "24 个，名字、顺序一致，标签为缩写（GE / E）",
+   "actual": "画出 24 个",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "P5 面板上的端口标签不重复",
+   "expect": "缩写后不撞名",
+   "actual": "不撞",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "P6 面板上每个端口都能接线",
+   "expect": "接同型号的同类端口都成功",
+   "actual": "24/24 能接",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "记录项",
+   "item": "P7 没画出来的口（逻辑口）不出现在接线里",
+   "expect": "逻辑口（LoopBack 等）不在面板上、也不让接线",
+   "actual": "没有逻辑口",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "P8 命令行接口列表 = 引擎端口",
+   "expect": "「display interface brief」列出全部 24 个物理口，不多不少",
+   "actual": "列出 24/24",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "P9 图标卡片「已连 / 总数」",
+   "expect": "接 1 根线后显示 1/24",
+   "actual": "CloudEngine S16700-4 · 1/24",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "设备库写的是系列名，不是完整型号（CloudEngine S16700-4），记录",
+   "item": "L1 左侧设备库里有这种设备",
+   "expect": "有这一项",
+   "actual": "有：核心交换机CloudEngine S16700",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "D1 面板能打开",
+   "expect": "弹出「查看 / 编辑设备」",
+   "actual": "已打开",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "D2 型号 / 类型 / 厂商",
+   "expect": "型号 CloudEngine S16700-4；类型 交换机 · Huawei",
+   "actual": "型号CloudEngine S16700-4；类型交换机 · Huawei",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "D3 端口表行数与计数",
+   "expect": "24 行；「24 个，已连线 1 个」",
+   "actual": "24 行；端口24 个，已连线 1 个",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "D4 对端列",
+   "expect": "10GE1/0/0 显示对端 Huawei",
+   "actual": "Huawei 10GE1/0/0",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "D5 命令行配置后面板跟着变",
+   "expect": "10GE1/0/1 地址 / VLAN 列显示「VLAN 10」",
+   "actual": "显示「VLAN 10」",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "D6 命令行 description → 面板描述",
+   "expect": "描述框显示 from-cli",
+   "actual": "「from-cli」",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "D7 命令行 shutdown → 面板状态",
+   "expect": "「开」不勾",
+   "actual": "不勾",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "D8 新设备端口开关状态：面板 = 命令行",
+   "expect": "面板「开」勾选与否和命令行管理状态一致",
+   "actual": "面板 勾；命令行「10GE1/0/0 down down 0% 0% 0 0」",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "D9 面板改名 → 设备名 / 提示符 / 配置",
+   "expect": "hostname DEVS16700X；提示符与配置里的 sysname / hostname 跟着变",
+   "actual": "hostname DEVS16700X；提示符 <DEVS16700X>；配置里有新名字",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "D10 面板改描述 → 配置里的 description",
+   "expect": "interface 10GE1/0/3 下有 description from-panel",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "D11 面板关端口 → 配置里的 shutdown",
+   "expect": "interface 10GE1/0/3 下有 shutdown",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "D12 面板备注保存",
+   "expect": "备注 = 机柜A-3",
+   "actual": "备注「机柜A-3」",
+   "pass": true
+  },
+  {
+   "device": "S16700",
+   "note": "",
+   "item": "D13「打开命令行 / 打开 PC 桌面」按钮",
+   "expect": "打开这台设备的命令行",
+   "actual": "按钮「打开命令行」；点击后命令行标签已打开",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "P1 端口数 = 设备说明",
+   "expect": "说明「Catalyst 9300：24×GE 电口 + 4×GE 上联（C9300-NM-4G）」合计 28",
+   "actual": "引擎物理口 28",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "P2 光 / 电 / Combo 类型 = 设备说明",
+   "expect": "说明里能判断的：电 24、光 0、Combo 0（有段没写类型，不比）",
+   "actual": "引擎：电 24、光 0、Combo 4",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "P3 端口名不重复",
+   "expect": "无重名",
+   "actual": "28 个都不同",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "P4 真机面板画出的端口 = 引擎端口",
+   "expect": "28 个，名字、顺序一致，标签为缩写（GE / E）",
+   "actual": "画出 28 个",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "P5 面板上的端口标签不重复",
+   "expect": "缩写后不撞名",
+   "actual": "不撞",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "P6 面板上每个端口都能接线",
+   "expect": "接同型号的同类端口都成功",
+   "actual": "28/28 能接",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "记录项",
+   "item": "P7 没画出来的口（逻辑口）不出现在接线里",
+   "expect": "逻辑口（LoopBack 等）不在面板上、也不让接线",
+   "actual": "没有逻辑口",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "P8 命令行接口列表 = 引擎端口",
+   "expect": "「show ip interface brief」列出全部 28 个物理口，不多不少",
+   "actual": "列出 28/28",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "P9 图标卡片「已连 / 总数」",
+   "expect": "接 1 根线后显示 1/28",
+   "actual": "C9300-24T · 1/28",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "设备库写的是系列名，不是完整型号（C9300-24T），记录",
+   "item": "L1 左侧设备库里有这种设备",
+   "expect": "有这一项",
+   "actual": "有：思科交换机Catalyst 9300",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "D1 面板能打开",
+   "expect": "弹出「查看 / 编辑设备」",
+   "actual": "已打开",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "D2 型号 / 类型 / 厂商",
+   "expect": "型号 C9300-24T；类型 交换机 · Cisco",
+   "actual": "型号C9300-24T；类型交换机 · Cisco",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "D3 端口表行数与计数",
+   "expect": "28 行；「28 个，已连线 1 个」",
+   "actual": "28 行；端口28 个，已连线 1 个",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "D4 对端列",
+   "expect": "GigabitEthernet1/0/1 显示对端 Switch",
+   "actual": "Switch GigabitEthernet1/0/1",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "D5 命令行配置后面板跟着变",
+   "expect": "GigabitEthernet1/0/2 地址 / VLAN 列显示「VLAN 10」",
+   "actual": "显示「VLAN 10」",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "D6 命令行 description → 面板描述",
+   "expect": "描述框显示 from-cli",
+   "actual": "「from-cli」",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "D7 命令行 shutdown → 面板状态",
+   "expect": "「开」不勾",
+   "actual": "不勾",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "D8 新设备端口开关状态：面板 = 命令行",
+   "expect": "面板「开」勾选与否和命令行管理状态一致",
+   "actual": "面板 勾；命令行「GigabitEthernet1/0/1 unassigned YES unset down down」",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "D9 面板改名 → 设备名 / 提示符 / 配置",
+   "expect": "hostname DEVC9300X；提示符与配置里的 sysname / hostname 跟着变",
+   "actual": "hostname DEVC9300X；提示符 DEVC9300X#；配置里有新名字",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "D10 面板改描述 → 配置里的 description",
+   "expect": "interface GigabitEthernet1/0/4 下有 description from-panel",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "D11 面板关端口 → 配置里的 shutdown",
+   "expect": "interface GigabitEthernet1/0/4 下有 shutdown",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "D12 面板备注保存",
+   "expect": "备注 = 机柜A-3",
+   "actual": "备注「机柜A-3」",
+   "pass": true
+  },
+  {
+   "device": "C9300",
+   "note": "",
+   "item": "D13「打开命令行 / 打开 PC 桌面」按钮",
+   "expect": "打开这台设备的命令行",
+   "actual": "按钮「打开命令行」；点击后命令行标签已打开",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "",
+   "item": "P1 端口数 = 设备说明",
+   "expect": "说明「Catalyst 9600X 框式核心：16×10GE 光口 + 8×GE（模拟两块业务板）」合计 24",
+   "actual": "引擎物理口 24",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "不一致的类：SFP",
+   "item": "P2 光 / 电 / Combo 类型 = 设备说明",
+   "expect": "说明里能判断的：电 0、光 16、Combo 0（有段没写类型，不比）",
+   "actual": "引擎：电 8、光 0、Combo 16",
+   "pass": false
+  },
+  {
+   "device": "C9600X",
+   "note": "",
+   "item": "P3 端口名不重复",
+   "expect": "无重名",
+   "actual": "24 个都不同",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "",
+   "item": "P4 真机面板画出的端口 = 引擎端口",
+   "expect": "24 个，名字、顺序一致，标签为缩写（GE / E）",
+   "actual": "画出 24 个",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "",
+   "item": "P5 面板上的端口标签不重复",
+   "expect": "缩写后不撞名",
+   "actual": "不撞",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "",
+   "item": "P6 面板上每个端口都能接线",
+   "expect": "接同型号的同类端口都成功",
+   "actual": "24/24 能接",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "记录项",
+   "item": "P7 没画出来的口（逻辑口）不出现在接线里",
+   "expect": "逻辑口（LoopBack 等）不在面板上、也不让接线",
+   "actual": "没有逻辑口",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "",
+   "item": "P8 命令行接口列表 = 引擎端口",
+   "expect": "「show ip interface brief」列出全部 24 个物理口，不多不少",
+   "actual": "列出 24/24",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "",
+   "item": "P9 图标卡片「已连 / 总数」",
+   "expect": "接 1 根线后显示 1/24",
+   "actual": "C9606R (C9600X-SUP-2) · 1/24",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "设备库写的是系列名，不是完整型号（C9606R (C9600X-SUP-2)），记录",
+   "item": "L1 左侧设备库里有这种设备",
+   "expect": "有这一项",
+   "actual": "有：思科核心Catalyst 9600X",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "",
+   "item": "D1 面板能打开",
+   "expect": "弹出「查看 / 编辑设备」",
+   "actual": "已打开",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "",
+   "item": "D2 型号 / 类型 / 厂商",
+   "expect": "型号 C9606R (C9600X-SUP-2)；类型 交换机 · Cisco",
+   "actual": "型号C9606R (C9600X-SUP-2)；类型交换机 · Cisco",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "",
+   "item": "D3 端口表行数与计数",
+   "expect": "24 行；「24 个，已连线 1 个」",
+   "actual": "24 行；端口24 个，已连线 1 个",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "",
+   "item": "D4 对端列",
+   "expect": "TenGigabitEthernet1/0/1 显示对端 Switch",
+   "actual": "Switch TenGigabitEthernet1/0/1",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "",
+   "item": "D5 命令行配置后面板跟着变",
+   "expect": "TenGigabitEthernet1/0/2 地址 / VLAN 列显示「VLAN 10」",
+   "actual": "显示「VLAN 10」",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "",
+   "item": "D6 命令行 description → 面板描述",
+   "expect": "描述框显示 from-cli",
+   "actual": "「from-cli」",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "",
+   "item": "D7 命令行 shutdown → 面板状态",
+   "expect": "「开」不勾",
+   "actual": "不勾",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "",
+   "item": "D8 新设备端口开关状态：面板 = 命令行",
+   "expect": "面板「开」勾选与否和命令行管理状态一致",
+   "actual": "面板 勾；命令行「TenGigabitEthernet1/0/1 unassigned YES unset down down」",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "",
+   "item": "D9 面板改名 → 设备名 / 提示符 / 配置",
+   "expect": "hostname DEVC9600XX；提示符与配置里的 sysname / hostname 跟着变",
+   "actual": "hostname DEVC9600XX；提示符 DEVC9600XX#；配置里有新名字",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "",
+   "item": "D10 面板改描述 → 配置里的 description",
+   "expect": "interface TenGigabitEthernet1/0/4 下有 description from-panel",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "",
+   "item": "D11 面板关端口 → 配置里的 shutdown",
+   "expect": "interface TenGigabitEthernet1/0/4 下有 shutdown",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "",
+   "item": "D12 面板备注保存",
+   "expect": "备注 = 机柜A-3",
+   "actual": "备注「机柜A-3」",
+   "pass": true
+  },
+  {
+   "device": "C9600X",
+   "note": "",
+   "item": "D13「打开命令行 / 打开 PC 桌面」按钮",
+   "expect": "打开这台设备的命令行",
+   "actual": "按钮「打开命令行」；点击后命令行标签已打开",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "P1 端口数 = 设备说明",
+   "expect": "说明「ISR 4331：3×GE 板载 + 2×GE（NIM-2GE-CU-SFP）」合计 5",
+   "actual": "引擎物理口 5",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "P2 光 / 电 / Combo 类型 = 设备说明",
+   "expect": "说明里能判断的：电 0、光 0、Combo 2（有段没写类型，不比）",
+   "actual": "引擎：电 3、光 0、Combo 2",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "P3 端口名不重复",
+   "expect": "无重名",
+   "actual": "5 个都不同",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "P4 真机面板画出的端口 = 引擎端口",
+   "expect": "5 个，名字、顺序一致，标签为缩写（GE / E）",
+   "actual": "画出 5 个",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "P5 面板上的端口标签不重复",
+   "expect": "缩写后不撞名",
+   "actual": "不撞",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "P6 面板上每个端口都能接线",
+   "expect": "接同型号的同类端口都成功",
+   "actual": "5/5 能接",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "记录项",
+   "item": "P7 没画出来的口（逻辑口）不出现在接线里",
+   "expect": "逻辑口（LoopBack 等）不在面板上、也不让接线",
+   "actual": "没有逻辑口",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "P8 命令行接口列表 = 引擎端口",
+   "expect": "「show ip interface brief」列出全部 5 个物理口，不多不少",
+   "actual": "列出 5/5",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "P9 图标卡片「已连 / 总数」",
+   "expect": "接 1 根线后显示 1/5",
+   "actual": "ISR4331/K9 · 1/5",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "设备库写的是系列名，不是完整型号（ISR4331/K9），记录",
+   "item": "L1 左侧设备库里有这种设备",
+   "expect": "有这一项",
+   "actual": "有：思科路由器ISR 4331",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "D1 面板能打开",
+   "expect": "弹出「查看 / 编辑设备」",
+   "actual": "已打开",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "D2 型号 / 类型 / 厂商",
+   "expect": "型号 ISR4331/K9；类型 路由器 · Cisco",
+   "actual": "型号ISR4331/K9；类型路由器 · Cisco",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "D3 端口表行数与计数",
+   "expect": "5 行；「5 个，已连线 1 个」",
+   "actual": "5 行；端口5 个，已连线 1 个",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "D4 对端列",
+   "expect": "GigabitEthernet0/0/0 显示对端 Router",
+   "actual": "Router GigabitEthernet0/0/0",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "D5 命令行配置后面板跟着变",
+   "expect": "GigabitEthernet0/0/1 地址 / VLAN 列显示「10.9.9.1/24」",
+   "actual": "显示「10.9.9.1/24」；配置时报错：%LINK-3-UPDOWN: Interface GigabitEthernet0/0/1, changed state to down",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "D6 命令行 description → 面板描述",
+   "expect": "描述框显示 from-cli",
+   "actual": "「from-cli」",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "D7 命令行 shutdown → 面板状态",
+   "expect": "「开」不勾",
+   "actual": "不勾",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "D8 新设备端口开关状态：面板 = 命令行",
+   "expect": "面板「开」勾选与否和命令行管理状态一致",
+   "actual": "面板 不勾；命令行「GigabitEthernet0/0/0 unassigned YES unset administratively down down」",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "D9 面板改名 → 设备名 / 提示符 / 配置",
+   "expect": "hostname DEVISR433X；提示符与配置里的 sysname / hostname 跟着变",
+   "actual": "hostname DEVISR433X；提示符 DEVISR433X#；配置里有新名字",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "D10 面板改描述 → 配置里的 description",
+   "expect": "interface GigabitEthernet0/1/0 下有 description from-panel",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "D11 面板关端口 → 配置里的 shutdown",
+   "expect": "interface GigabitEthernet0/1/0 下有 shutdown",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "D12 面板备注保存",
+   "expect": "备注 = 机柜A-3",
+   "actual": "备注「机柜A-3」",
+   "pass": true
+  },
+  {
+   "device": "ISR4331",
+   "note": "",
+   "item": "D13「打开命令行 / 打开 PC 桌面」按钮",
+   "expect": "打开这台设备的命令行",
+   "actual": "按钮「打开命令行」；点击后命令行标签已打开",
+   "pass": true
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "P1 端口数 = 设备说明",
+   "expect": "说明「ASA 5506-X：8×GE（GigabitEthernet1/1–1/8）」合计 8",
+   "actual": "引擎物理口 8",
+   "pass": true
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "P2 光 / 电 / Combo 类型 = 设备说明",
+   "expect": "说明里能判断的：电 0、光 0、Combo 0（有段没写类型，不比）",
+   "actual": "引擎：电 8、光 0、Combo 0",
+   "pass": true
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "P2b 说明里点名的端口名存在",
+   "expect": "说明写了 GigabitEthernet1/1（含范围起止）",
+   "actual": "GigabitEthernet1/1 没有；引擎实际：GigabitEthernet1/0/1 … GigabitEthernet1/0/8",
+   "pass": false
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "P3 端口名不重复",
+   "expect": "无重名",
+   "actual": "8 个都不同",
+   "pass": true
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "P4 真机面板画出的端口 = 引擎端口",
+   "expect": "8 个，名字、顺序一致，标签为缩写（GE / E）",
+   "actual": "画出 8 个",
+   "pass": true
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "P5 面板上的端口标签不重复",
+   "expect": "缩写后不撞名",
+   "actual": "不撞",
+   "pass": true
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "P6 面板上每个端口都能接线",
+   "expect": "接同型号的同类端口都成功",
+   "actual": "8/8 能接",
+   "pass": true
+  },
+  {
+   "device": "ASA5506",
+   "note": "记录项",
+   "item": "P7 没画出来的口（逻辑口）不出现在接线里",
+   "expect": "逻辑口（LoopBack 等）不在面板上、也不让接线",
+   "actual": "没有逻辑口",
+   "pass": true
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "P8 命令行接口列表 = 引擎端口",
+   "expect": "「show interface」列出全部 8 个物理口，不多不少",
+   "actual": "列出 0/8；缺：GigabitEthernet1/0/1、GigabitEthernet1/0/2、GigabitEthernet1/0/3、GigabitEthernet1/0/4、GigabitEthernet1/0/5",
+   "pass": false
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "P9 图标卡片「已连 / 总数」",
+   "expect": "接 1 根线后显示 1/8",
+   "actual": "ASA5506-X · 1/8",
+   "pass": true
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "L1 左侧设备库里有这种设备",
+   "expect": "有这一项",
+   "actual": "有：思科防火墙ASA 5506-X",
+   "pass": true
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "D1 面板能打开",
+   "expect": "弹出「查看 / 编辑设备」",
+   "actual": "已打开",
+   "pass": true
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "D2 型号 / 类型 / 厂商",
+   "expect": "型号 ASA5506-X；类型 防火墙 · Cisco",
+   "actual": "型号ASA5506-X；类型防火墙 · Cisco",
+   "pass": true
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "D3 端口表行数与计数",
+   "expect": "8 行；「8 个，已连线 1 个」",
+   "actual": "8 行；端口8 个，已连线 1 个",
+   "pass": true
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "D4 对端列",
+   "expect": "GigabitEthernet1/0/1 显示对端 ciscoasa",
+   "actual": "ciscoasa GigabitEthernet1/0/1",
+   "pass": true
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "D5 命令行配置后面板跟着变",
+   "expect": "GigabitEthernet1/0/2 地址 / VLAN 列显示「10.9.9.1/24」",
+   "actual": "显示「10.9.9.1/24」；配置时报错：%LINK-3-UPDOWN: Interface GigabitEthernet1/2, changed state to down",
+   "pass": true
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "D6 命令行 description → 面板描述",
+   "expect": "描述框显示 from-cli",
+   "actual": "「from-cli」",
+   "pass": true
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "D7 命令行 shutdown → 面板状态",
+   "expect": "「开」不勾",
+   "actual": "不勾",
+   "pass": true
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "D8 新设备端口开关状态：面板 = 命令行",
+   "expect": "面板「开」勾选与否和命令行管理状态一致",
+   "actual": "面板 不勾；命令行「」",
+   "pass": false
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "D9 面板改名 → 设备名 / 提示符 / 配置",
+   "expect": "hostname DEVASA550X；提示符与配置里的 sysname / hostname 跟着变",
+   "actual": "hostname DEVASA550X；提示符 DEVASA550X#；配置里有新名字",
+   "pass": true
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "D10 面板改描述 → 配置里的 description",
+   "expect": "interface GigabitEthernet1/0/4 下有 description from-panel",
+   "actual": "配置里找不到该接口段",
+   "pass": false
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "D11 面板关端口 → 配置里的 shutdown",
+   "expect": "interface GigabitEthernet1/0/4 下有 shutdown",
+   "actual": "配置里找不到该接口段",
+   "pass": false
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "D12 面板备注保存",
+   "expect": "备注 = 机柜A-3",
+   "actual": "备注「机柜A-3」",
+   "pass": true
+  },
+  {
+   "device": "ASA5506",
+   "note": "",
+   "item": "D13「打开命令行 / 打开 PC 桌面」按钮",
+   "expect": "打开这台设备的命令行",
+   "actual": "按钮「打开命令行」；点击后命令行标签已打开",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "P1 端口数 = 设备说明",
+   "expect": "说明「H3C S7506E 框式核心：2 号板 48×GE 电口，3 号板 24×GE + 4×10GE」合计 76",
+   "actual": "引擎物理口 76",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "P2 光 / 电 / Combo 类型 = 设备说明",
+   "expect": "说明里能判断的：电 48、光 0、Combo 0（有段没写类型，不比）",
+   "actual": "引擎：电 48、光 4、Combo 24",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "P3 端口名不重复",
+   "expect": "无重名",
+   "actual": "76 个都不同",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "P4 真机面板画出的端口 = 引擎端口",
+   "expect": "76 个，名字、顺序一致，标签为缩写（GE / E）",
+   "actual": "画出 76 个",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "P5 面板上的端口标签不重复",
+   "expect": "缩写后不撞名",
+   "actual": "不撞",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "P6 面板上每个端口都能接线",
+   "expect": "接同型号的同类端口都成功",
+   "actual": "76/76 能接",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "记录项",
+   "item": "P7 没画出来的口（逻辑口）不出现在接线里",
+   "expect": "逻辑口（LoopBack 等）不在面板上、也不让接线",
+   "actual": "没有逻辑口",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "P8 命令行接口列表 = 引擎端口",
+   "expect": "「display interface brief」列出全部 76 个物理口，不多不少",
+   "actual": "列出 76/76",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "P9 图标卡片「已连 / 总数」",
+   "expect": "接 1 根线后显示 1/76",
+   "actual": "S7506E · 1/76",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "L1 左侧设备库里有这种设备",
+   "expect": "有这一项",
+   "actual": "有：H3C 核心S7506E",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "D1 面板能打开",
+   "expect": "弹出「查看 / 编辑设备」",
+   "actual": "已打开",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "D2 型号 / 类型 / 厂商",
+   "expect": "型号 S7506E；类型 交换机 · H3C",
+   "actual": "型号S7506E；类型交换机 · H3C",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "D3 端口表行数与计数",
+   "expect": "76 行；「76 个，已连线 1 个」",
+   "actual": "76 行；端口76 个，已连线 1 个",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "D4 对端列",
+   "expect": "GigabitEthernet2/0/1 显示对端 H3C",
+   "actual": "H3C GigabitEthernet2/0/1",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "D5 命令行配置后面板跟着变",
+   "expect": "GigabitEthernet2/0/2 地址 / VLAN 列显示「VLAN 10」",
+   "actual": "显示「VLAN 10」",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "D6 命令行 description → 面板描述",
+   "expect": "描述框显示 from-cli",
+   "actual": "「from-cli」",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "D7 命令行 shutdown → 面板状态",
+   "expect": "「开」不勾",
+   "actual": "不勾",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "D8 新设备端口开关状态：面板 = 命令行",
+   "expect": "面板「开」勾选与否和命令行管理状态一致",
+   "actual": "面板 勾；命令行「GigabitEthernet2/0/1 down down 0% 0% 0 0」",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "D9 面板改名 → 设备名 / 提示符 / 配置",
+   "expect": "hostname DEVS7506EX；提示符与配置里的 sysname / hostname 跟着变",
+   "actual": "hostname DEVS7506EX；提示符 <DEVS7506EX>；配置里有新名字",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "D10 面板改描述 → 配置里的 description",
+   "expect": "interface GigabitEthernet2/0/4 下有 description from-panel",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "D11 面板关端口 → 配置里的 shutdown",
+   "expect": "interface GigabitEthernet2/0/4 下有 shutdown",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "D12 面板备注保存",
+   "expect": "备注 = 机柜A-3",
+   "actual": "备注「机柜A-3」",
+   "pass": true
+  },
+  {
+   "device": "S7506E",
+   "note": "",
+   "item": "D13「打开命令行 / 打开 PC 桌面」按钮",
+   "expect": "打开这台设备的命令行",
+   "actual": "按钮「打开命令行」；点击后命令行标签已打开",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "P1 端口数 = 设备说明",
+   "expect": "说明「H3C S5130-52S：48×GE 电口 + 4×10GE 光口」合计 52",
+   "actual": "引擎物理口 52",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "P2 光 / 电 / Combo 类型 = 设备说明",
+   "expect": "说明里能判断的：电 48、光 4、Combo 0",
+   "actual": "引擎：电 48、光 4、Combo 0",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "P3 端口名不重复",
+   "expect": "无重名",
+   "actual": "52 个都不同",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "P4 真机面板画出的端口 = 引擎端口",
+   "expect": "52 个，名字、顺序一致，标签为缩写（GE / E）",
+   "actual": "画出 52 个",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "P5 面板上的端口标签不重复",
+   "expect": "缩写后不撞名",
+   "actual": "不撞",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "P6 面板上每个端口都能接线",
+   "expect": "接同型号的同类端口都成功",
+   "actual": "52/52 能接",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "记录项",
+   "item": "P7 没画出来的口（逻辑口）不出现在接线里",
+   "expect": "逻辑口（LoopBack 等）不在面板上、也不让接线",
+   "actual": "没有逻辑口",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "P8 命令行接口列表 = 引擎端口",
+   "expect": "「display interface brief」列出全部 52 个物理口，不多不少",
+   "actual": "列出 52/52",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "P9 图标卡片「已连 / 总数」",
+   "expect": "接 1 根线后显示 1/52",
+   "actual": "S5130-52S-EI · 1/52",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "设备库写的是系列名，不是完整型号（S5130-52S-EI），记录",
+   "item": "L1 左侧设备库里有这种设备",
+   "expect": "有这一项",
+   "actual": "有：H3C 交换机S5130",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "D1 面板能打开",
+   "expect": "弹出「查看 / 编辑设备」",
+   "actual": "已打开",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "D2 型号 / 类型 / 厂商",
+   "expect": "型号 S5130-52S-EI；类型 交换机 · H3C",
+   "actual": "型号S5130-52S-EI；类型交换机 · H3C",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "D3 端口表行数与计数",
+   "expect": "52 行；「52 个，已连线 1 个」",
+   "actual": "52 行；端口52 个，已连线 1 个",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "D4 对端列",
+   "expect": "GigabitEthernet1/0/1 显示对端 H3C",
+   "actual": "H3C GigabitEthernet1/0/1",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "D5 命令行配置后面板跟着变",
+   "expect": "GigabitEthernet1/0/2 地址 / VLAN 列显示「VLAN 10」",
+   "actual": "显示「VLAN 10」",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "D6 命令行 description → 面板描述",
+   "expect": "描述框显示 from-cli",
+   "actual": "「from-cli」",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "D7 命令行 shutdown → 面板状态",
+   "expect": "「开」不勾",
+   "actual": "不勾",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "D8 新设备端口开关状态：面板 = 命令行",
+   "expect": "面板「开」勾选与否和命令行管理状态一致",
+   "actual": "面板 勾；命令行「GigabitEthernet1/0/1 down down 0% 0% 0 0」",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "D9 面板改名 → 设备名 / 提示符 / 配置",
+   "expect": "hostname DEVS5130X；提示符与配置里的 sysname / hostname 跟着变",
+   "actual": "hostname DEVS5130X；提示符 <DEVS5130X>；配置里有新名字",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "D10 面板改描述 → 配置里的 description",
+   "expect": "interface GigabitEthernet1/0/4 下有 description from-panel",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "D11 面板关端口 → 配置里的 shutdown",
+   "expect": "interface GigabitEthernet1/0/4 下有 shutdown",
+   "actual": "有",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "D12 面板备注保存",
+   "expect": "备注 = 机柜A-3",
+   "actual": "备注「机柜A-3」",
+   "pass": true
+  },
+  {
+   "device": "S5130",
+   "note": "",
+   "item": "D13「打开命令行 / 打开 PC 桌面」按钮",
+   "expect": "打开这台设备的命令行",
+   "actual": "按钮「打开命令行」；点击后命令行标签已打开",
+   "pass": true
+  },
+  {
+   "device": "Linux",
+   "note": "",
+   "item": "P1 端口数 = 设备说明",
+   "expect": "说明「1×以太网口」合计 1",
+   "actual": "引擎物理口 1",
+   "pass": true
+  },
+  {
+   "device": "Linux",
+   "note": "",
+   "item": "P2 光 / 电 / Combo 类型 = 设备说明",
+   "expect": "说明里能判断的：电 0、光 0、Combo 0（有段没写类型，不比）",
+   "actual": "引擎：电 1、光 0、Combo 0",
+   "pass": true
+  },
+  {
+   "device": "Linux",
+   "note": "",
+   "item": "P3 端口名不重复",
+   "expect": "无重名",
+   "actual": "1 个都不同",
+   "pass": true
+  },
+  {
+   "device": "Linux",
+   "note": "",
+   "item": "P4 真机面板画出的端口 = 引擎端口",
+   "expect": "1 个，名字、顺序一致，标签为缩写（GE / E）",
+   "actual": "画出 1 个",
+   "pass": true
+  },
+  {
+   "device": "Linux",
+   "note": "",
+   "item": "P5 面板上的端口标签不重复",
+   "expect": "缩写后不撞名",
+   "actual": "不撞",
+   "pass": true
+  },
+  {
+   "device": "Linux",
+   "note": "",
+   "item": "P6 面板上每个端口都能接线",
+   "expect": "接同型号的同类端口都成功",
+   "actual": "1/1 能接",
+   "pass": true
+  },
+  {
+   "device": "Linux",
+   "note": "记录项",
+   "item": "P7 没画出来的口（逻辑口）不出现在接线里",
+   "expect": "逻辑口（LoopBack 等）不在面板上、也不让接线",
+   "actual": "没有逻辑口",
+   "pass": true
+  },
+  {
+   "device": "Linux",
+   "note": "终端设备只看有接口信息输出",
+   "item": "P8 命令行接口列表 = 引擎端口",
+   "expect": "「ip addr」列出全部 1 个物理口，不多不少",
+   "actual": "终端设备：eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500 /         inet 192.168.1.100  netmask 255",
+   "pass": true
+  },
+  {
+   "device": "Linux",
+   "note": "",
+   "item": "P9 图标卡片「已连 / 总数」",
+   "expect": "接 1 根线后显示 1/1",
+   "actual": "Server · 1/1",
+   "pass": true
+  },
+  {
+   "device": "Linux",
+   "note": "记录项",
+   "item": "L1 左侧设备库里有这种设备",
+   "expect": "（Linux 服务器从「服务器」进，或实验 linux-srv）",
+   "actual": "设备库「服务器 Windows / Linux」一项（记录）",
+   "pass": true
+  },
+  {
+   "device": "Linux",
+   "note": "",
+   "item": "D1 面板能打开",
+   "expect": "弹出「查看 / 编辑设备」",
+   "actual": "已打开",
+   "pass": true
+  },
+  {
+   "device": "Linux",
+   "note": "",
+   "item": "D2 型号 / 类型 / 厂商",
+   "expect": "型号 Server；类型 服务器 · Server",
+   "actual": "型号Server；类型服务器 · Server",
+   "pass": true
+  },
+  {
+   "device": "Linux",
+   "note": "",
+   "item": "D3 端口表行数与计数",
+   "expect": "1 行；「1 个，已连线 1 个」",
+   "actual": "1 行；端口1 个，已连线 1 个",
+   "pass": true
+  },
+  {
+   "device": "Linux",
+   "note": "",
+   "item": "D4 对端列",
+   "expect": "Ethernet0/0/0 显示对端 Server",
+   "actual": "Server Ethernet0/0/0",
+   "pass": true
+  },
+  {
+   "device": "Linux",
+   "note": "终端的地址存在设备上，看面板是否读到",
+   "item": "D5 命令行配置后面板跟着变",
+   "expect": "Ethernet0/0/0 地址 / VLAN 列显示「10.9.9.5/24」",
+   "actual": "显示「192.168.1.100/24」",
+   "pass": false
+  },
+  {
+   "device": "Linux",
+   "note": "",
+   "item": "D9 面板改名 → 设备名 / 提示符 / 配置",
+   "expect": "hostname DEVLinuxX；终端只看设备名",
+   "actual": "hostname DEVLinuxX",
+   "pass": true
+  },
+  {
+   "device": "Linux",
+   "note": "",
+   "item": "D12 面板备注保存",
+   "expect": "备注 = 机柜A-3",
+   "actual": "备注「机柜A-3」",
+   "pass": true
+  },
+  {
+   "device": "Linux",
+   "note": "",
+   "item": "D13「打开命令行 / 打开 PC 桌面」按钮",
+   "expect": "打开这台设备的命令行",
+   "actual": "按钮「打开命令行」；点击后命令行标签已打开",
+   "pass": true
+  }
+ ]
+}
