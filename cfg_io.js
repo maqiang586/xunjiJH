@@ -326,6 +326,7 @@
       var newStyle = {};
       parsed.topo.cables.forEach(function (c) { if (/^Ethernet0\/0\//i.test(c.aPort)) newStyle[c.a] = 1; if (/^Ethernet0\/0\//i.test(c.bPort)) newStyle[c.b] = 1; });
       parsed.blocks.forEach(function (b) { if (b.lines.some(function (l) { return /^\s*interface\s+Ethernet0\/0\//i.test(l); })) parsed.topo.devices.forEach(function (td) { if (td.hostname === b.hostname) newStyle[td.idx] = 1; }); });
+      var claimedPorts = Object.create(null);
       parsed.topo.cables.forEach(function (c) {
         var A = byIdx[c.a], B = byIdx[c.b];
         if (!A || !B) { warnings.push('连线 ' + c.aPort + ' ↔ ' + c.bPort + '：设备缺失'); return; }
@@ -334,18 +335,51 @@
         [fa, fb].forEach(function (f) { if (f.warn) warnings.push(f.warn); });
         var pa = portOf(A, fa.name), pb = portOf(B, fb.name);
         if (!pa || !pb) { warnings.push(A.hostname + ' ' + c.aPort + ' ↔ ' + B.hostname + ' ' + c.bPort + '：端口不存在'); return; }
+        var keyA = A.id + '|' + pa.id, keyB = B.id + '|' + pb.id;
+        if (claimedPorts[keyA] || claimedPorts[keyB]) { warnings.push('导入拓扑中端口被多条连线引用，跳过冲突连线：' + A.hostname + ' ' + pa.name + ' ↔ ' + B.hostname + ' ' + pb.name); return; }
+        claimedPorts[keyA] = claimedPorts[keyB] = 1;
+        if (A.id === B.id) { warnings.push(A.hostname + ' ' + pa.name + ' ↔ ' + pb.name + '：不能连接到同一台设备'); return; }
+        var ma = pa.kind === 'COMBO' ? null : pa.kind, mb = pb.kind === 'COMBO' ? null : pb.kind;
+        if (ma && mb && ma !== mb) { warnings.push(A.hostname + ' ' + pa.name + ' ↔ ' + B.hostname + ' ' + pb.name + '：光口与电口不能互连'); return; }
         var same = N.cables.some(function (x) {
           return (x.aPortId === pa.id && x.bPortId === pb.id) || (x.aPortId === pb.id && x.bPortId === pa.id);
         });
         if (same) { wires++; return; }
-        if (pa.cableId || pb.cableId) { warnings.push(A.hostname + ' ' + pa.name + ' 或 ' + B.hostname + ' ' + pb.name + ' 已被占用'); return; }
+        var oldIds = [];
+        if (pa.cableId) oldIds.push(pa.cableId);
+        if (pb.cableId && oldIds.indexOf(pb.cableId) < 0) oldIds.push(pb.cableId);
+        var oldCables = oldIds.map(function (id) {
+          var old = N.getCable(id);
+          if (!old) return null;
+          var oa = N.getDevice(old.aDeviceId), ob = N.getDevice(old.bDeviceId);
+          return { id: id, a: oa, pa: oa && N.getPort(oa, old.aPortId), b: ob, pb: ob && N.getPort(ob, old.bPortId),
+            fault: old.fault, down: old.down, netq: old.netq };
+        });
+        oldCables.forEach(function (old) {
+          if (!old) return;
+          warnings.push('导入拓扑替换原有连线：' + (old.a && old.a.hostname || '?') + ' ' + (old.pa && old.pa.name || '?') + ' ↔ ' + (old.b && old.b.hostname || '?') + ' ' + (old.pb && old.pb.name || '?'));
+          N.removeCable(old.id);
+        });
+        // 端口上若残留了不存在的线缆引用，清掉悬空占用后再恢复文件中的连接。
+        if (pa.cableId || pb.cableId) {
+          var stale = [pa.cableId, pb.cableId].filter(function (id, i, a) { return id && a.indexOf(id) === i && !N.getCable(id); });
+          if (stale.length) N.devices.forEach(function (d) { d.ports.forEach(function (p) { if (stale.indexOf(p.cableId) >= 0) p.cableId = null; }); });
+        }
         var r = N.addCable(A, pa, B, pb);
         if (r && r.ok) {
           wires++;
           [[A, c.aPort, fa.name], [B, c.bPort, fb.name]].forEach(function (x) {
             if (x[1] !== x[2]) { if (!legacy.has(x[0].id)) legacy.set(x[0].id, new Map()); legacy.get(x[0].id).set(x[1], x[2]); }
           });
-        } else warnings.push(A.hostname + ' ' + pa.name + ' ↔ ' + B.hostname + ' ' + pb.name + '：' + ((r && r.message) || '连不上'));
+        } else {
+          // 新连线若因异常失败，恢复刚才腾出的旧连接，避免导入错误扩大数据损失。
+          oldCables.forEach(function (old) {
+            if (!old || !old.a || !old.pa || !old.b || !old.pb || old.pa.cableId || old.pb.cableId) return;
+            var back = N.addCable(old.a, old.pa, old.b, old.pb);
+            if (back && back.ok) { if (old.fault != null) back.cable.fault = old.fault; if (old.down != null) back.cable.down = old.down; if (old.netq) back.cable.netq = old.netq; }
+          });
+          warnings.push(A.hostname + ' ' + pa.name + ' ↔ ' + B.hostname + ' ' + pb.name + '：' + ((r && r.message) || '连不上'));
+        }
       });
       // 连线质量（@netq，模拟值）：按两端设备序号 + 端口名找到连线再写回 cable.netq
       (parsed.topo.netq || []).forEach(function (q) {

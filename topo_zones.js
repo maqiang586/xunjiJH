@@ -104,11 +104,12 @@
     t.addEventListener('dblclick', function (ev) { ev.stopPropagation(); rename(z); });
     var inp = t.querySelector('input');
     if (inp) {
-      setTimeout(function () { inp.focus(); inp.select(); }, 0);
       var done = function () { if (editing !== z.id) return; z.name = inp.value.trim() || z.name; editing = null; save(); render(); };
       inp.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') done(); if (e.key === 'Escape') { editing = null; render(); } });
       inp.addEventListener('blur', done);
       inp.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
+      if (inp.select) inp.select();
     }
   }
   function rename(z) { editing = z.id; render(); }

@@ -1,6 +1,10 @@
 /* R8 配置可搬真机：33 实验 + H3C 现网 + 思科/ASA 场景导出全部过自检（结构/重复/缺省值/顺序）和逐行语法重放 */
 const { JSDOM, VirtualConsole } = require('jsdom'); const fs = require('fs');
-const dom = new JSDOM(fs.readFileSync(__dirname + '/../dist/网络设备模拟器.html', 'utf8'), { runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: new VirtualConsole(), url: 'https://x.test/' });
+const path = require('path');
+const coverage = JSON.parse(fs.readFileSync(__dirname + '/r8_coverage.json', 'utf8'));
+const commandSamples = JSON.parse(fs.readFileSync(__dirname + '/cmd_gap.json', 'utf8'));
+const html = path.resolve(process.argv[2] || path.join(__dirname, '../dist/网络设备模拟器.html'));
+const dom = new JSDOM(fs.readFileSync(html, 'utf8'), { runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: new VirtualConsole(), url: 'https://x.test/' });
 setTimeout(() => {
   const w = dom.window, NE = w.NE, C = NE.CfgCheck, R = {}, bad = [];
   function one(name) {
@@ -33,6 +37,12 @@ setTimeout(() => {
   const negC = C.checkText('==================================================================\n设备：F（ASA5506-X）\n==================================================================\n: Saved\nASA Version 9.16(4)\n!\nroute inside 0.0.0.0 0.0.0.0 1.1.1.1 1\ninterface GigabitEthernet1/1\n nameif outside\n no shutdown\n!\n: end');
   const rc = new Set(negC.devices[0].issues.map((x) => x.rule));
   R['反例能抓到：ASA 缺 security-level / no shutdown / route 在接口前'] = ['缺省', '缺省值', '顺序'].every((k) => rc.has(k));
+  R['743 条命令样本逐行映射到 R8 清单'] = commandSamples.length === coverage.command_samples.length && commandSamples.every((row, i) => {
+    const item = coverage.command_samples[i];
+    return item && item.sample_id === 'CG-' + String(i + 1).padStart(4, '0') && item.command === row['命令'] && item.category === row['分类'] && item.vendor === row['厂商'];
+  });
+  const cats = new Map(coverage.category_coverage.map((x) => [x.category, x]));
+  R['BGP/EIGRP 缺口明确且逐命令/真机证据未夸大'] = ['BGP', 'EIGRP'].every((x) => cats.get(x) && cats.get(x).r8_status === 'category_scenario_gap') && coverage.command_samples.every((x) => x.exact_command_replay === 'not_assessed' && x.hardware_verified === false) && coverage.hardware_evidence.status === 'none';
   bad.slice(0, 40).forEach((b) => console.log('  ✗ ' + b));
   console.log(JSON.stringify(R, null, 1)); const k = Object.values(R).filter(Boolean).length;
   console.log(`R8 导出自检：${k}/${Object.keys(R).length}`); process.exit(k === Object.keys(R).length ? 0 : 1);
