@@ -47,7 +47,7 @@
         <div class="head">
           <div style="min-width:0">
             <div class="nm">${esc(d.hostname)}</div>
-            <div class="md">${d.model}</div>
+            <div class="md">${esc(d.model)}</div>
           </div>
           <span class="tag">${tagTxt}</span>
           <span class="x" title="删除设备">×</span>
@@ -76,7 +76,10 @@
         pe.className = 'port ' + portClass(d, p);
         if (p.cableId) pe.dataset.cable = p.cableId; // 悬停端口 → 高亮这条线并显示端口名
         pe.title = `${p.name}\n${portTitle(d, p)}`;
-        pe.innerHTML = `<span class="lab">${p.name.replace('GigabitEthernet', 'GE').replace('Ethernet', 'E')}</span>`;
+        const lab = document.createElement('span');
+        lab.className = 'lab';
+        lab.textContent = String(p.name || '').replace('GigabitEthernet', 'GE').replace('Ethernet', 'E');
+        pe.appendChild(lab);
         // 端口不参与卡片拖动，事件也不往卡片冒泡（否则点端口会顺手把卡片拖走）
         pe.addEventListener('pointerdown', (ev) => ev.stopPropagation());
         bindGestures(pe, {

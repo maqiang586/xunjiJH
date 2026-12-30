@@ -37,14 +37,16 @@
       d.routes = d.routes.filter((r) => r.proto !== 'RIP');
       d.ripNeighbors = [];
       d.ripActiveIfaces = [];
+      d.ripAdvertisedIfaces = [];
     }
 
-    // 1) 找出每台设备的 RIP 活跃接口（被 network 通告、且不是 silent）
+    // 1) 分开记录参与通告的直连接口与可收发 RIP 更新、建立邻居的接口。
     for (const d of Net.devices) {
       if (!d.rip.enabled) continue;
       const silent = d.rip.silent || [];
       for (const i of l3Interfaces(d)) {
         if (!ripCovers(d, i.ip)) continue;
+        d.ripAdvertisedIfaces.push(i);
         if (silent.includes('all') || silent.includes(i.name)) continue;
         d.ripActiveIfaces.push(i);
       }
@@ -80,7 +82,7 @@
     const subnets = new Map();
     for (const d of Net.devices) {
       const list = [];
-      for (const i of d.ripActiveIfaces) list.push({ network: networkOf(i.ip, i.mask), mask: i.mask });
+      for (const i of d.ripAdvertisedIfaces || d.ripActiveIfaces) list.push({ network: networkOf(i.ip, i.mask), mask: i.mask });
       subnets.set(d.id, list);
     }
 
