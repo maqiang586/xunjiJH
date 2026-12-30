@@ -1,0 +1,174 @@
+# ============================================================
+# 网络设备模拟器 拓扑与配置导出
+# 时间：T
+# 读回：在模拟器里点「导入配置」，先按 @topology 段还原设备位置和连线，再逐台重放配置。
+# ============================================================
+
+@topology v1
+@device 0 ASA5506 100 100 FW1
+@device 1 ISR4331 400 100 R1
+@device 2 S5700 700 100 SW1
+@cable 0 GigabitEthernet1/0/2 1 GigabitEthernet0/0/0
+@end
+
+==================================================================
+设备：FW1（ASA5506-X）
+==================================================================
+: Saved
+:
+: Serial Number: JAD2147ABCD（模拟）
+: Hardware:   ASA5506, 4096 MB RAM, CPU Atom C2000 series 1250 MHz, 1 CPU (4 cores)
+:
+ASA Version 9.16(4)
+!
+hostname FW1
+enable password ***** pbkdf2
+names
+no mac-address auto
+!
+interface GigabitEthernet1/1
+ shutdown
+ no nameif
+ no security-level
+ no ip address
+!
+interface GigabitEthernet1/2
+ nameif inside
+ security-level 100
+ ip address 10.0.0.2 255.255.255.252
+!
+interface GigabitEthernet1/3
+ shutdown
+ no nameif
+ no security-level
+ no ip address
+!
+interface GigabitEthernet1/4
+ shutdown
+ no nameif
+ no security-level
+ no ip address
+!
+interface GigabitEthernet1/5
+ shutdown
+ no nameif
+ no security-level
+ no ip address
+!
+interface GigabitEthernet1/6
+ shutdown
+ no nameif
+ no security-level
+ no ip address
+!
+interface GigabitEthernet1/7
+ shutdown
+ no nameif
+ no security-level
+ no ip address
+!
+interface GigabitEthernet1/8
+ shutdown
+ no nameif
+ no security-level
+ no ip address
+!
+interface Management1/1
+ management-only
+ no nameif
+ no security-level
+ no ip address
+!
+ftp mode passive
+pager lines 24
+logging enable
+mtu outside 1500
+timeout xlate 3:00:00
+user-identity default-domain LOCAL
+!
+class-map inspection_default
+ match default-inspection-traffic
+!
+policy-map global_policy
+ class inspection_default
+  inspect dns preset_dns_map
+  inspect ftp
+  inspect http
+!
+service-policy global_policy global
+Cryptochecksum:3f1c9a2b7d04e5c19a6b2f8011d3c7e4
+: end
+
+==================================================================
+设备：R1（ISR4331/K9）
+==================================================================
+Building configuration...
+
+Current configuration : 773 bytes
+!
+version 17.9
+service timestamps debug datetime msec
+service timestamps log datetime msec
+platform qfp utilization monitor load 80
+!
+hostname R1
+!
+boot-start-marker
+boot-end-marker
+!
+no aaa new-model
+!
+interface GigabitEthernet0/0/0
+ description "uplink to FW1"
+ ip address 10.0.0.1 255.255.255.252
+ negotiation auto
+!
+interface GigabitEthernet0/0/1
+ no ip address
+ shutdown
+ negotiation auto
+!
+interface GigabitEthernet0/0/2
+ no ip address
+ shutdown
+ negotiation auto
+!
+interface GigabitEthernet0/1/0
+ no ip address
+ shutdown
+ negotiation auto
+!
+interface GigabitEthernet0/1/1
+ no ip address
+ shutdown
+ negotiation auto
+!
+ip forward-protocol nd
+ip http server
+ip http secure-server
+!
+!
+control-plane
+!
+line con 0
+ stopbits 1
+line vty 0 4
+ login
+line vty 5 15
+ login
+!
+end
+
+==================================================================
+设备：SW1（S5700-28C-EI）
+==================================================================
+#
+sysname SW1
+#
+vlan batch 10
+#
+interface GigabitEthernet0/0/1
+ port link-type access
+ port default vlan 10
+#
+return

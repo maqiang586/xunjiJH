@@ -1,0 +1,6810 @@
+{
+ "target": "/workspace/work/w82/dist/网络设备模拟器.html",
+ "summary": {
+  "cases": 29,
+  "covered": 4,
+  "added": 24,
+  "calls": 290,
+  "tests": 493,
+  "pass": 493,
+  "fail": 0,
+  "findings": 75,
+  "throws": 0,
+  "silent": 38,
+  "tolerated": 34,
+  "slow": 1
+ },
+ "findings": [
+  {
+   "id": "C1",
+   "parser": "P2",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"devices\":0,\"families\":\"\",\"codes\":[],\"problems\":0}",
+   "desc": "空字符串"
+  },
+  {
+   "id": "C1",
+   "parser": "P3",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"ok\":true,\"devices\":0,\"vendors\":\"\",\"issues\":0,\"problems\":0}",
+   "desc": "空字符串"
+  },
+  {
+   "id": "C1",
+   "parser": "P4",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"headered\":false,\"blocks\":0,\"hosts\":\"\",\"lines\":0,\"topoDevices\":0,\"topoCables\":0,\"problems\":null}",
+   "desc": "空字符串"
+  },
+  {
+   "id": "C2",
+   "parser": "P2",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"devices\":0,\"families\":\"\",\"codes\":[],\"problems\":0}",
+   "desc": "null"
+  },
+  {
+   "id": "C2",
+   "parser": "P3",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"ok\":true,\"devices\":0,\"vendors\":\"\",\"issues\":0,\"problems\":0}",
+   "desc": "null"
+  },
+  {
+   "id": "C2",
+   "parser": "P4",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"headered\":false,\"blocks\":0,\"hosts\":\"\",\"lines\":0,\"topoDevices\":0,\"topoCables\":0,\"problems\":null}",
+   "desc": "null"
+  },
+  {
+   "id": "N1",
+   "parser": "P2",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"devices\":0,\"families\":\"\",\"codes\":[],\"problems\":0}",
+   "desc": "只有空白（空格、Tab、换行）"
+  },
+  {
+   "id": "N1",
+   "parser": "P3",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"ok\":true,\"devices\":0,\"vendors\":\"\",\"issues\":0,\"problems\":0}",
+   "desc": "只有空白（空格、Tab、换行）"
+  },
+  {
+   "id": "N1",
+   "parser": "P4",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"headered\":false,\"blocks\":0,\"hosts\":\"\",\"lines\":0,\"topoDevices\":0,\"topoCables\":0,\"problems\":null}",
+   "desc": "只有空白（空格、Tab、换行）"
+  },
+  {
+   "id": "N2",
+   "parser": "P2",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"devices\":0,\"families\":\"\",\"codes\":[],\"problems\":0}",
+   "desc": "只有一个 BOM"
+  },
+  {
+   "id": "N2",
+   "parser": "P3",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"ok\":true,\"devices\":0,\"vendors\":\"\",\"issues\":0,\"problems\":0}",
+   "desc": "只有一个 BOM"
+  },
+  {
+   "id": "N2",
+   "parser": "P4",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"headered\":false,\"blocks\":0,\"hosts\":\"\",\"lines\":0,\"topoDevices\":0,\"topoCables\":0,\"problems\":null}",
+   "desc": "只有一个 BOM"
+  },
+  {
+   "id": "N3",
+   "parser": "P2",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"devices\":4,\"families\":\"unknown,asa,ios,unknown\",\"codes\":[\"NO_MARKERS\",\"SIMULATED\"],\"problems\":0}",
+   "desc": "开头带 BOM 的正常导出"
+  },
+  {
+   "id": "N3",
+   "parser": "P3",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"ok\":true,\"devices\":3,\"vendors\":\"asa,ios,vrp\",\"issues\":0,\"problems\":0}",
+   "desc": "开头带 BOM 的正常导出"
+  },
+  {
+   "id": "N3",
+   "parser": "P4",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"headered\":true,\"blocks\":3,\"hosts\":\"FW1,R1,SW1\",\"lines\":153,\"topoDevices\":3,\"topoCables\":1,\"problems\":null}",
+   "desc": "开头带 BOM 的正常导出"
+  },
+  {
+   "id": "N3",
+   "parser": "P5",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"ok\":true,\"created\":3,\"wires\":1,\"results\":\"FW1:65/65；R1:41/41；SW1:11/11\",\"warnings\":0,\"message\":\"共处理 3 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。\",\"problems\":0}",
+   "desc": "开头带 BOM 的正常导出"
+  },
+  {
+   "id": "N5",
+   "parser": "P2",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"devices\":4,\"families\":\"unknown,asa,ios,unknown\",\"codes\":[\"NO_MARKERS\",\"SIMULATED\"],\"problems\":0}",
+   "desc": "只用 CR 换行（老 Mac）"
+  },
+  {
+   "id": "N5",
+   "parser": "P3",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"ok\":true,\"devices\":0,\"vendors\":\"\",\"issues\":0,\"problems\":0}",
+   "desc": "只用 CR 换行（老 Mac）"
+  },
+  {
+   "id": "N5",
+   "parser": "P4",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"headered\":true,\"blocks\":3,\"hosts\":\"FW1,R1,SW1\",\"lines\":153,\"topoDevices\":3,\"topoCables\":1,\"problems\":null}",
+   "desc": "只用 CR 换行（老 Mac）"
+  },
+  {
+   "id": "N5",
+   "parser": "P5",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"ok\":true,\"created\":3,\"wires\":1,\"results\":\"FW1:65/65；R1:41/41；SW1:11/11\",\"warnings\":0,\"message\":\"共处理 3 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。\",\"problems\":0}",
+   "desc": "只用 CR 换行（老 Mac）"
+  },
+  {
+   "id": "N6",
+   "parser": "P2",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"devices\":4,\"families\":\"unknown,asa,ios,unknown\",\"codes\":[\"NO_MARKERS\",\"SIMULATED\"],\"problems\":0}",
+   "desc": "CRLF / LF / CR 混用"
+  },
+  {
+   "id": "N6",
+   "parser": "P3",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"ok\":true,\"devices\":0,\"vendors\":\"\",\"issues\":0,\"problems\":0}",
+   "desc": "CRLF / LF / CR 混用"
+  },
+  {
+   "id": "N6",
+   "parser": "P4",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"headered\":true,\"blocks\":3,\"hosts\":\"FW1,R1,SW1\",\"lines\":154,\"topoDevices\":3,\"topoCables\":1,\"problems\":null}",
+   "desc": "CRLF / LF / CR 混用"
+  },
+  {
+   "id": "N6",
+   "parser": "P5",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"ok\":true,\"created\":3,\"wires\":1,\"results\":\"FW1:65/65；R1:41/41；SW1:11/11\",\"warnings\":0,\"message\":\"共处理 3 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。\",\"problems\":0}",
+   "desc": "CRLF / LF / CR 混用"
+  },
+  {
+   "id": "N7",
+   "parser": "P2",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"devices\":4,\"families\":\"unknown,asa,ios,unknown\",\"codes\":[\"NO_MARKERS\",\"SIMULATED\"],\"problems\":0}",
+   "desc": "命令行中间夹 NUL"
+  },
+  {
+   "id": "N7",
+   "parser": "P3",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"ok\":true,\"devices\":3,\"vendors\":\"asa,ios,vrp\",\"issues\":0,\"problems\":0}",
+   "desc": "命令行中间夹 NUL"
+  },
+  {
+   "id": "N7",
+   "parser": "P4",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"headered\":true,\"blocks\":3,\"hosts\":\"FW1,R1,SW1\",\"lines\":153,\"topoDevices\":3,\"topoCables\":1,\"problems\":null}",
+   "desc": "命令行中间夹 NUL"
+  },
+  {
+   "id": "N7",
+   "parser": "P5",
+   "kind": "严重异常输入仍报导入成功",
+   "detail": "共处理 3 段配置，新建 3 台设备，还原 1 条连线，1 条命令未生效。",
+   "desc": "命令行中间夹 NUL"
+  },
+  {
+   "id": "N8",
+   "parser": "P2",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"devices\":4,\"families\":\"unknown,asa,ios,unknown\",\"codes\":[\"NO_MARKERS\",\"SIMULATED\"],\"problems\":0}",
+   "desc": "控制字符与 ANSI 颜色转义（从终端复制）"
+  },
+  {
+   "id": "N8",
+   "parser": "P4",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"headered\":true,\"blocks\":3,\"hosts\":\"FW1,R1,SW1\",\"lines\":153,\"topoDevices\":3,\"topoCables\":1,\"problems\":null}",
+   "desc": "控制字符与 ANSI 颜色转义（从终端复制）"
+  },
+  {
+   "id": "N9",
+   "parser": "P2",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"devices\":1,\"families\":\"unknown\",\"codes\":[\"NO_MARKERS\"],\"problems\":0}",
+   "desc": "二进制样内容（2 KB 伪随机字节）"
+  },
+  {
+   "id": "N9",
+   "parser": "P3",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"ok\":true,\"devices\":0,\"vendors\":\"\",\"issues\":0,\"problems\":0}",
+   "desc": "二进制样内容（2 KB 伪随机字节）"
+  },
+  {
+   "id": "N9",
+   "parser": "P4",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"headered\":false,\"blocks\":1,\"hosts\":\"(无)\",\"lines\":19,\"topoDevices\":0,\"topoCables\":0,\"problems\":null}",
+   "desc": "二进制样内容（2 KB 伪随机字节）"
+  },
+  {
+   "id": "N10",
+   "parser": "P2",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"devices\":4,\"families\":\"unknown,asa,ios,unknown\",\"codes\":[\"NO_MARKERS\",\"SIMULATED\"],\"problems\":0}",
+   "desc": "解码失败留下的替换字符 U+FFFD"
+  },
+  {
+   "id": "N10",
+   "parser": "P3",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"ok\":true,\"devices\":3,\"vendors\":\"asa,ios,vrp\",\"issues\":0,\"problems\":0}",
+   "desc": "解码失败留下的替换字符 U+FFFD"
+  },
+  {
+   "id": "N10",
+   "parser": "P4",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"headered\":true,\"blocks\":3,\"hosts\":\"FW1,R1,SW1\",\"lines\":153,\"topoDevices\":3,\"topoCables\":1,\"problems\":null}",
+   "desc": "解码失败留下的替换字符 U+FFFD"
+  },
+  {
+   "id": "N10",
+   "parser": "P5",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"ok\":true,\"created\":3,\"wires\":1,\"results\":\"FW1:65/65；R1:41/41；SW1:11/11\",\"warnings\":0,\"message\":\"共处理 3 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。\",\"problems\":0}",
+   "desc": "解码失败留下的替换字符 U+FFFD"
+  },
+  {
+   "id": "N11",
+   "parser": "P4",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"headered\":true,\"blocks\":2,\"hosts\":\"FW1,R1\",\"lines\":107,\"topoDevices\":3,\"topoCables\":1,\"problems\":null}",
+   "desc": "截断在行中间（文件只下载了一部分）"
+  },
+  {
+   "id": "N12",
+   "parser": "P4",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"headered\":true,\"blocks\":1,\"hosts\":\"FW1\",\"lines\":83,\"topoDevices\":3,\"topoCables\":1,\"problems\":null}",
+   "desc": "截断在段中间：FW1 段有 : Saved 没有 : end，后面的设备都没了"
+  },
+  {
+   "id": "N12",
+   "parser": "P5",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"ok\":true,\"created\":3,\"wires\":1,\"results\":\"FW1:65/65\",\"warnings\":0,\"message\":\"共处理 1 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。\",\"problems\":0}",
+   "desc": "截断在段中间：FW1 段有 : Saved 没有 : end，后面的设备都没了"
+  },
+  {
+   "id": "N13",
+   "parser": "P2",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"devices\":4,\"families\":\"unknown,asa,ios,unknown\",\"codes\":[\"NO_MARKERS\",\"SIMULATED\"],\"problems\":0}",
+   "desc": "表头之后什么都没有（导出写到一半）"
+  },
+  {
+   "id": "N13",
+   "parser": "P4",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"headered\":true,\"blocks\":3,\"hosts\":\"FW1,R1,SW1\",\"lines\":153,\"topoDevices\":3,\"topoCables\":1,\"problems\":null}",
+   "desc": "表头之后什么都没有（导出写到一半）"
+  },
+  {
+   "id": "N13",
+   "parser": "P5",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"ok\":true,\"created\":3,\"wires\":1,\"results\":\"FW1:65/65；R1:41/41；SW1:11/11\",\"warnings\":0,\"message\":\"共处理 3 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。\",\"problems\":0}",
+   "desc": "表头之后什么都没有（导出写到一半）"
+  },
+  {
+   "id": "N14",
+   "parser": "P2",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"devices\":4,\"families\":\"unknown,asa,ios,unknown\",\"codes\":[\"NO_MARKERS\",\"SIMULATED\"],\"problems\":0}",
+   "desc": "超长行（description 10 万字符）"
+  },
+  {
+   "id": "N14",
+   "parser": "P3",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"ok\":true,\"devices\":3,\"vendors\":\"asa,ios,vrp\",\"issues\":0,\"problems\":0}",
+   "desc": "超长行（description 10 万字符）"
+  },
+  {
+   "id": "N14",
+   "parser": "P4",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"headered\":true,\"blocks\":3,\"hosts\":\"FW1,R1,SW1\",\"lines\":153,\"topoDevices\":3,\"topoCables\":1,\"problems\":null}",
+   "desc": "超长行（description 10 万字符）"
+  },
+  {
+   "id": "N14",
+   "parser": "P5",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"ok\":true,\"created\":3,\"wires\":1,\"results\":\"FW1:65/65；R1:41/41；SW1:11/11\",\"warnings\":0,\"message\":\"共处理 3 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。\",\"problems\":0}",
+   "desc": "超长行（description 10 万字符）"
+  },
+  {
+   "id": "N15",
+   "parser": "P2",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"devices\":4,\"families\":\"unknown,asa,ios,unknown\",\"codes\":[\"NO_MARKERS\",\"SIMULATED\"],\"problems\":0}",
+   "desc": "很多行（R1 段追加 25000 行重复命令）"
+  },
+  {
+   "id": "N15",
+   "parser": "P4",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"headered\":true,\"blocks\":3,\"hosts\":\"FW1,R1,SW1\",\"lines\":25153,\"topoDevices\":3,\"topoCables\":1,\"problems\":null}",
+   "desc": "很多行（R1 段追加 25000 行重复命令）"
+  },
+  {
+   "id": "N15",
+   "parser": "P5",
+   "kind": "慢（≥ 3000 ms）",
+   "detail": "5418 ms",
+   "desc": "很多行（R1 段追加 25000 行重复命令）"
+  },
+  {
+   "id": "N15",
+   "parser": "P5",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"ok\":true,\"created\":3,\"wires\":1,\"results\":\"FW1:65/65；R1:25041/25041；SW1:11/11\",\"warnings\":0,\"message\":\"共处理 3 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。\",\"problems\":0}",
+   "desc": "很多行（R1 段追加 25000 行重复命令）"
+  },
+  {
+   "id": "N16",
+   "parser": "P2",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"devices\":5,\"families\":\"unknown,asa,ios,unknown,asa\",\"codes\":[\"NO_MARKERS\",\"SIMULATED\"],\"problems\":0}",
+   "desc": "同一台设备的表头与配置段重复出现（同型号）"
+  },
+  {
+   "id": "N16",
+   "parser": "P3",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"ok\":true,\"devices\":4,\"vendors\":\"asa,ios,vrp,asa\",\"issues\":0,\"problems\":0}",
+   "desc": "同一台设备的表头与配置段重复出现（同型号）"
+  },
+  {
+   "id": "N16",
+   "parser": "P4",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"headered\":true,\"blocks\":4,\"hosts\":\"FW1,R1,SW1,FW1\",\"lines\":239,\"topoDevices\":3,\"topoCables\":1,\"problems\":null}",
+   "desc": "同一台设备的表头与配置段重复出现（同型号）"
+  },
+  {
+   "id": "N16",
+   "parser": "P5",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"ok\":true,\"created\":3,\"wires\":1,\"results\":\"FW1:65/65；R1:41/41；SW1:11/11；FW1:65/65\",\"warnings\":0,\"message\":\"共处理 4 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。\",\"problems\":0}",
+   "desc": "同一台设备的表头与配置段重复出现（同型号）"
+  },
+  {
+   "id": "N17",
+   "parser": "P2",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"devices\":5,\"families\":\"unknown,asa,ios,unknown,unknown\",\"codes\":[\"NO_MARKERS\",\"SIMULATED\"],\"problems\":0}",
+   "desc": "同名设备表头型号冲突（FW1 又写成 ISR4331/K9）"
+  },
+  {
+   "id": "N17",
+   "parser": "P4",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"headered\":true,\"blocks\":4,\"hosts\":\"FW1,R1,SW1,FW1\",\"lines\":156,\"topoDevices\":3,\"topoCables\":1,\"problems\":null}",
+   "desc": "同名设备表头型号冲突（FW1 又写成 ISR4331/K9）"
+  },
+  {
+   "id": "N17",
+   "parser": "P5",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"ok\":true,\"created\":3,\"wires\":1,\"results\":\"FW1:65/65；R1:41/41；SW1:11/11；FW1:4/4\",\"warnings\":0,\"message\":\"共处理 4 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。\",\"problems\":0}",
+   "desc": "同名设备表头型号冲突（FW1 又写成 ISR4331/K9）"
+  },
+  {
+   "id": "N17",
+   "parser": "P5",
+   "kind": "严重异常输入仍报导入成功",
+   "detail": "共处理 4 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。",
+   "desc": "同名设备表头型号冲突（FW1 又写成 ISR4331/K9）"
+  },
+  {
+   "id": "N18",
+   "parser": "P4",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"headered\":true,\"blocks\":2,\"hosts\":\"FW1,R1\",\"lines\":154,\"topoDevices\":3,\"topoCables\":1,\"problems\":null}",
+   "desc": "表头格式不全（少右括号）"
+  },
+  {
+   "id": "N19",
+   "parser": "P2",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"devices\":4,\"families\":\"unknown,asa,ios,unknown\",\"codes\":[\"NO_MARKERS\",\"SIMULATED\"],\"problems\":0}",
+   "desc": "引号不配对（description 少右引号）"
+  },
+  {
+   "id": "N19",
+   "parser": "P3",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"ok\":true,\"devices\":3,\"vendors\":\"asa,ios,vrp\",\"issues\":0,\"problems\":0}",
+   "desc": "引号不配对（description 少右引号）"
+  },
+  {
+   "id": "N19",
+   "parser": "P4",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"headered\":true,\"blocks\":3,\"hosts\":\"FW1,R1,SW1\",\"lines\":153,\"topoDevices\":3,\"topoCables\":1,\"problems\":null}",
+   "desc": "引号不配对（description 少右引号）"
+  },
+  {
+   "id": "N19",
+   "parser": "P5",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"ok\":true,\"created\":3,\"wires\":1,\"results\":\"FW1:65/65；R1:41/41；SW1:11/11\",\"warnings\":0,\"message\":\"共处理 3 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。\",\"problems\":0}",
+   "desc": "引号不配对（description 少右引号）"
+  },
+  {
+   "id": "N20",
+   "parser": "P2",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"devices\":4,\"families\":\"unknown,asa,ios,unknown\",\"codes\":[\"NO_MARKERS\",\"SIMULATED\"],\"problems\":0}",
+   "desc": "缩进混乱（同一行 Tab+空格，另有纯 Tab 缩进）"
+  },
+  {
+   "id": "N20",
+   "parser": "P3",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"ok\":true,\"devices\":3,\"vendors\":\"asa,ios,vrp\",\"issues\":0,\"problems\":0}",
+   "desc": "缩进混乱（同一行 Tab+空格，另有纯 Tab 缩进）"
+  },
+  {
+   "id": "N20",
+   "parser": "P4",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"headered\":true,\"blocks\":3,\"hosts\":\"FW1,R1,SW1\",\"lines\":153,\"topoDevices\":3,\"topoCables\":1,\"problems\":null}",
+   "desc": "缩进混乱（同一行 Tab+空格，另有纯 Tab 缩进）"
+  },
+  {
+   "id": "N20",
+   "parser": "P5",
+   "kind": "容忍（结果与正常导出相同，无提示）",
+   "detail": "{\"ok\":true,\"created\":3,\"wires\":1,\"results\":\"FW1:65/65；R1:41/41；SW1:11/11\",\"warnings\":0,\"message\":\"共处理 3 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。\",\"problems\":0}",
+   "desc": "缩进混乱（同一行 Tab+空格，另有纯 Tab 缩进）"
+  },
+  {
+   "id": "N21",
+   "parser": "P2",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"devices\":1,\"families\":\"unknown\",\"codes\":[\"NO_MARKERS\"],\"problems\":0}",
+   "desc": "第一条顶格命令之前就有缩进行"
+  },
+  {
+   "id": "N21",
+   "parser": "P3",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"ok\":true,\"devices\":0,\"vendors\":\"\",\"issues\":0,\"problems\":0}",
+   "desc": "第一条顶格命令之前就有缩进行"
+  },
+  {
+   "id": "N21",
+   "parser": "P4",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"headered\":false,\"blocks\":1,\"hosts\":\"(无)\",\"lines\":2,\"topoDevices\":0,\"topoCables\":0,\"problems\":null}",
+   "desc": "第一条顶格命令之前就有缩进行"
+  },
+  {
+   "id": "N22",
+   "parser": "P4",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"headered\":true,\"blocks\":3,\"hosts\":\"FW1,R1,SW1\",\"lines\":155,\"topoDevices\":3,\"topoCables\":1,\"problems\":null}",
+   "desc": "FW1 的 : end 之后跟垃圾行"
+  },
+  {
+   "id": "N23",
+   "parser": "P4",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"headered\":true,\"blocks\":3,\"hosts\":\"FW1,R1,SW1\",\"lines\":154,\"topoDevices\":3,\"topoCables\":1,\"problems\":null}",
+   "desc": ": end 之后跟模拟器的「# 备注」教学行（从终端复制 show running-config 的真实样子）"
+  },
+  {
+   "id": "N24",
+   "parser": "P3",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"ok\":true,\"devices\":0,\"vendors\":\"\",\"issues\":0,\"problems\":0}",
+   "desc": "BOM + CRLF + 尾部垃圾组合"
+  },
+  {
+   "id": "N24",
+   "parser": "P4",
+   "kind": "静默（结果与正常导出不同，且没多给提示）",
+   "detail": "{\"headered\":true,\"blocks\":3,\"hosts\":\"FW1,R1,SW1\",\"lines\":154,\"topoDevices\":3,\"topoCables\":1,\"problems\":null}",
+   "desc": "BOM + CRLF + 尾部垃圾组合"
+  }
+ ],
+ "tests": [
+  {
+   "id": "B0",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "B0",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "2 ms"
+  },
+  {
+   "id": "B0",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "B0",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "B0",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "3 ms"
+  },
+  {
+   "id": "B0",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "B0",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "B0",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "2 ms"
+  },
+  {
+   "id": "B0",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "B0",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "B0",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "B0",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "B0",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "B0",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "98 ms"
+  },
+  {
+   "id": "B0",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "C1",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "C1",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "C1",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "C1",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "C1",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "C1",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "C1",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "C1",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "C1",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "C1",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "C1",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "C1",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "C1",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "C1",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "5 ms"
+  },
+  {
+   "id": "C1",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "C2",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "C2",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "C2",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "C2",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "C2",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "C2",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "C2",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "C2",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "C2",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "C2",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "C2",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "C2",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "C2",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "C2",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "3 ms"
+  },
+  {
+   "id": "C2",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "C3",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "C3",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "C3",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "C3",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "C3",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "C3",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "C3",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "C3",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "C3",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "C3",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "C3",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "C3",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "C3",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "C3",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "5 ms"
+  },
+  {
+   "id": "C3",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "C4",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "C4",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "C4",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "C4",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "C4",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "C4",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "C4",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "C4",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "C4",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "C4",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "C4",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "C4",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "C4",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "C4",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "3 ms"
+  },
+  {
+   "id": "C4",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N1",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N1",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N1",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N1",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N1",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N1",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N1",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N1",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N1",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N1",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N1",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N1",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N1",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N1",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "3 ms"
+  },
+  {
+   "id": "N1",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N2",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N2",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N2",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N2",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N2",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N2",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N2",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N2",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N2",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N2",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N2",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N2",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N2",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N2",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "3 ms"
+  },
+  {
+   "id": "N2",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N3",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N3",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N3",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N3",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N3",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N3",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N3",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N3",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N3",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N3",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N3",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N3",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N3",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N3",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "21 ms"
+  },
+  {
+   "id": "N3",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N4",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N4",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N4",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N4",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N4",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N4",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N4",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N4",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N4",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N4",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N4",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N4",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N4",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N4",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "30 ms"
+  },
+  {
+   "id": "N4",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N5",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N5",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N5",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N5",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N5",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N5",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N5",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N5",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N5",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N5",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N5",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N5",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N5",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N5",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "18 ms"
+  },
+  {
+   "id": "N5",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N6",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N6",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N6",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N6",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N6",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N6",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N6",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N6",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N6",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N6",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N6",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N6",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N6",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N6",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "19 ms"
+  },
+  {
+   "id": "N6",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N7",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N7",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N7",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N7",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N7",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N7",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N7",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N7",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N7",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N7",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N7",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N7",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N7",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N7",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "17 ms"
+  },
+  {
+   "id": "N7",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N8",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N8",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N8",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N8",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N8",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N8",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N8",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N8",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N8",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N8",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N8",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N8",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N8",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N8",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "37 ms"
+  },
+  {
+   "id": "N8",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N9",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N9",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N9",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N9",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N9",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N9",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N9",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N9",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N9",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N9",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N9",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N9",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N9",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N9",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "3 ms"
+  },
+  {
+   "id": "N9",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N10",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N10",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N10",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N10",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N10",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N10",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N10",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N10",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N10",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N10",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N10",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N10",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N10",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N10",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "16 ms"
+  },
+  {
+   "id": "N10",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N11",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N11",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N11",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N11",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N11",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N11",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N11",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N11",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N11",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N11",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N11",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N11",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N11",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N11",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "14 ms"
+  },
+  {
+   "id": "N11",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N12",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N12",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N12",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N12",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N12",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N12",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N12",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N12",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N12",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N12",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N12",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N12",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N12",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N12",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "10 ms"
+  },
+  {
+   "id": "N12",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N13",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N13",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N13",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N13",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N13",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N13",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N13",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N13",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N13",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N13",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N13",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N13",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N13",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N13",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "16 ms"
+  },
+  {
+   "id": "N13",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N14",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N14",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "8 ms"
+  },
+  {
+   "id": "N14",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N14",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N14",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N14",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N14",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N14",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N14",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N14",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N14",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N14",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N14",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N14",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "25 ms"
+  },
+  {
+   "id": "N14",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N15",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N15",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "46 ms"
+  },
+  {
+   "id": "N15",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N15",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N15",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "34 ms"
+  },
+  {
+   "id": "N15",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N15",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N15",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "31 ms"
+  },
+  {
+   "id": "N15",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N15",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N15",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "17 ms"
+  },
+  {
+   "id": "N15",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N15",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N15",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "5418 ms"
+  },
+  {
+   "id": "N15",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N16",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N16",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N16",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N16",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N16",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N16",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N16",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N16",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N16",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N16",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N16",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N16",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N16",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N16",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "19 ms"
+  },
+  {
+   "id": "N16",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N17",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N17",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N17",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N17",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N17",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N17",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N17",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N17",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N17",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N17",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N17",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N17",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N17",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N17",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "16 ms"
+  },
+  {
+   "id": "N17",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N18",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N18",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N18",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N18",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N18",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N18",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N18",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N18",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N18",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N18",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N18",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N18",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N18",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N18",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "15 ms"
+  },
+  {
+   "id": "N18",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N19",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N19",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N19",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N19",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N19",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N19",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N19",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N19",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N19",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N19",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N19",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N19",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N19",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N19",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "16 ms"
+  },
+  {
+   "id": "N19",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N20",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N20",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N20",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N20",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N20",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N20",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N20",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N20",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N20",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N20",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N20",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N20",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N20",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N20",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "15 ms"
+  },
+  {
+   "id": "N20",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N21",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N21",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N21",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N21",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N21",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N21",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N21",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N21",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N21",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N21",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N21",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N21",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N21",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N21",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "3 ms"
+  },
+  {
+   "id": "N21",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N22",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N22",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N22",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N22",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N22",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N22",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N22",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N22",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N22",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N22",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N22",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N22",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N22",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N22",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "14 ms"
+  },
+  {
+   "id": "N22",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N23",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N23",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N23",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N23",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N23",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N23",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N23",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N23",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N23",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N23",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N23",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N23",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N23",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N23",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "15 ms"
+  },
+  {
+   "id": "N23",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N24",
+   "parser": "P1",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N24",
+   "parser": "P1",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N24",
+   "parser": "P1",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N24",
+   "parser": "P2",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N24",
+   "parser": "P2",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "1 ms"
+  },
+  {
+   "id": "N24",
+   "parser": "P2",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N24",
+   "parser": "P3",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N24",
+   "parser": "P3",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N24",
+   "parser": "P3",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N24",
+   "parser": "P4",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N24",
+   "parser": "P4",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "0 ms"
+  },
+  {
+   "id": "N24",
+   "parser": "P4",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "N24",
+   "parser": "P5",
+   "check": "不崩溃",
+   "pass": true,
+   "actual": "ok"
+  },
+  {
+   "id": "N24",
+   "parser": "P5",
+   "check": "不挂起（< 30000 ms）",
+   "pass": true,
+   "actual": "15 ms"
+  },
+  {
+   "id": "N24",
+   "parser": "P5",
+   "check": "两遍结果相同",
+   "pass": true,
+   "actual": "相同"
+  },
+  {
+   "id": "B0",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": ""
+  },
+  {
+   "id": "B0",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "C1",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "EMPTY"
+  },
+  {
+   "id": "C1",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "C2",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "EMPTY"
+  },
+  {
+   "id": "C2",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "C3",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": ""
+  },
+  {
+   "id": "C3",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "C4",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": ""
+  },
+  {
+   "id": "C4",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N1",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "MIXED_EOL,WHITESPACE_ONLY"
+  },
+  {
+   "id": "N1",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N2",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "BOM,ONLY_BOM"
+  },
+  {
+   "id": "N2",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N3",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "BOM"
+  },
+  {
+   "id": "N3",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N4",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": ""
+  },
+  {
+   "id": "N4",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N5",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "CR_ONLY"
+  },
+  {
+   "id": "N5",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N6",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "MIXED_EOL"
+  },
+  {
+   "id": "N6",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N7",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "NUL"
+  },
+  {
+   "id": "N7",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N8",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "CONTROL"
+  },
+  {
+   "id": "N8",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N9",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "MIXED_EOL,BINARY_LIKE,CONTROL,NUL"
+  },
+  {
+   "id": "N9",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N10",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "REPLACEMENT"
+  },
+  {
+   "id": "N10",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N11",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "TRUNCATED_BLOCK,TRUNCATED_LINE"
+  },
+  {
+   "id": "N11",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N12",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "TRUNCATED_BLOCK"
+  },
+  {
+   "id": "N12",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N13",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "TRUNCATED_BLOCK"
+  },
+  {
+   "id": "N13",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N14",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "LONG_LINE"
+  },
+  {
+   "id": "N14",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N15",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "MANY_LINES"
+  },
+  {
+   "id": "N15",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N16",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "DUP_HEADER"
+  },
+  {
+   "id": "N16",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N17",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "HEADER_CONFLICT"
+  },
+  {
+   "id": "N17",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N18",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "BROKEN_HEADER,TRAILING_GARBAGE"
+  },
+  {
+   "id": "N18",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N19",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "UNBALANCED_QUOTE"
+  },
+  {
+   "id": "N19",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N20",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "MIXED_INDENT"
+  },
+  {
+   "id": "N20",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N21",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "ORPHAN_INDENT"
+  },
+  {
+   "id": "N21",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N22",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "TRAILING_GARBAGE"
+  },
+  {
+   "id": "N22",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N23",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "TRAILING_NOTE"
+  },
+  {
+   "id": "N23",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  },
+  {
+   "id": "N24",
+   "parser": "P1",
+   "check": "预检代码符合预期",
+   "pass": true,
+   "actual": "BOM,TRAILING_GARBAGE"
+  },
+  {
+   "id": "N24",
+   "parser": "P1",
+   "check": "计数对账",
+   "pass": true,
+   "actual": "{\"lines\":true,\"eol\":true,\"evidence\":true}"
+  }
+ ],
+ "rows": [
+  {
+   "id": "B0",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "ok",
+    "codes": [],
+    "lines": 175,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 0
+   },
+   "ms": 2,
+   "deterministic": true
+  },
+  {
+   "id": "B0",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 4,
+    "families": "unknown,asa,ios,unknown",
+    "codes": [
+     "NO_MARKERS",
+     "SIMULATED"
+    ],
+    "problems": 0
+   },
+   "ms": 3,
+   "deterministic": true
+  },
+  {
+   "id": "B0",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "devices": 3,
+    "vendors": "asa,ios,vrp",
+    "issues": 0,
+    "problems": 0
+   },
+   "ms": 2,
+   "deterministic": true
+  },
+  {
+   "id": "B0",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 3,
+    "hosts": "FW1,R1,SW1",
+    "lines": 153,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "B0",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1:65/65；R1:41/41；SW1:11/11",
+    "warnings": 0,
+    "message": "共处理 3 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。",
+    "problems": 0
+   },
+   "ms": 98,
+   "deterministic": true
+  },
+  {
+   "id": "C1",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "error",
+    "codes": [
+     "EMPTY"
+    ],
+    "lines": 0,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 1
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "C1",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 0,
+    "families": "",
+    "codes": [],
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "C1",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "devices": 0,
+    "vendors": "",
+    "issues": 0,
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "C1",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": false,
+    "blocks": 0,
+    "hosts": "",
+    "lines": 0,
+    "topoDevices": 0,
+    "topoCables": 0,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "C1",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": false,
+    "results": "",
+    "warnings": 0,
+    "message": "文件里没找到能识别的配置。请选「导出配置」生成的文件，或设备的 display current-configuration 文本。",
+    "problems": 1
+   },
+   "ms": 5,
+   "deterministic": true
+  },
+  {
+   "id": "C2",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "error",
+    "codes": [
+     "EMPTY"
+    ],
+    "lines": 0,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 1
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "C2",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 0,
+    "families": "",
+    "codes": [],
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "C2",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "devices": 0,
+    "vendors": "",
+    "issues": 0,
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "C2",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": false,
+    "blocks": 0,
+    "hosts": "",
+    "lines": 0,
+    "topoDevices": 0,
+    "topoCables": 0,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "C2",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": false,
+    "results": "",
+    "warnings": 0,
+    "message": "文件里没找到能识别的配置。请选「导出配置」生成的文件，或设备的 display current-configuration 文本。",
+    "problems": 1
+   },
+   "ms": 3,
+   "deterministic": true
+  },
+  {
+   "id": "C3",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "ok",
+    "codes": [],
+    "lines": 4,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "C3",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 1,
+    "families": "unknown",
+    "codes": [
+     "NO_MARKERS"
+    ],
+    "problems": 0
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "C3",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "devices": 0,
+    "vendors": "",
+    "issues": 0,
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "C3",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": false,
+    "blocks": 1,
+    "hosts": "(无)",
+    "lines": 3,
+    "topoDevices": 0,
+    "topoCables": 0,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "C3",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": false,
+    "results": "",
+    "warnings": 0,
+    "message": "这份配置没有「设备：名字（型号）」表头，不知道该配到哪台设备。先双击打开那台设备再导入，或在设备命令行上方点「导入配置」。",
+    "problems": 1
+   },
+   "ms": 5,
+   "deterministic": true
+  },
+  {
+   "id": "C4",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "ok",
+    "codes": [],
+    "lines": 174,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "C4",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 4,
+    "families": "unknown,asa,ios,unknown",
+    "codes": [
+     "NO_MARKERS",
+     "SIMULATED"
+    ],
+    "problems": 0
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "C4",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "devices": 3,
+    "vendors": "asa,ios,vrp",
+    "issues": 0,
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "C4",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": false,
+    "blocks": 1,
+    "hosts": "(无)",
+    "lines": 5,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "C4",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": false,
+    "results": "",
+    "warnings": 0,
+    "message": "这份配置没有「设备：名字（型号）」表头，不知道该配到哪台设备。先双击打开那台设备再导入，或在设备命令行上方点「导入配置」。",
+    "problems": 1
+   },
+   "ms": 3,
+   "deterministic": true
+  },
+  {
+   "id": "N1",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "error",
+    "codes": [
+     "MIXED_EOL",
+     "WHITESPACE_ONLY"
+    ],
+    "lines": 4,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 2
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N1",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 0,
+    "families": "",
+    "codes": [],
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N1",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "devices": 0,
+    "vendors": "",
+    "issues": 0,
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N1",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": false,
+    "blocks": 0,
+    "hosts": "",
+    "lines": 0,
+    "topoDevices": 0,
+    "topoCables": 0,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N1",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": false,
+    "results": "",
+    "warnings": 0,
+    "message": "文件里没找到能识别的配置。请选「导出配置」生成的文件，或设备的 display current-configuration 文本。",
+    "problems": 1
+   },
+   "ms": 3,
+   "deterministic": true
+  },
+  {
+   "id": "N2",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "error",
+    "codes": [
+     "BOM",
+     "ONLY_BOM"
+    ],
+    "lines": 1,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 2
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N2",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 0,
+    "families": "",
+    "codes": [],
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N2",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "devices": 0,
+    "vendors": "",
+    "issues": 0,
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N2",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": false,
+    "blocks": 0,
+    "hosts": "",
+    "lines": 0,
+    "topoDevices": 0,
+    "topoCables": 0,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N2",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": false,
+    "results": "",
+    "warnings": 0,
+    "message": "文件里没找到能识别的配置。请选「导出配置」生成的文件，或设备的 display current-configuration 文本。",
+    "problems": 1
+   },
+   "ms": 3,
+   "deterministic": true
+  },
+  {
+   "id": "N3",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "warn",
+    "codes": [
+     "BOM"
+    ],
+    "lines": 175,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 1
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N3",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 4,
+    "families": "unknown,asa,ios,unknown",
+    "codes": [
+     "NO_MARKERS",
+     "SIMULATED"
+    ],
+    "problems": 0
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N3",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "devices": 3,
+    "vendors": "asa,ios,vrp",
+    "issues": 0,
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N3",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 3,
+    "hosts": "FW1,R1,SW1",
+    "lines": 153,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N3",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1:65/65；R1:41/41；SW1:11/11",
+    "warnings": 0,
+    "message": "共处理 3 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。",
+    "problems": 0
+   },
+   "ms": 21,
+   "deterministic": true
+  },
+  {
+   "id": "N4",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "ok",
+    "codes": [],
+    "lines": 175,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 0
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N4",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 4,
+    "families": "unknown,asa,ios,unknown",
+    "codes": [
+     "NO_MARKERS",
+     "SIMULATED"
+    ],
+    "problems": 0
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N4",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "devices": 0,
+    "vendors": "",
+    "issues": 0,
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N4",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 3,
+    "hosts": "FW1,R1,SW1",
+    "lines": 153,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N4",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1:65/65；R1:41/41；SW1:11/11",
+    "warnings": 0,
+    "message": "共处理 3 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。",
+    "problems": 0
+   },
+   "ms": 30,
+   "deterministic": true
+  },
+  {
+   "id": "N5",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "warn",
+    "codes": [
+     "CR_ONLY"
+    ],
+    "lines": 175,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 1
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N5",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 4,
+    "families": "unknown,asa,ios,unknown",
+    "codes": [
+     "NO_MARKERS",
+     "SIMULATED"
+    ],
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N5",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "devices": 0,
+    "vendors": "",
+    "issues": 0,
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N5",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 3,
+    "hosts": "FW1,R1,SW1",
+    "lines": 153,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N5",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1:65/65；R1:41/41；SW1:11/11",
+    "warnings": 0,
+    "message": "共处理 3 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。",
+    "problems": 0
+   },
+   "ms": 18,
+   "deterministic": true
+  },
+  {
+   "id": "N6",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "warn",
+    "codes": [
+     "MIXED_EOL"
+    ],
+    "lines": 176,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 1
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N6",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 4,
+    "families": "unknown,asa,ios,unknown",
+    "codes": [
+     "NO_MARKERS",
+     "SIMULATED"
+    ],
+    "problems": 0
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N6",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "devices": 0,
+    "vendors": "",
+    "issues": 0,
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N6",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 3,
+    "hosts": "FW1,R1,SW1",
+    "lines": 154,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N6",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1:65/65；R1:41/41；SW1:11/11",
+    "warnings": 0,
+    "message": "共处理 3 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。",
+    "problems": 0
+   },
+   "ms": 19,
+   "deterministic": true
+  },
+  {
+   "id": "N7",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "error",
+    "codes": [
+     "NUL"
+    ],
+    "lines": 175,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 1
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N7",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 4,
+    "families": "unknown,asa,ios,unknown",
+    "codes": [
+     "NO_MARKERS",
+     "SIMULATED"
+    ],
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N7",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "devices": 3,
+    "vendors": "asa,ios,vrp",
+    "issues": 0,
+    "problems": 0
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N7",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 3,
+    "hosts": "FW1,R1,SW1",
+    "lines": 153,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N7",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1:65/65；R1:40/41 失败1；SW1:11/11",
+    "warnings": 0,
+    "message": "共处理 3 段配置，新建 3 台设备，还原 1 条连线，1 条命令未生效。",
+    "problems": 1
+   },
+   "ms": 17,
+   "deterministic": true
+  },
+  {
+   "id": "N8",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "warn",
+    "codes": [
+     "CONTROL"
+    ],
+    "lines": 175,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 1
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N8",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 4,
+    "families": "unknown,asa,ios,unknown",
+    "codes": [
+     "NO_MARKERS",
+     "SIMULATED"
+    ],
+    "problems": 0
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N8",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": false,
+    "devices": 3,
+    "vendors": "asa,ios,vrp",
+    "issues": 1,
+    "problems": 1
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N8",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 3,
+    "hosts": "FW1,R1,SW1",
+    "lines": 153,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N8",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1\u0007:65/65；R1:41/41；SW1:10/11 失败1",
+    "warnings": 0,
+    "message": "共处理 3 段配置，新建 3 台设备，还原 1 条连线，1 条命令未生效。",
+    "problems": 1
+   },
+   "ms": 37,
+   "deterministic": true
+  },
+  {
+   "id": "N9",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "error",
+    "codes": [
+     "MIXED_EOL",
+     "BINARY_LIKE",
+     "CONTROL",
+     "NUL"
+    ],
+    "lines": 19,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 4
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N9",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 1,
+    "families": "unknown",
+    "codes": [
+     "NO_MARKERS"
+    ],
+    "problems": 0
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N9",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "devices": 0,
+    "vendors": "",
+    "issues": 0,
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N9",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": false,
+    "blocks": 1,
+    "hosts": "(无)",
+    "lines": 19,
+    "topoDevices": 0,
+    "topoCables": 0,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N9",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": false,
+    "results": "",
+    "warnings": 0,
+    "message": "这份配置没有「设备：名字（型号）」表头，不知道该配到哪台设备。先双击打开那台设备再导入，或在设备命令行上方点「导入配置」。",
+    "problems": 1
+   },
+   "ms": 3,
+   "deterministic": true
+  },
+  {
+   "id": "N10",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "warn",
+    "codes": [
+     "REPLACEMENT"
+    ],
+    "lines": 175,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 1
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N10",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 4,
+    "families": "unknown,asa,ios,unknown",
+    "codes": [
+     "NO_MARKERS",
+     "SIMULATED"
+    ],
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N10",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "devices": 3,
+    "vendors": "asa,ios,vrp",
+    "issues": 0,
+    "problems": 0
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N10",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 3,
+    "hosts": "FW1,R1,SW1",
+    "lines": 153,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N10",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1:65/65；R1:41/41；SW1:11/11",
+    "warnings": 0,
+    "message": "共处理 3 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。",
+    "problems": 0
+   },
+   "ms": 16,
+   "deterministic": true
+  },
+  {
+   "id": "N11",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "warn",
+    "codes": [
+     "TRUNCATED_BLOCK",
+     "TRUNCATED_LINE"
+    ],
+    "lines": 126,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 2
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N11",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 3,
+    "families": "unknown,asa,ios",
+    "codes": [
+     "MISSING",
+     "NO_MARKERS",
+     "SIMULATED"
+    ],
+    "problems": 1
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N11",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": false,
+    "devices": 2,
+    "vendors": "asa,ios",
+    "issues": 1,
+    "problems": 1
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N11",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 2,
+    "hosts": "FW1,R1",
+    "lines": 107,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N11",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1:65/65；R1:15/17 失败2",
+    "warnings": 0,
+    "message": "共处理 2 段配置，新建 3 台设备，还原 1 条连线，2 条命令未生效。",
+    "problems": 2
+   },
+   "ms": 14,
+   "deterministic": true
+  },
+  {
+   "id": "N12",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "warn",
+    "codes": [
+     "TRUNCATED_BLOCK"
+    ],
+    "lines": 99,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 1
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N12",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 2,
+    "families": "unknown,asa",
+    "codes": [
+     "MISSING",
+     "NO_MARKERS",
+     "SIMULATED"
+    ],
+    "problems": 2
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N12",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": false,
+    "devices": 1,
+    "vendors": "asa",
+    "issues": 1,
+    "problems": 1
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N12",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 1,
+    "hosts": "FW1",
+    "lines": 83,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N12",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1:65/65",
+    "warnings": 0,
+    "message": "共处理 1 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。",
+    "problems": 0
+   },
+   "ms": 10,
+   "deterministic": true
+  },
+  {
+   "id": "N13",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "warn",
+    "codes": [
+     "TRUNCATED_BLOCK"
+    ],
+    "lines": 179,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 1
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N13",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 4,
+    "families": "unknown,asa,ios,unknown",
+    "codes": [
+     "NO_MARKERS",
+     "SIMULATED"
+    ],
+    "problems": 0
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N13",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": false,
+    "devices": 4,
+    "vendors": "asa,ios,vrp,vrp",
+    "issues": 3,
+    "problems": 3
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N13",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 3,
+    "hosts": "FW1,R1,SW1",
+    "lines": 153,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N13",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1:65/65；R1:41/41；SW1:11/11",
+    "warnings": 0,
+    "message": "共处理 3 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。",
+    "problems": 0
+   },
+   "ms": 16,
+   "deterministic": true
+  },
+  {
+   "id": "N14",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "warn",
+    "codes": [
+     "LONG_LINE"
+    ],
+    "lines": 175,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 1
+   },
+   "ms": 8,
+   "deterministic": true
+  },
+  {
+   "id": "N14",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 4,
+    "families": "unknown,asa,ios,unknown",
+    "codes": [
+     "NO_MARKERS",
+     "SIMULATED"
+    ],
+    "problems": 0
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N14",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "devices": 3,
+    "vendors": "asa,ios,vrp",
+    "issues": 0,
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N14",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 3,
+    "hosts": "FW1,R1,SW1",
+    "lines": 153,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N14",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1:65/65；R1:41/41；SW1:11/11",
+    "warnings": 0,
+    "message": "共处理 3 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。",
+    "problems": 0
+   },
+   "ms": 25,
+   "deterministic": true
+  },
+  {
+   "id": "N15",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "info",
+    "codes": [
+     "MANY_LINES"
+    ],
+    "lines": 25175,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 0
+   },
+   "ms": 46,
+   "deterministic": true
+  },
+  {
+   "id": "N15",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 4,
+    "families": "unknown,asa,ios,unknown",
+    "codes": [
+     "NO_MARKERS",
+     "SIMULATED"
+    ],
+    "problems": 0
+   },
+   "ms": 34,
+   "deterministic": true
+  },
+  {
+   "id": "N15",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": false,
+    "devices": 3,
+    "vendors": "asa,ios,vrp",
+    "issues": 24005,
+    "problems": 24005
+   },
+   "ms": 31,
+   "deterministic": true
+  },
+  {
+   "id": "N15",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 3,
+    "hosts": "FW1,R1,SW1",
+    "lines": 25153,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 17,
+   "deterministic": true
+  },
+  {
+   "id": "N15",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1:65/65；R1:25041/25041；SW1:11/11",
+    "warnings": 0,
+    "message": "共处理 3 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。",
+    "problems": 0
+   },
+   "ms": 5418,
+   "deterministic": true
+  },
+  {
+   "id": "N16",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "warn",
+    "codes": [
+     "DUP_HEADER"
+    ],
+    "lines": 264,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 1
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N16",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 5,
+    "families": "unknown,asa,ios,unknown,asa",
+    "codes": [
+     "NO_MARKERS",
+     "SIMULATED"
+    ],
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N16",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "devices": 4,
+    "vendors": "asa,ios,vrp,asa",
+    "issues": 0,
+    "problems": 0
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N16",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 4,
+    "hosts": "FW1,R1,SW1,FW1",
+    "lines": 239,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N16",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1:65/65；R1:41/41；SW1:11/11；FW1:65/65",
+    "warnings": 0,
+    "message": "共处理 4 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。",
+    "problems": 0
+   },
+   "ms": 19,
+   "deterministic": true
+  },
+  {
+   "id": "N17",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "error",
+    "codes": [
+     "HEADER_CONFLICT"
+    ],
+    "lines": 181,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 1
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N17",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 5,
+    "families": "unknown,asa,ios,unknown,unknown",
+    "codes": [
+     "NO_MARKERS",
+     "SIMULATED"
+    ],
+    "problems": 0
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N17",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": false,
+    "devices": 4,
+    "vendors": "asa,ios,vrp,vrp",
+    "issues": 3,
+    "problems": 3
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N17",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 4,
+    "hosts": "FW1,R1,SW1,FW1",
+    "lines": 156,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N17",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1:65/65；R1:41/41；SW1:11/11；FW1:4/4",
+    "warnings": 0,
+    "message": "共处理 4 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。",
+    "problems": 0
+   },
+   "ms": 16,
+   "deterministic": true
+  },
+  {
+   "id": "N18",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "warn",
+    "codes": [
+     "BROKEN_HEADER",
+     "TRAILING_GARBAGE"
+    ],
+    "lines": 175,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 2
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N18",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 3,
+    "families": "unknown,asa,ios",
+    "codes": [
+     "NO_MARKERS",
+     "POSITION",
+     "SIMULATED"
+    ],
+    "problems": 1
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N18",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": false,
+    "devices": 2,
+    "vendors": "asa,ios",
+    "issues": 3,
+    "problems": 3
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N18",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 2,
+    "hosts": "FW1,R1",
+    "lines": 154,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N18",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1:65/65；R1:43/53 失败10",
+    "warnings": 0,
+    "message": "共处理 2 段配置，新建 3 台设备，还原 1 条连线，10 条命令未生效。",
+    "problems": 10
+   },
+   "ms": 15,
+   "deterministic": true
+  },
+  {
+   "id": "N19",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "warn",
+    "codes": [
+     "UNBALANCED_QUOTE"
+    ],
+    "lines": 175,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 1
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N19",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 4,
+    "families": "unknown,asa,ios,unknown",
+    "codes": [
+     "NO_MARKERS",
+     "SIMULATED"
+    ],
+    "problems": 0
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N19",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "devices": 3,
+    "vendors": "asa,ios,vrp",
+    "issues": 0,
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N19",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 3,
+    "hosts": "FW1,R1,SW1",
+    "lines": 153,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N19",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1:65/65；R1:41/41；SW1:11/11",
+    "warnings": 0,
+    "message": "共处理 3 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。",
+    "problems": 0
+   },
+   "ms": 16,
+   "deterministic": true
+  },
+  {
+   "id": "N20",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "warn",
+    "codes": [
+     "MIXED_INDENT"
+    ],
+    "lines": 175,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 1
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N20",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 4,
+    "families": "unknown,asa,ios,unknown",
+    "codes": [
+     "NO_MARKERS",
+     "SIMULATED"
+    ],
+    "problems": 0
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N20",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "devices": 3,
+    "vendors": "asa,ios,vrp",
+    "issues": 0,
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N20",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 3,
+    "hosts": "FW1,R1,SW1",
+    "lines": 153,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N20",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1:65/65；R1:41/41；SW1:11/11",
+    "warnings": 0,
+    "message": "共处理 3 段配置，新建 3 台设备，还原 1 条连线，全部命令生效。",
+    "problems": 0
+   },
+   "ms": 15,
+   "deterministic": true
+  },
+  {
+   "id": "N21",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "warn",
+    "codes": [
+     "ORPHAN_INDENT"
+    ],
+    "lines": 3,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 1
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N21",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 1,
+    "families": "unknown",
+    "codes": [
+     "NO_MARKERS"
+    ],
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N21",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "devices": 0,
+    "vendors": "",
+    "issues": 0,
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N21",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": false,
+    "blocks": 1,
+    "hosts": "(无)",
+    "lines": 2,
+    "topoDevices": 0,
+    "topoCables": 0,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N21",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": false,
+    "results": "",
+    "warnings": 0,
+    "message": "这份配置没有「设备：名字（型号）」表头，不知道该配到哪台设备。先双击打开那台设备再导入，或在设备命令行上方点「导入配置」。",
+    "problems": 1
+   },
+   "ms": 3,
+   "deterministic": true
+  },
+  {
+   "id": "N22",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "warn",
+    "codes": [
+     "TRAILING_GARBAGE"
+    ],
+    "lines": 177,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 1
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N22",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 4,
+    "families": "unknown,asa,ios,unknown",
+    "codes": [
+     "NO_MARKERS",
+     "POSITION",
+     "SIMULATED"
+    ],
+    "problems": 1
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N22",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": false,
+    "devices": 3,
+    "vendors": "asa,ios,vrp",
+    "issues": 1,
+    "problems": 1
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N22",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 3,
+    "hosts": "FW1,R1,SW1",
+    "lines": 155,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N22",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1:65/66 失败1；R1:41/41；SW1:11/11",
+    "warnings": 0,
+    "message": "共处理 3 段配置，新建 3 台设备，还原 1 条连线，1 条命令未生效。",
+    "problems": 1
+   },
+   "ms": 14,
+   "deterministic": true
+  },
+  {
+   "id": "N23",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "info",
+    "codes": [
+     "TRAILING_NOTE"
+    ],
+    "lines": 176,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N23",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 4,
+    "families": "unknown,asa,ios,unknown",
+    "codes": [
+     "NO_MARKERS",
+     "POSITION",
+     "SIMULATED"
+    ],
+    "problems": 1
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N23",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": false,
+    "devices": 3,
+    "vendors": "asa,ios,vrp",
+    "issues": 1,
+    "problems": 1
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N23",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 3,
+    "hosts": "FW1,R1,SW1",
+    "lines": 154,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N23",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1:65/66 失败1；R1:41/41；SW1:11/11",
+    "warnings": 0,
+    "message": "共处理 3 段配置，新建 3 台设备，还原 1 条连线，1 条命令未生效。",
+    "problems": 1
+   },
+   "ms": 15,
+   "deterministic": true
+  },
+  {
+   "id": "N24",
+   "parser": "P1",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "status": "warn",
+    "codes": [
+     "BOM",
+     "TRAILING_GARBAGE"
+    ],
+    "lines": 176,
+    "reconcile": {
+     "lines": true,
+     "eol": true,
+     "evidence": true
+    },
+    "problems": 2
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N24",
+   "parser": "P2",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "devices": 4,
+    "families": "unknown,asa,ios,unknown",
+    "codes": [
+     "NO_MARKERS",
+     "POSITION",
+     "SIMULATED"
+    ],
+    "problems": 1
+   },
+   "ms": 1,
+   "deterministic": true
+  },
+  {
+   "id": "N24",
+   "parser": "P3",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "devices": 0,
+    "vendors": "",
+    "issues": 0,
+    "problems": 0
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N24",
+   "parser": "P4",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "headered": true,
+    "blocks": 3,
+    "hosts": "FW1,R1,SW1",
+    "lines": 154,
+    "topoDevices": 3,
+    "topoCables": 1,
+    "problems": null
+   },
+   "ms": 0,
+   "deterministic": true
+  },
+  {
+   "id": "N24",
+   "parser": "P5",
+   "status": "ok",
+   "error": null,
+   "summary": {
+    "ok": true,
+    "created": 3,
+    "wires": 1,
+    "results": "FW1:65/66 失败1；R1:41/41；SW1:11/11",
+    "warnings": 0,
+    "message": "共处理 3 段配置，新建 3 台设备，还原 1 条连线，1 条命令未生效。",
+    "problems": 1
+   },
+   "ms": 15,
+   "deterministic": true
+  }
+ ],
+ "cases": [
+  {
+   "id": "B0",
+   "desc": "正常导出（对照基准）",
+   "covered": "",
+   "expect": {
+    "codes": [],
+    "not": [
+     "EMPTY",
+     "BOM",
+     "MIXED_EOL",
+     "NUL",
+     "BINARY_LIKE",
+     "TRUNCATED_BLOCK",
+     "TRAILING_GARBAGE",
+     "DUP_HEADER"
+    ]
+   }
+  },
+  {
+   "id": "C1",
+   "desc": "空字符串",
+   "covered": "nb_ioverify E-B1、nb_errmsg UI-06（导入空配置）、asamark 空输入",
+   "expect": {
+    "codes": [
+     "EMPTY"
+    ]
+   }
+  },
+  {
+   "id": "C2",
+   "desc": "null",
+   "covered": "nb_ioverify E-A2（内容为 undefined，拓扑导入）",
+   "expect": {
+    "codes": [
+     "EMPTY"
+    ]
+   }
+  },
+  {
+   "id": "C3",
+   "desc": "没有表头的纯命令",
+   "covered": "nb_ioverify E-B2、nb_errmsg UI-07（无表头纯命令）",
+   "expect": {
+    "codes": []
+   }
+  },
+  {
+   "id": "C4",
+   "desc": "@topology 段缺 @end",
+   "covered": "nb_ioverify E-B6（@topology 缺 @end）",
+   "expect": {
+    "codes": []
+   }
+  },
+  {
+   "id": "N1",
+   "desc": "只有空白（空格、Tab、换行）",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "WHITESPACE_ONLY"
+    ]
+   }
+  },
+  {
+   "id": "N2",
+   "desc": "只有一个 BOM",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "BOM",
+     "ONLY_BOM"
+    ]
+   }
+  },
+  {
+   "id": "N3",
+   "desc": "开头带 BOM 的正常导出",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "BOM"
+    ],
+    "not": [
+     "MIXED_EOL"
+    ]
+   }
+  },
+  {
+   "id": "N4",
+   "desc": "全部 CRLF 换行（Windows 记事本另存）",
+   "covered": "",
+   "expect": {
+    "codes": [],
+    "not": [
+     "MIXED_EOL",
+     "CR_ONLY"
+    ]
+   }
+  },
+  {
+   "id": "N5",
+   "desc": "只用 CR 换行（老 Mac）",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "CR_ONLY"
+    ]
+   }
+  },
+  {
+   "id": "N6",
+   "desc": "CRLF / LF / CR 混用",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "MIXED_EOL"
+    ]
+   }
+  },
+  {
+   "id": "N7",
+   "desc": "命令行中间夹 NUL",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "NUL"
+    ]
+   }
+  },
+  {
+   "id": "N8",
+   "desc": "控制字符与 ANSI 颜色转义（从终端复制）",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "CONTROL"
+    ]
+   }
+  },
+  {
+   "id": "N9",
+   "desc": "二进制样内容（2 KB 伪随机字节）",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "BINARY_LIKE"
+    ],
+    "not": [
+     "UNBALANCED_QUOTE",
+     "TRAILING_GARBAGE"
+    ]
+   }
+  },
+  {
+   "id": "N10",
+   "desc": "解码失败留下的替换字符 U+FFFD",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "REPLACEMENT"
+    ]
+   }
+  },
+  {
+   "id": "N11",
+   "desc": "截断在行中间（文件只下载了一部分）",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "TRUNCATED_LINE"
+    ]
+   }
+  },
+  {
+   "id": "N12",
+   "desc": "截断在段中间：FW1 段有 : Saved 没有 : end，后面的设备都没了",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "TRUNCATED_BLOCK"
+    ]
+   }
+  },
+  {
+   "id": "N13",
+   "desc": "表头之后什么都没有（导出写到一半）",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "TRUNCATED_BLOCK"
+    ]
+   }
+  },
+  {
+   "id": "N14",
+   "desc": "超长行（description 10 万字符）",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "LONG_LINE"
+    ]
+   }
+  },
+  {
+   "id": "N15",
+   "desc": "很多行（R1 段追加 25000 行重复命令）",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "MANY_LINES"
+    ]
+   }
+  },
+  {
+   "id": "N16",
+   "desc": "同一台设备的表头与配置段重复出现（同型号）",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "DUP_HEADER"
+    ]
+   }
+  },
+  {
+   "id": "N17",
+   "desc": "同名设备表头型号冲突（FW1 又写成 ISR4331/K9）",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "HEADER_CONFLICT"
+    ]
+   }
+  },
+  {
+   "id": "N18",
+   "desc": "表头格式不全（少右括号）",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "BROKEN_HEADER"
+    ]
+   }
+  },
+  {
+   "id": "N19",
+   "desc": "引号不配对（description 少右引号）",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "UNBALANCED_QUOTE"
+    ]
+   }
+  },
+  {
+   "id": "N20",
+   "desc": "缩进混乱（同一行 Tab+空格，另有纯 Tab 缩进）",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "MIXED_INDENT"
+    ]
+   }
+  },
+  {
+   "id": "N21",
+   "desc": "第一条顶格命令之前就有缩进行",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "ORPHAN_INDENT"
+    ]
+   }
+  },
+  {
+   "id": "N22",
+   "desc": "FW1 的 : end 之后跟垃圾行",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "TRAILING_GARBAGE"
+    ]
+   }
+  },
+  {
+   "id": "N23",
+   "desc": ": end 之后跟模拟器的「# 备注」教学行（从终端复制 show running-config 的真实样子）",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "TRAILING_NOTE"
+    ],
+    "not": [
+     "TRAILING_GARBAGE"
+    ]
+   }
+  },
+  {
+   "id": "N24",
+   "desc": "BOM + CRLF + 尾部垃圾组合",
+   "covered": "",
+   "expect": {
+    "codes": [
+     "BOM",
+     "TRAILING_GARBAGE"
+    ],
+    "not": [
+     "MIXED_EOL"
+    ]
+   }
+  }
+ ]
+}
