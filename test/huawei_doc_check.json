@@ -137,9 +137,9 @@
   {
    "族": "VLAN",
    "命令": "display vlan summary",
-   "依据": "S 系列命令参考 display vlan summary",
-   "期望": "静态/动态 VLAN 统计",
-   "结论": "待核对：模拟器报 The VLAN does not exist.（把 summary 当 VLAN 号），手册输出版式未取到原文，未改"
+   "依据": "Huawei S300/S500/S2700/S5700/S6700 V200R023C10 官方 VLAN 命令参考：https://support.huawei.com/enterprise/zh/doc/EDOC1100365385/834147df/vlan-configuration-commands；英文命令说明与输出结构：https://support.huawei.com/enterprise/en/doc/EDOC1100064353/c959445e/display-vlan",
+   "期望": "display vlan summary 将 summary 识别为关键字；按 Static VLAN / Dynamic VLAN / Reserved VLAN 三段统计，静态 VLAN 连续编号写作 N to M",
+   "结论": "已修（第四十三批）：输出按 S 系列官方样例格式；静态 VLAN 数与编号来自模拟配置，动态/预留 VLAN 尚未建模，明确显示 0。依据为官方手册及格式回归，未在真机实测"
   },
   {
    "族": "静态路由",

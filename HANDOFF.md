@@ -3,7 +3,14 @@
 > 给下一个接手的人：先读完这一页再动代码。你交出去的时候，也请用同样的方式更新这一页（做到哪、验收结果、没做的、下一步、验收标准），然后提交推送，再把位置告诉主人。
 > 额度快用完时：**先停手 → 提交推送已改好的代码 → 更新本页 → 告诉主人**，不要等额度耗尽。
 
-最后更新：2026-12-26 01:40（北京时间）
+最后更新：2026-12-30 17:08（北京时间）
+
+## 本轮增量：三批修补与分区 Enter（2026-12-30；仅本地交付，未推送）
+- 第一批：`cfg_io.js` 修复配置/拓扑导入的端口占用冲突；导入拓扑优先、旧线替换告警、导入失败尝试恢复旧线；拓扑测试 11/11。独立补丁 `dist/xunjiJH-v0.38.2-batch1.patch`，页面 `dist/网络设备模拟器-v0.38.2-批次1.html`。
+- 第二批：`display vlan summary` 输出静态 VLAN 数量与连续范围，未建模的动态/预留 VLAN 明确为 0；官方资料对照已标出未真机验证。show 测试 7/7，拓扑测试 11/11。独立补丁 `dist/xunjiJH-v0.38.2-batch2.patch`，累计页面 `dist/网络设备模拟器-v0.38.2-批次2.html`。
+- 第三批：新增 `test/r8_coverage.json` 与 `test/r8_coverage_check.py`，743 条样本逐条映射到 19 类；新增 README 上真机前清单；R8 自检 7/7。配置类别 16/18 有场景关联，明确缺口为 BGP 7 条、EIGRP 3 条；10 条需先配前置、ASA `nat (inside,outside) dynamic interface` 1 条被模拟器标为不支持。命令级全量覆盖和真机证据均未宣称。独立补丁 `dist/xunjiJH-v0.38.2-batch3.patch`，累计页面 `dist/网络设备模拟器-v0.38.2-批次3.html`。
+- 分区标题修复：`topo_zones.js` 改为同步聚焦并选中标题输入框；真实 Chromium 在最终构建页和交付页各连续测试 30/30，均无页面错误。测试脚本：`test/zone_enter_30.py`。
+- 最终版本 `VERSION=0.38.3`。累计增量补丁 `dist/xunjiJH-v0.38.3.patch`；页面 `dist/网络设备模拟器-v0.38.3.html` 与 `dist/网络设备模拟器-v0.38.3-交付.html`。最终页回归：R8 7/7、show 7/7、线缆 11/11、Enter 30/30 × 2。`nex_regress/` 无本轮差异。
 
 ## 0. 工作队列（主人 2026-12-25 16:18 排定，做完一批自动接下一批，额度到 85% 前交接停）
 | # | 批次 | 状态 |
@@ -76,7 +83,7 @@ node run.js && node scenes.js          # 回归（不在公开仓库，在主人
 | R5 | DHCP、VRRP、链路聚合（Eth-Trunk/Bridge-Aggregation/Port-channel，LACP 状态） | display 格式、协商规则对照手册；func_partial LACP 7 组合不回退 | 已完成 ✅（第十九批） |
 | R6 | 思科 IOS / ASA：`show running-config` 顺序与缺省行（`!` 分隔、`no shutdown` 呈现）、`show ip interface brief` / `show vlan brief` / `show ip route` 格式、ASA nameif/security-level | 输出逐行对照；思科 262/263 不回退 | 已完成 ✅（第二十批） |
 | R7 | 报错与提示原文：三家报错全面核对（A 批对照表 typical 20 格逐条按手册定稿），不自创说法 | ERRORS_TABLE 每格有依据；cw_err、a6_check、sim_check 全过 | 已完成 ✅（第二十一批；H3C 部分原文待真机核对，见 1m） |
-| R8 | 配置可搬真机：导出配置自检（按厂商语法逐行校验、默认值不重复写、视图顺序正确），出一份「上真机前核对清单」 | 33 实验导出全部过自检；清单写进 README | 已完成 ✅（第二十二批） |
+| R8 | 配置可搬真机：导出配置自检（按厂商语法逐行校验、默认值不重复写、视图顺序正确），出一份「上真机前核对清单」 | 33 实验导出全部过自检；清单写进 README | 已完成 ✅（第二十二批；2026-12-30 复核：自检 7/7、743/743 样本映射、19 类齐全；配置类别 16/18 有场景；BGP 7 条、EIGRP 3 条缺场景；10 条需前置、ASA 样本 1 条不支持；无真机证据） |
 | R9 | 重启与保存：`save` / `write memory` 落盘、`reboot` / `reload` 后从已保存配置启动、未保存的改动丢失、重启前「配置已更改，是否保存」提示、`display saved-configuration` / `show startup-config`、`startup saved-configuration` 指定下次启动文件 | 改配置→不保存→重启→配置回到上次保存；保存后重启不变；三家提示原文对照手册；导出/图库存的是运行配置还是保存配置写清 | 已完成 ✅（第二十四批；浏览器路径 e2e_reboot 14/14 第二十五批；`startup saved-configuration` / 思科 `boot config` 指定下次启动文件第二十七批） |
 | R10 | 固件版本与 License：`display version` / `show version` 按真机格式（版本号、补丁、运行时间、型号、内存/Flash 行）随型号变化；`display license` / `show license`；未授权功能（如 AR 的部分高级特性、防火墙 IPS）给真机式受限提示 | 三家版本输出逐行对照手册样例；运行时间随模拟时间增长；受限提示原文有依据 | 已完成 ✅（小哈 PR #2 nex_ops/nex_ver.js，第二十三批集成；License 演示开关界面入口 lic_ui.js 第二十六批） |
 | R11 | 日志与告警：`display logbuffer` / `display trapbuffer` / `show logging` 格式（时间戳、模块/级别/助记符）；端口 up/down、OSPF 邻居变化、STP 拓扑变化、登录/配置变更等常见日志按真机原文生成；`info-center` / `logging` 级别过滤生效 | 拔线、改配置、邻居变化各产生一条真机格式日志；级别过滤对照手册；Syslog 服务器收到同样内容 | 已完成 ✅（小哈 PR #1 nex_hw/nex_log.js，第二十三批集成） |

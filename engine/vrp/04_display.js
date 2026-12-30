@@ -222,6 +222,18 @@
 
   function cmdDisplayVlan(dev, arg) {
     const vlans = dev.vlans.slice().sort((a, b) => a - b);
+    if (String(arg || '').toLowerCase() === 'summary') {
+      const ranges = [];
+      for (let i = 0; i < vlans.length;) {
+        let end = i;
+        while (end + 1 < vlans.length && vlans[end + 1] === vlans[end] + 1) end++;
+        ranges.push(end > i ? `${vlans[i]} to ${vlans[end]}` : String(vlans[i]));
+        i = end + 1;
+      }
+      // 模拟器暂不产生动态/预留 VLAN；按 S 系列官方 summary 字段报告为 0。
+      return [`Static VLAN: Total ${vlans.length} static VLAN.`, ranges.join(' '),
+        'Dynamic VLAN: Total 0 dynamic VLAN.', 'Reserved VLAN: Total 0 reserved VLAN.'];
+    }
     const out = [`The total number of VLANs is : ${vlans.length}`, ''];
     out.push('VID  Status  Property      MAC-LRN STAT    BC  MC  UC  Description');
     out.push('-'.repeat(78));
