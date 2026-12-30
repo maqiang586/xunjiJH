@@ -1,0 +1,2991 @@
+{
+ "target": "/workspace/work/intg_all8.html",
+ "srcDir": "/workspace/work/base82",
+ "summary": {
+  "ports": 8,
+  "contexts": 12,
+  "occurrences": 124,
+  "entries": 111,
+  "inconsistencies": 33,
+  "canonicalForm": "B",
+  "visA": 41,
+  "visB": 54
+ },
+ "reconcile": {
+  "entriesVsOcc": true,
+  "perCtxVsOcc": true,
+  "perCtxForms": true,
+  "inconsVsCells": true,
+  "portsNotInvented": true
+ },
+ "perCtx": {
+  "ENG": {
+   "total": 8,
+   "A": 8,
+   "B": 0
+  },
+  "DESC": {
+   "total": 2,
+   "A": 0,
+   "B": 2
+  },
+  "CARD": {
+   "total": 16,
+   "A": 16,
+   "B": 0
+  },
+  "PANEL": {
+   "total": 8,
+   "A": 8,
+   "B": 0
+  },
+  "CLI_SHOWIF": {
+   "total": 8,
+   "A": 0,
+   "B": 8
+  },
+  "CLI_RUN": {
+   "total": 8,
+   "A": 0,
+   "B": 8
+  },
+  "CLI_NAMEIF": {
+   "total": 3,
+   "A": 0,
+   "B": 3
+  },
+  "CLI_IN": {
+   "total": 24,
+   "A": 8,
+   "B": 16
+  },
+  "EXPORT": {
+   "total": 11,
+   "A": 3,
+   "B": 8
+  },
+  "IMPORT": {
+   "total": 6,
+   "A": 3,
+   "B": 3
+  },
+  "LAB": {
+   "total": 9,
+   "A": 3,
+   "B": 6
+  },
+  "SRC": {
+   "total": 21,
+   "A": 0,
+   "B": 21
+  }
+ },
+ "mapping": [
+  {
+   "port": 1,
+   "canonical": "GigabitEthernet1/1",
+   "engineInternal": "GigabitEthernet1/0/1",
+   "cliDisplay": "GigabitEthernet1/1",
+   "cliShort": "Gi1/1",
+   "cardLabel": "GE1/0/1",
+   "seenForms": [
+    "GigabitEthernet1/0/1",
+    "GigabitEthernet1/1",
+    "GE1/0/1",
+    "g1/1",
+    "Gi1/1"
+   ]
+  },
+  {
+   "port": 2,
+   "canonical": "GigabitEthernet1/2",
+   "engineInternal": "GigabitEthernet1/0/2",
+   "cliDisplay": "GigabitEthernet1/2",
+   "cliShort": "Gi1/2",
+   "cardLabel": "GE1/0/2",
+   "seenForms": [
+    "GigabitEthernet1/0/2",
+    "GE1/0/2",
+    "GigabitEthernet1/2",
+    "g1/2",
+    "Gi1/2"
+   ]
+  },
+  {
+   "port": 3,
+   "canonical": "GigabitEthernet1/3",
+   "engineInternal": "GigabitEthernet1/0/3",
+   "cliDisplay": "GigabitEthernet1/3",
+   "cliShort": "Gi1/3",
+   "cardLabel": "GE1/0/3",
+   "seenForms": [
+    "GigabitEthernet1/0/3",
+    "GE1/0/3",
+    "GigabitEthernet1/3",
+    "g1/3",
+    "Gi1/3"
+   ]
+  },
+  {
+   "port": 4,
+   "canonical": "GigabitEthernet1/4",
+   "engineInternal": "GigabitEthernet1/0/4",
+   "cliDisplay": "GigabitEthernet1/4",
+   "cliShort": "Gi1/4",
+   "cardLabel": "GE1/0/4",
+   "seenForms": [
+    "GigabitEthernet1/0/4",
+    "GE1/0/4",
+    "GigabitEthernet1/4",
+    "g1/4"
+   ]
+  },
+  {
+   "port": 5,
+   "canonical": "GigabitEthernet1/5",
+   "engineInternal": "GigabitEthernet1/0/5",
+   "cliDisplay": "GigabitEthernet1/5",
+   "cliShort": "Gi1/5",
+   "cardLabel": "GE1/0/5",
+   "seenForms": [
+    "GigabitEthernet1/0/5",
+    "GE1/0/5",
+    "GigabitEthernet1/5",
+    "g1/5"
+   ]
+  },
+  {
+   "port": 6,
+   "canonical": "GigabitEthernet1/6",
+   "engineInternal": "GigabitEthernet1/0/6",
+   "cliDisplay": "GigabitEthernet1/6",
+   "cliShort": "Gi1/6",
+   "cardLabel": "GE1/0/6",
+   "seenForms": [
+    "GigabitEthernet1/0/6",
+    "GE1/0/6",
+    "GigabitEthernet1/6",
+    "g1/6"
+   ]
+  },
+  {
+   "port": 7,
+   "canonical": "GigabitEthernet1/7",
+   "engineInternal": "GigabitEthernet1/0/7",
+   "cliDisplay": "GigabitEthernet1/7",
+   "cliShort": "Gi1/7",
+   "cardLabel": "GE1/0/7",
+   "seenForms": [
+    "GigabitEthernet1/0/7",
+    "GE1/0/7",
+    "GigabitEthernet1/7",
+    "g1/7"
+   ]
+  },
+  {
+   "port": 8,
+   "canonical": "GigabitEthernet1/8",
+   "engineInternal": "GigabitEthernet1/0/8",
+   "cliDisplay": "GigabitEthernet1/8",
+   "cliShort": "Gi1/8",
+   "cardLabel": "GE1/0/8",
+   "seenForms": [
+    "GigabitEthernet1/0/8",
+    "GigabitEthernet1/8",
+    "GE1/0/8",
+    "g1/8"
+   ]
+  }
+ ],
+ "incons": [
+  {
+   "port": 1,
+   "ctx": "CARD",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GE1/0/1",
+    "GigabitEthernet1/0/1"
+   ]
+  },
+  {
+   "port": 1,
+   "ctx": "PANEL",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/1"
+   ]
+  },
+  {
+   "port": 1,
+   "ctx": "CLI_IN",
+   "kind": "宽松：也接受非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/1"
+   ]
+  },
+  {
+   "port": 1,
+   "ctx": "EXPORT",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/1"
+   ]
+  },
+  {
+   "port": 1,
+   "ctx": "IMPORT",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/1"
+   ]
+  },
+  {
+   "port": 1,
+   "ctx": "LAB",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/1"
+   ]
+  },
+  {
+   "port": 2,
+   "ctx": "CARD",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GE1/0/2",
+    "GigabitEthernet1/0/2"
+   ]
+  },
+  {
+   "port": 2,
+   "ctx": "PANEL",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/2"
+   ]
+  },
+  {
+   "port": 2,
+   "ctx": "CLI_IN",
+   "kind": "宽松：也接受非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/2"
+   ]
+  },
+  {
+   "port": 2,
+   "ctx": "EXPORT",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/2"
+   ]
+  },
+  {
+   "port": 2,
+   "ctx": "IMPORT",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/2"
+   ]
+  },
+  {
+   "port": 2,
+   "ctx": "LAB",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/2"
+   ]
+  },
+  {
+   "port": 3,
+   "ctx": "CARD",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GE1/0/3",
+    "GigabitEthernet1/0/3"
+   ]
+  },
+  {
+   "port": 3,
+   "ctx": "PANEL",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/3"
+   ]
+  },
+  {
+   "port": 3,
+   "ctx": "CLI_IN",
+   "kind": "宽松：也接受非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/3"
+   ]
+  },
+  {
+   "port": 3,
+   "ctx": "EXPORT",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/3"
+   ]
+  },
+  {
+   "port": 3,
+   "ctx": "IMPORT",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/3"
+   ]
+  },
+  {
+   "port": 3,
+   "ctx": "LAB",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/3"
+   ]
+  },
+  {
+   "port": 4,
+   "ctx": "CARD",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GE1/0/4",
+    "GigabitEthernet1/0/4"
+   ]
+  },
+  {
+   "port": 4,
+   "ctx": "PANEL",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/4"
+   ]
+  },
+  {
+   "port": 4,
+   "ctx": "CLI_IN",
+   "kind": "宽松：也接受非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/4"
+   ]
+  },
+  {
+   "port": 5,
+   "ctx": "CARD",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GE1/0/5",
+    "GigabitEthernet1/0/5"
+   ]
+  },
+  {
+   "port": 5,
+   "ctx": "PANEL",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/5"
+   ]
+  },
+  {
+   "port": 5,
+   "ctx": "CLI_IN",
+   "kind": "宽松：也接受非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/5"
+   ]
+  },
+  {
+   "port": 6,
+   "ctx": "CARD",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GE1/0/6",
+    "GigabitEthernet1/0/6"
+   ]
+  },
+  {
+   "port": 6,
+   "ctx": "PANEL",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/6"
+   ]
+  },
+  {
+   "port": 6,
+   "ctx": "CLI_IN",
+   "kind": "宽松：也接受非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/6"
+   ]
+  },
+  {
+   "port": 7,
+   "ctx": "CARD",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GE1/0/7",
+    "GigabitEthernet1/0/7"
+   ]
+  },
+  {
+   "port": 7,
+   "ctx": "PANEL",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/7"
+   ]
+  },
+  {
+   "port": 7,
+   "ctx": "CLI_IN",
+   "kind": "宽松：也接受非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/7"
+   ]
+  },
+  {
+   "port": 8,
+   "ctx": "CARD",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GE1/0/8",
+    "GigabitEthernet1/0/8"
+   ]
+  },
+  {
+   "port": 8,
+   "ctx": "PANEL",
+   "kind": "显示为非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/8"
+   ]
+  },
+  {
+   "port": 8,
+   "ctx": "CLI_IN",
+   "kind": "宽松：也接受非规范写法",
+   "raws": [
+    "GigabitEthernet1/0/8"
+   ]
+  }
+ ],
+ "recheck5": {
+  "devpanelFails": [
+   "P2b",
+   "P8",
+   "D8",
+   "D10",
+   "D11"
+  ],
+  "list": [
+   {
+    "item": "P2b",
+    "what": "说明里点名的端口名存在",
+    "contexts": [
+     "DESC",
+     "ENG"
+    ],
+    "real": "显示不一致",
+    "detail": "说明写 GigabitEthernet1/1–1/8（与 CLI 显示一致），引擎内部名 1/0/N；用户在画布 / 面板看到的是 1/0/N。不是功能错误，是两套名字"
+   },
+   {
+    "item": "P8",
+    "what": "命令行接口列表 = 引擎端口",
+    "contexts": [
+     "CLI_SHOWIF",
+     "ENG"
+    ],
+    "real": "显示不一致（核对脚本按内部名比对）",
+    "detail": "show interface 列出 1/1…1/8，正是 hark_cisco.js cName() 有意把 1/0/N 显示成 1/N；8 个口一个不缺。核对脚本用内部名找，所以 0/8"
+   },
+   {
+    "item": "D8",
+    "what": "新设备端口开关：面板 = 命令行",
+    "contexts": [
+     "PANEL",
+     "CLI_SHOWIF"
+    ],
+    "real": "无行为问题（核对脚本找不到行）",
+    "detail": "按端口号对齐后：1一致、2一致、3一致、4一致、5一致、6一致、7一致、8一致（面板全为「关」，CLI 全为 administratively down）"
+   },
+   {
+    "item": "D10",
+    "what": "面板改描述 → 配置 description",
+    "contexts": [
+     "PANEL",
+     "CLI_RUN"
+    ],
+    "real": "无行为问题（写进了 1/4 段）",
+    "detail": "面板改 1/0/4 的描述后，show running-config 的 interface GigabitEthernet1/4 段有 description；配置里没有 1/0/4 段"
+   },
+   {
+    "item": "D11",
+    "what": "面板关端口 → 配置 shutdown",
+    "contexts": [
+     "PANEL",
+     "CLI_RUN"
+    ],
+    "real": "无行为问题（写进了 1/5 段）",
+    "detail": "面板关 1/0/5 后，interface GigabitEthernet1/5 段有 shutdown；配置里没有 1/0/5 段"
+   }
+  ],
+  "allNaming": true
+ },
+ "panelWrite": {
+  "descUnderB": true,
+  "descUnderA": false,
+  "shutUnderB": true,
+  "shutUnderA": false
+ },
+ "stateCmp": [
+  {
+   "port": 1,
+   "panelOn": false,
+   "cliAdminDown": true,
+   "line": "GigabitEthernet1/1 unassigned YES unset administratively down down"
+  },
+  {
+   "port": 2,
+   "panelOn": false,
+   "cliAdminDown": true,
+   "line": "GigabitEthernet1/2 unassigned YES unset administratively down down"
+  },
+  {
+   "port": 3,
+   "panelOn": false,
+   "cliAdminDown": true,
+   "line": "GigabitEthernet1/3 unassigned YES unset administratively down down"
+  },
+  {
+   "port": 4,
+   "panelOn": false,
+   "cliAdminDown": true,
+   "line": "GigabitEthernet1/4 unassigned YES unset administratively down down"
+  },
+  {
+   "port": 5,
+   "panelOn": false,
+   "cliAdminDown": true,
+   "line": "GigabitEthernet1/5 unassigned YES unset administratively down down"
+  },
+  {
+   "port": 6,
+   "panelOn": false,
+   "cliAdminDown": true,
+   "line": "GigabitEthernet1/6 unassigned YES unset administratively down down"
+  },
+  {
+   "port": 7,
+   "panelOn": false,
+   "cliAdminDown": true,
+   "line": "GigabitEthernet1/7 unassigned YES unset administratively down down"
+  },
+  {
+   "port": 8,
+   "panelOn": false,
+   "cliAdminDown": true,
+   "line": "GigabitEthernet1/8 unassigned YES unset administratively down down"
+  }
+ ],
+ "labInfo": {
+  "exists": true,
+  "importBlock": {
+   "applied": 65,
+   "total": 65,
+   "failed": 0
+  },
+  "importWires": {
+   "threePart": 3,
+   "twoPart": 0,
+   "expected": 3
+  }
+ },
+ "entries": [
+  {
+   "port": 1,
+   "ctx": "ENG",
+   "raw": "GigabitEthernet1/0/1",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "NE.TEMPLATES.ASA5506.ports[0]",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 1,
+   "ctx": "DESC",
+   "raw": "GigabitEthernet1/1",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "desc「ASA 5506-X：8×GE（GigabitEthernet1/1–1/8）」",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 1,
+   "ctx": "CARD",
+   "raw": "GE1/0/1",
+   "form": "A",
+   "abbr": true,
+   "count": 1,
+   "where": "端口标签 #1",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 1,
+   "ctx": "CARD",
+   "raw": "GigabitEthernet1/0/1",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "端口悬停 title #1",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 1,
+   "ctx": "PANEL",
+   "raw": "GigabitEthernet1/0/1",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "端口表第 1 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 1,
+   "ctx": "CLI_SHOWIF",
+   "raw": "GigabitEthernet1/1",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "show interface 第 2 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 1,
+   "ctx": "CLI_RUN",
+   "raw": "GigabitEthernet1/1",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "show running-config 第 13 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 1,
+   "ctx": "CLI_NAMEIF",
+   "raw": "GigabitEthernet1/1",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "show nameif 第 2 行",
+   "nameif": "outside",
+   "peer": ""
+  },
+  {
+   "port": 1,
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/1",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "configure terminal → interface GigabitEthernet1/1",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 1,
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/0/1",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "configure terminal → interface GigabitEthernet1/0/1",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 1,
+   "ctx": "CLI_IN",
+   "raw": "g1/1",
+   "form": "B",
+   "abbr": true,
+   "count": 1,
+   "where": "configure terminal → interface g1/1",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 1,
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/0/1",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "@cable（第 14 行）",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 1,
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/1",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "ASA 设备段 interface（第 32 行）",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 1,
+   "ctx": "IMPORT",
+   "raw": "GigabitEthernet1/1",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "@cable 改成两段式后导入",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 1,
+   "ctx": "IMPORT",
+   "raw": "GigabitEthernet1/0/1",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "@cable 原样（三段式）导入",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 1,
+   "ctx": "LAB",
+   "raw": "Gi1/1",
+   "form": "B",
+   "abbr": true,
+   "count": 1,
+   "where": "步骤 1",
+   "nameif": "outside",
+   "peer": ""
+  },
+  {
+   "port": 1,
+   "ctx": "LAB",
+   "raw": "GigabitEthernet1/0/1",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "实验拓扑连线（引擎）",
+   "nameif": "",
+   "peer": "NET"
+  },
+  {
+   "port": 1,
+   "ctx": "LAB",
+   "raw": "g1/1",
+   "form": "B",
+   "abbr": true,
+   "count": 1,
+   "where": "成品配置第 4 条",
+   "nameif": "outside",
+   "peer": ""
+  },
+  {
+   "port": 1,
+   "ctx": "SRC",
+   "raw": "GigabitEthernet1/1",
+   "form": "B",
+   "abbr": false,
+   "count": 9,
+   "where": "cmdlib_cisco.js:285；hark_cisco.js:33；hark_cisco.js:611；nex_cli/test/repo_lib/cmdlib_cisco.js:281…",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 1,
+   "ctx": "SRC",
+   "raw": "Gi1/1",
+   "form": "B",
+   "abbr": true,
+   "count": 1,
+   "where": "labs_cisco.js:82",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 1,
+   "ctx": "SRC",
+   "raw": "g1/1",
+   "form": "B",
+   "abbr": true,
+   "count": 1,
+   "where": "labs_cisco.js:129",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 2,
+   "ctx": "ENG",
+   "raw": "GigabitEthernet1/0/2",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "NE.TEMPLATES.ASA5506.ports[1]",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 2,
+   "ctx": "CARD",
+   "raw": "GE1/0/2",
+   "form": "A",
+   "abbr": true,
+   "count": 1,
+   "where": "端口标签 #2",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 2,
+   "ctx": "CARD",
+   "raw": "GigabitEthernet1/0/2",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "端口悬停 title #2",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 2,
+   "ctx": "PANEL",
+   "raw": "GigabitEthernet1/0/2",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "端口表第 2 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 2,
+   "ctx": "CLI_SHOWIF",
+   "raw": "GigabitEthernet1/2",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "show interface 第 3 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 2,
+   "ctx": "CLI_RUN",
+   "raw": "GigabitEthernet1/2",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "show running-config 第 19 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 2,
+   "ctx": "CLI_NAMEIF",
+   "raw": "GigabitEthernet1/2",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "show nameif 第 3 行",
+   "nameif": "inside",
+   "peer": ""
+  },
+  {
+   "port": 2,
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/2",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "configure terminal → interface GigabitEthernet1/2",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 2,
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/0/2",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "configure terminal → interface GigabitEthernet1/0/2",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 2,
+   "ctx": "CLI_IN",
+   "raw": "g1/2",
+   "form": "B",
+   "abbr": true,
+   "count": 1,
+   "where": "configure terminal → interface g1/2",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 2,
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/0/2",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "@cable（第 12 行）",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 2,
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/2",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "ASA 设备段 interface（第 38 行）",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 2,
+   "ctx": "IMPORT",
+   "raw": "GigabitEthernet1/2",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "@cable 改成两段式后导入",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 2,
+   "ctx": "IMPORT",
+   "raw": "GigabitEthernet1/0/2",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "@cable 原样（三段式）导入",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 2,
+   "ctx": "LAB",
+   "raw": "Gi1/2",
+   "form": "B",
+   "abbr": true,
+   "count": 1,
+   "where": "步骤 1",
+   "nameif": "inside",
+   "peer": ""
+  },
+  {
+   "port": 2,
+   "ctx": "LAB",
+   "raw": "GigabitEthernet1/0/2",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "实验拓扑连线（引擎）",
+   "nameif": "",
+   "peer": "PC1"
+  },
+  {
+   "port": 2,
+   "ctx": "LAB",
+   "raw": "g1/2",
+   "form": "B",
+   "abbr": true,
+   "count": 1,
+   "where": "成品配置第 8 条",
+   "nameif": "inside",
+   "peer": ""
+  },
+  {
+   "port": 2,
+   "ctx": "SRC",
+   "raw": "GigabitEthernet1/2",
+   "form": "B",
+   "abbr": false,
+   "count": 6,
+   "where": "cmdlib_cisco.js:285；nex_cli/test/repo_lib/cmdlib_cisco.js:281；test/cmd_ext.js:124；test/cmd_gap.js:164…",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 2,
+   "ctx": "SRC",
+   "raw": "Gi1/2",
+   "form": "B",
+   "abbr": true,
+   "count": 1,
+   "where": "labs_cisco.js:82",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 2,
+   "ctx": "SRC",
+   "raw": "g1/2",
+   "form": "B",
+   "abbr": true,
+   "count": 1,
+   "where": "labs_cisco.js:129",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 3,
+   "ctx": "ENG",
+   "raw": "GigabitEthernet1/0/3",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "NE.TEMPLATES.ASA5506.ports[2]",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 3,
+   "ctx": "CARD",
+   "raw": "GE1/0/3",
+   "form": "A",
+   "abbr": true,
+   "count": 1,
+   "where": "端口标签 #3",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 3,
+   "ctx": "CARD",
+   "raw": "GigabitEthernet1/0/3",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "端口悬停 title #3",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 3,
+   "ctx": "PANEL",
+   "raw": "GigabitEthernet1/0/3",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "端口表第 3 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 3,
+   "ctx": "CLI_SHOWIF",
+   "raw": "GigabitEthernet1/3",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "show interface 第 4 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 3,
+   "ctx": "CLI_RUN",
+   "raw": "GigabitEthernet1/3",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "show running-config 第 25 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 3,
+   "ctx": "CLI_NAMEIF",
+   "raw": "GigabitEthernet1/3",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "show nameif 第 4 行",
+   "nameif": "dmz",
+   "peer": ""
+  },
+  {
+   "port": 3,
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/3",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "configure terminal → interface GigabitEthernet1/3",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 3,
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/0/3",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "configure terminal → interface GigabitEthernet1/0/3",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 3,
+   "ctx": "CLI_IN",
+   "raw": "g1/3",
+   "form": "B",
+   "abbr": true,
+   "count": 1,
+   "where": "configure terminal → interface g1/3",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 3,
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/0/3",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "@cable（第 13 行）",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 3,
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/3",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "ASA 设备段 interface（第 44 行）",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 3,
+   "ctx": "IMPORT",
+   "raw": "GigabitEthernet1/3",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "@cable 改成两段式后导入",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 3,
+   "ctx": "IMPORT",
+   "raw": "GigabitEthernet1/0/3",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "@cable 原样（三段式）导入",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 3,
+   "ctx": "LAB",
+   "raw": "Gi1/3",
+   "form": "B",
+   "abbr": true,
+   "count": 1,
+   "where": "步骤 1",
+   "nameif": "dmz",
+   "peer": ""
+  },
+  {
+   "port": 3,
+   "ctx": "LAB",
+   "raw": "GigabitEthernet1/0/3",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "实验拓扑连线（引擎）",
+   "nameif": "",
+   "peer": "WEB"
+  },
+  {
+   "port": 3,
+   "ctx": "LAB",
+   "raw": "g1/3",
+   "form": "B",
+   "abbr": true,
+   "count": 1,
+   "where": "成品配置第 12 条",
+   "nameif": "dmz",
+   "peer": ""
+  },
+  {
+   "port": 3,
+   "ctx": "SRC",
+   "raw": "Gi1/3",
+   "form": "B",
+   "abbr": true,
+   "count": 1,
+   "where": "labs_cisco.js:82",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 3,
+   "ctx": "SRC",
+   "raw": "g1/3",
+   "form": "B",
+   "abbr": true,
+   "count": 1,
+   "where": "labs_cisco.js:130",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 4,
+   "ctx": "ENG",
+   "raw": "GigabitEthernet1/0/4",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "NE.TEMPLATES.ASA5506.ports[3]",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 4,
+   "ctx": "CARD",
+   "raw": "GE1/0/4",
+   "form": "A",
+   "abbr": true,
+   "count": 1,
+   "where": "端口标签 #4",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 4,
+   "ctx": "CARD",
+   "raw": "GigabitEthernet1/0/4",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "端口悬停 title #4",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 4,
+   "ctx": "PANEL",
+   "raw": "GigabitEthernet1/0/4",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "端口表第 4 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 4,
+   "ctx": "CLI_SHOWIF",
+   "raw": "GigabitEthernet1/4",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "show interface 第 5 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 4,
+   "ctx": "CLI_RUN",
+   "raw": "GigabitEthernet1/4",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "show running-config 第 31 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 4,
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/4",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "configure terminal → interface GigabitEthernet1/4",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 4,
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/0/4",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "configure terminal → interface GigabitEthernet1/0/4",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 4,
+   "ctx": "CLI_IN",
+   "raw": "g1/4",
+   "form": "B",
+   "abbr": true,
+   "count": 1,
+   "where": "configure terminal → interface g1/4",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 4,
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/4",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "ASA 设备段 interface（第 50 行）",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 5,
+   "ctx": "ENG",
+   "raw": "GigabitEthernet1/0/5",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "NE.TEMPLATES.ASA5506.ports[4]",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 5,
+   "ctx": "CARD",
+   "raw": "GE1/0/5",
+   "form": "A",
+   "abbr": true,
+   "count": 1,
+   "where": "端口标签 #5",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 5,
+   "ctx": "CARD",
+   "raw": "GigabitEthernet1/0/5",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "端口悬停 title #5",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 5,
+   "ctx": "PANEL",
+   "raw": "GigabitEthernet1/0/5",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "端口表第 5 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 5,
+   "ctx": "CLI_SHOWIF",
+   "raw": "GigabitEthernet1/5",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "show interface 第 6 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 5,
+   "ctx": "CLI_RUN",
+   "raw": "GigabitEthernet1/5",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "show running-config 第 37 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 5,
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/5",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "configure terminal → interface GigabitEthernet1/5",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 5,
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/0/5",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "configure terminal → interface GigabitEthernet1/0/5",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 5,
+   "ctx": "CLI_IN",
+   "raw": "g1/5",
+   "form": "B",
+   "abbr": true,
+   "count": 1,
+   "where": "configure terminal → interface g1/5",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 5,
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/5",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "ASA 设备段 interface（第 56 行）",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 6,
+   "ctx": "ENG",
+   "raw": "GigabitEthernet1/0/6",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "NE.TEMPLATES.ASA5506.ports[5]",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 6,
+   "ctx": "CARD",
+   "raw": "GE1/0/6",
+   "form": "A",
+   "abbr": true,
+   "count": 1,
+   "where": "端口标签 #6",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 6,
+   "ctx": "CARD",
+   "raw": "GigabitEthernet1/0/6",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "端口悬停 title #6",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 6,
+   "ctx": "PANEL",
+   "raw": "GigabitEthernet1/0/6",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "端口表第 6 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 6,
+   "ctx": "CLI_SHOWIF",
+   "raw": "GigabitEthernet1/6",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "show interface 第 7 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 6,
+   "ctx": "CLI_RUN",
+   "raw": "GigabitEthernet1/6",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "show running-config 第 43 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 6,
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/6",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "configure terminal → interface GigabitEthernet1/6",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 6,
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/0/6",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "configure terminal → interface GigabitEthernet1/0/6",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 6,
+   "ctx": "CLI_IN",
+   "raw": "g1/6",
+   "form": "B",
+   "abbr": true,
+   "count": 1,
+   "where": "configure terminal → interface g1/6",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 6,
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/6",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "ASA 设备段 interface（第 62 行）",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 7,
+   "ctx": "ENG",
+   "raw": "GigabitEthernet1/0/7",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "NE.TEMPLATES.ASA5506.ports[6]",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 7,
+   "ctx": "CARD",
+   "raw": "GE1/0/7",
+   "form": "A",
+   "abbr": true,
+   "count": 1,
+   "where": "端口标签 #7",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 7,
+   "ctx": "CARD",
+   "raw": "GigabitEthernet1/0/7",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "端口悬停 title #7",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 7,
+   "ctx": "PANEL",
+   "raw": "GigabitEthernet1/0/7",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "端口表第 7 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 7,
+   "ctx": "CLI_SHOWIF",
+   "raw": "GigabitEthernet1/7",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "show interface 第 8 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 7,
+   "ctx": "CLI_RUN",
+   "raw": "GigabitEthernet1/7",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "show running-config 第 49 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 7,
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/7",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "configure terminal → interface GigabitEthernet1/7",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 7,
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/0/7",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "configure terminal → interface GigabitEthernet1/0/7",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 7,
+   "ctx": "CLI_IN",
+   "raw": "g1/7",
+   "form": "B",
+   "abbr": true,
+   "count": 1,
+   "where": "configure terminal → interface g1/7",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 7,
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/7",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "ASA 设备段 interface（第 68 行）",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 8,
+   "ctx": "ENG",
+   "raw": "GigabitEthernet1/0/8",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "NE.TEMPLATES.ASA5506.ports[7]",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 8,
+   "ctx": "DESC",
+   "raw": "GigabitEthernet1/8",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "desc「ASA 5506-X：8×GE（GigabitEthernet1/1–1/8）」",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 8,
+   "ctx": "CARD",
+   "raw": "GE1/0/8",
+   "form": "A",
+   "abbr": true,
+   "count": 1,
+   "where": "端口标签 #8",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 8,
+   "ctx": "CARD",
+   "raw": "GigabitEthernet1/0/8",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "端口悬停 title #8",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 8,
+   "ctx": "PANEL",
+   "raw": "GigabitEthernet1/0/8",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "端口表第 8 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 8,
+   "ctx": "CLI_SHOWIF",
+   "raw": "GigabitEthernet1/8",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "show interface 第 9 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 8,
+   "ctx": "CLI_RUN",
+   "raw": "GigabitEthernet1/8",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "show running-config 第 55 行",
+   "nameif": "",
+   "peer": ""
+  },
+  {
+   "port": 8,
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/8",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "configure terminal → interface GigabitEthernet1/8",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 8,
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/0/8",
+   "form": "A",
+   "abbr": false,
+   "count": 1,
+   "where": "configure terminal → interface GigabitEthernet1/0/8",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 8,
+   "ctx": "CLI_IN",
+   "raw": "g1/8",
+   "form": "B",
+   "abbr": true,
+   "count": 1,
+   "where": "configure terminal → interface g1/8",
+   "nameif": "",
+   "accepted": true,
+   "peer": ""
+  },
+  {
+   "port": 8,
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/8",
+   "form": "B",
+   "abbr": false,
+   "count": 1,
+   "where": "ASA 设备段 interface（第 74 行）",
+   "nameif": "",
+   "peer": ""
+  }
+ ],
+ "occ": [
+  {
+   "ctx": "ENG",
+   "raw": "GigabitEthernet1/0/1",
+   "where": "NE.TEMPLATES.ASA5506.ports[0]",
+   "port": 1,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "ENG",
+   "raw": "GigabitEthernet1/0/2",
+   "where": "NE.TEMPLATES.ASA5506.ports[1]",
+   "port": 2,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "ENG",
+   "raw": "GigabitEthernet1/0/3",
+   "where": "NE.TEMPLATES.ASA5506.ports[2]",
+   "port": 3,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "ENG",
+   "raw": "GigabitEthernet1/0/4",
+   "where": "NE.TEMPLATES.ASA5506.ports[3]",
+   "port": 4,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "ENG",
+   "raw": "GigabitEthernet1/0/5",
+   "where": "NE.TEMPLATES.ASA5506.ports[4]",
+   "port": 5,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "ENG",
+   "raw": "GigabitEthernet1/0/6",
+   "where": "NE.TEMPLATES.ASA5506.ports[5]",
+   "port": 6,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "ENG",
+   "raw": "GigabitEthernet1/0/7",
+   "where": "NE.TEMPLATES.ASA5506.ports[6]",
+   "port": 7,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "ENG",
+   "raw": "GigabitEthernet1/0/8",
+   "where": "NE.TEMPLATES.ASA5506.ports[7]",
+   "port": 8,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "DESC",
+   "raw": "GigabitEthernet1/1",
+   "where": "desc「ASA 5506-X：8×GE（GigabitEthernet1/1–1/8）」",
+   "port": 1,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "DESC",
+   "raw": "GigabitEthernet1/8",
+   "where": "desc「ASA 5506-X：8×GE（GigabitEthernet1/1–1/8）」",
+   "port": 8,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "CARD",
+   "raw": "GE1/0/1",
+   "where": "端口标签 #1",
+   "port": 1,
+   "form": "A",
+   "abbr": true
+  },
+  {
+   "ctx": "CARD",
+   "raw": "GigabitEthernet1/0/1",
+   "where": "端口悬停 title #1",
+   "port": 1,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "CARD",
+   "raw": "GE1/0/2",
+   "where": "端口标签 #2",
+   "port": 2,
+   "form": "A",
+   "abbr": true
+  },
+  {
+   "ctx": "CARD",
+   "raw": "GigabitEthernet1/0/2",
+   "where": "端口悬停 title #2",
+   "port": 2,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "CARD",
+   "raw": "GE1/0/3",
+   "where": "端口标签 #3",
+   "port": 3,
+   "form": "A",
+   "abbr": true
+  },
+  {
+   "ctx": "CARD",
+   "raw": "GigabitEthernet1/0/3",
+   "where": "端口悬停 title #3",
+   "port": 3,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "CARD",
+   "raw": "GE1/0/4",
+   "where": "端口标签 #4",
+   "port": 4,
+   "form": "A",
+   "abbr": true
+  },
+  {
+   "ctx": "CARD",
+   "raw": "GigabitEthernet1/0/4",
+   "where": "端口悬停 title #4",
+   "port": 4,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "CARD",
+   "raw": "GE1/0/5",
+   "where": "端口标签 #5",
+   "port": 5,
+   "form": "A",
+   "abbr": true
+  },
+  {
+   "ctx": "CARD",
+   "raw": "GigabitEthernet1/0/5",
+   "where": "端口悬停 title #5",
+   "port": 5,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "CARD",
+   "raw": "GE1/0/6",
+   "where": "端口标签 #6",
+   "port": 6,
+   "form": "A",
+   "abbr": true
+  },
+  {
+   "ctx": "CARD",
+   "raw": "GigabitEthernet1/0/6",
+   "where": "端口悬停 title #6",
+   "port": 6,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "CARD",
+   "raw": "GE1/0/7",
+   "where": "端口标签 #7",
+   "port": 7,
+   "form": "A",
+   "abbr": true
+  },
+  {
+   "ctx": "CARD",
+   "raw": "GigabitEthernet1/0/7",
+   "where": "端口悬停 title #7",
+   "port": 7,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "CARD",
+   "raw": "GE1/0/8",
+   "where": "端口标签 #8",
+   "port": 8,
+   "form": "A",
+   "abbr": true
+  },
+  {
+   "ctx": "CARD",
+   "raw": "GigabitEthernet1/0/8",
+   "where": "端口悬停 title #8",
+   "port": 8,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "PANEL",
+   "raw": "GigabitEthernet1/0/1",
+   "where": "端口表第 1 行",
+   "port": 1,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "PANEL",
+   "raw": "GigabitEthernet1/0/2",
+   "where": "端口表第 2 行",
+   "port": 2,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "PANEL",
+   "raw": "GigabitEthernet1/0/3",
+   "where": "端口表第 3 行",
+   "port": 3,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "PANEL",
+   "raw": "GigabitEthernet1/0/4",
+   "where": "端口表第 4 行",
+   "port": 4,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "PANEL",
+   "raw": "GigabitEthernet1/0/5",
+   "where": "端口表第 5 行",
+   "port": 5,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "PANEL",
+   "raw": "GigabitEthernet1/0/6",
+   "where": "端口表第 6 行",
+   "port": 6,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "PANEL",
+   "raw": "GigabitEthernet1/0/7",
+   "where": "端口表第 7 行",
+   "port": 7,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "PANEL",
+   "raw": "GigabitEthernet1/0/8",
+   "where": "端口表第 8 行",
+   "port": 8,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "CLI_SHOWIF",
+   "raw": "GigabitEthernet1/1",
+   "where": "show interface 第 2 行",
+   "port": 1,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "CLI_SHOWIF",
+   "raw": "GigabitEthernet1/2",
+   "where": "show interface 第 3 行",
+   "port": 2,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "CLI_SHOWIF",
+   "raw": "GigabitEthernet1/3",
+   "where": "show interface 第 4 行",
+   "port": 3,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "CLI_SHOWIF",
+   "raw": "GigabitEthernet1/4",
+   "where": "show interface 第 5 行",
+   "port": 4,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "CLI_SHOWIF",
+   "raw": "GigabitEthernet1/5",
+   "where": "show interface 第 6 行",
+   "port": 5,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "CLI_SHOWIF",
+   "raw": "GigabitEthernet1/6",
+   "where": "show interface 第 7 行",
+   "port": 6,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "CLI_SHOWIF",
+   "raw": "GigabitEthernet1/7",
+   "where": "show interface 第 8 行",
+   "port": 7,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "CLI_SHOWIF",
+   "raw": "GigabitEthernet1/8",
+   "where": "show interface 第 9 行",
+   "port": 8,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "CLI_RUN",
+   "raw": "GigabitEthernet1/1",
+   "where": "show running-config 第 13 行",
+   "port": 1,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "CLI_RUN",
+   "raw": "GigabitEthernet1/2",
+   "where": "show running-config 第 19 行",
+   "port": 2,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "CLI_RUN",
+   "raw": "GigabitEthernet1/3",
+   "where": "show running-config 第 25 行",
+   "port": 3,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "CLI_RUN",
+   "raw": "GigabitEthernet1/4",
+   "where": "show running-config 第 31 行",
+   "port": 4,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "CLI_RUN",
+   "raw": "GigabitEthernet1/5",
+   "where": "show running-config 第 37 行",
+   "port": 5,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "CLI_RUN",
+   "raw": "GigabitEthernet1/6",
+   "where": "show running-config 第 43 行",
+   "port": 6,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "CLI_RUN",
+   "raw": "GigabitEthernet1/7",
+   "where": "show running-config 第 49 行",
+   "port": 7,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "CLI_RUN",
+   "raw": "GigabitEthernet1/8",
+   "where": "show running-config 第 55 行",
+   "port": 8,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/1",
+   "where": "configure terminal → interface GigabitEthernet1/1",
+   "port": 1,
+   "form": "B",
+   "abbr": false,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/0/1",
+   "where": "configure terminal → interface GigabitEthernet1/0/1",
+   "port": 1,
+   "form": "A",
+   "abbr": false,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "g1/1",
+   "where": "configure terminal → interface g1/1",
+   "port": 1,
+   "form": "B",
+   "abbr": true,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/2",
+   "where": "configure terminal → interface GigabitEthernet1/2",
+   "port": 2,
+   "form": "B",
+   "abbr": false,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/0/2",
+   "where": "configure terminal → interface GigabitEthernet1/0/2",
+   "port": 2,
+   "form": "A",
+   "abbr": false,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "g1/2",
+   "where": "configure terminal → interface g1/2",
+   "port": 2,
+   "form": "B",
+   "abbr": true,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/3",
+   "where": "configure terminal → interface GigabitEthernet1/3",
+   "port": 3,
+   "form": "B",
+   "abbr": false,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/0/3",
+   "where": "configure terminal → interface GigabitEthernet1/0/3",
+   "port": 3,
+   "form": "A",
+   "abbr": false,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "g1/3",
+   "where": "configure terminal → interface g1/3",
+   "port": 3,
+   "form": "B",
+   "abbr": true,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/4",
+   "where": "configure terminal → interface GigabitEthernet1/4",
+   "port": 4,
+   "form": "B",
+   "abbr": false,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/0/4",
+   "where": "configure terminal → interface GigabitEthernet1/0/4",
+   "port": 4,
+   "form": "A",
+   "abbr": false,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "g1/4",
+   "where": "configure terminal → interface g1/4",
+   "port": 4,
+   "form": "B",
+   "abbr": true,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/5",
+   "where": "configure terminal → interface GigabitEthernet1/5",
+   "port": 5,
+   "form": "B",
+   "abbr": false,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/0/5",
+   "where": "configure terminal → interface GigabitEthernet1/0/5",
+   "port": 5,
+   "form": "A",
+   "abbr": false,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "g1/5",
+   "where": "configure terminal → interface g1/5",
+   "port": 5,
+   "form": "B",
+   "abbr": true,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/6",
+   "where": "configure terminal → interface GigabitEthernet1/6",
+   "port": 6,
+   "form": "B",
+   "abbr": false,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/0/6",
+   "where": "configure terminal → interface GigabitEthernet1/0/6",
+   "port": 6,
+   "form": "A",
+   "abbr": false,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "g1/6",
+   "where": "configure terminal → interface g1/6",
+   "port": 6,
+   "form": "B",
+   "abbr": true,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/7",
+   "where": "configure terminal → interface GigabitEthernet1/7",
+   "port": 7,
+   "form": "B",
+   "abbr": false,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/0/7",
+   "where": "configure terminal → interface GigabitEthernet1/0/7",
+   "port": 7,
+   "form": "A",
+   "abbr": false,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "g1/7",
+   "where": "configure terminal → interface g1/7",
+   "port": 7,
+   "form": "B",
+   "abbr": true,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/8",
+   "where": "configure terminal → interface GigabitEthernet1/8",
+   "port": 8,
+   "form": "B",
+   "abbr": false,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "GigabitEthernet1/0/8",
+   "where": "configure terminal → interface GigabitEthernet1/0/8",
+   "port": 8,
+   "form": "A",
+   "abbr": false,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "CLI_IN",
+   "raw": "g1/8",
+   "where": "configure terminal → interface g1/8",
+   "port": 8,
+   "form": "B",
+   "abbr": true,
+   "extra": {
+    "accepted": true
+   }
+  },
+  {
+   "ctx": "LAB",
+   "raw": "Gi1/1",
+   "where": "步骤 1",
+   "port": 1,
+   "form": "B",
+   "abbr": true,
+   "extra": {
+    "nameif": "outside"
+   }
+  },
+  {
+   "ctx": "LAB",
+   "raw": "Gi1/2",
+   "where": "步骤 1",
+   "port": 2,
+   "form": "B",
+   "abbr": true,
+   "extra": {
+    "nameif": "inside"
+   }
+  },
+  {
+   "ctx": "LAB",
+   "raw": "Gi1/3",
+   "where": "步骤 1",
+   "port": 3,
+   "form": "B",
+   "abbr": true,
+   "extra": {
+    "nameif": "dmz"
+   }
+  },
+  {
+   "ctx": "LAB",
+   "raw": "GigabitEthernet1/0/2",
+   "where": "实验拓扑连线（引擎）",
+   "port": 2,
+   "form": "A",
+   "abbr": false,
+   "extra": {
+    "peer": "PC1"
+   }
+  },
+  {
+   "ctx": "LAB",
+   "raw": "GigabitEthernet1/0/3",
+   "where": "实验拓扑连线（引擎）",
+   "port": 3,
+   "form": "A",
+   "abbr": false,
+   "extra": {
+    "peer": "WEB"
+   }
+  },
+  {
+   "ctx": "LAB",
+   "raw": "GigabitEthernet1/0/1",
+   "where": "实验拓扑连线（引擎）",
+   "port": 1,
+   "form": "A",
+   "abbr": false,
+   "extra": {
+    "peer": "NET"
+   }
+  },
+  {
+   "ctx": "LAB",
+   "raw": "g1/1",
+   "where": "成品配置第 4 条",
+   "port": 1,
+   "form": "B",
+   "abbr": true,
+   "extra": {
+    "nameif": "outside"
+   }
+  },
+  {
+   "ctx": "LAB",
+   "raw": "g1/2",
+   "where": "成品配置第 8 条",
+   "port": 2,
+   "form": "B",
+   "abbr": true,
+   "extra": {
+    "nameif": "inside"
+   }
+  },
+  {
+   "ctx": "LAB",
+   "raw": "g1/3",
+   "where": "成品配置第 12 条",
+   "port": 3,
+   "form": "B",
+   "abbr": true,
+   "extra": {
+    "nameif": "dmz"
+   }
+  },
+  {
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/0/2",
+   "where": "@cable（第 12 行）",
+   "port": 2,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/0/3",
+   "where": "@cable（第 13 行）",
+   "port": 3,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/0/1",
+   "where": "@cable（第 14 行）",
+   "port": 1,
+   "form": "A",
+   "abbr": false
+  },
+  {
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/1",
+   "where": "ASA 设备段 interface（第 32 行）",
+   "port": 1,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/2",
+   "where": "ASA 设备段 interface（第 38 行）",
+   "port": 2,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/3",
+   "where": "ASA 设备段 interface（第 44 行）",
+   "port": 3,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/4",
+   "where": "ASA 设备段 interface（第 50 行）",
+   "port": 4,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/5",
+   "where": "ASA 设备段 interface（第 56 行）",
+   "port": 5,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/6",
+   "where": "ASA 设备段 interface（第 62 行）",
+   "port": 6,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/7",
+   "where": "ASA 设备段 interface（第 68 行）",
+   "port": 7,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "EXPORT",
+   "raw": "GigabitEthernet1/8",
+   "where": "ASA 设备段 interface（第 74 行）",
+   "port": 8,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "CLI_NAMEIF",
+   "raw": "GigabitEthernet1/1",
+   "where": "show nameif 第 2 行",
+   "port": 1,
+   "form": "B",
+   "abbr": false,
+   "extra": {
+    "nameif": "outside",
+    "security": 0
+   }
+  },
+  {
+   "ctx": "CLI_NAMEIF",
+   "raw": "GigabitEthernet1/2",
+   "where": "show nameif 第 3 行",
+   "port": 2,
+   "form": "B",
+   "abbr": false,
+   "extra": {
+    "nameif": "inside",
+    "security": 100
+   }
+  },
+  {
+   "ctx": "CLI_NAMEIF",
+   "raw": "GigabitEthernet1/3",
+   "where": "show nameif 第 4 行",
+   "port": 3,
+   "form": "B",
+   "abbr": false,
+   "extra": {
+    "nameif": "dmz",
+    "security": 50
+   }
+  },
+  {
+   "ctx": "IMPORT",
+   "raw": "GigabitEthernet1/2",
+   "where": "@cable 改成两段式后导入",
+   "port": 2,
+   "form": "B",
+   "abbr": false,
+   "extra": {
+    "restored": 0,
+    "warnings": [
+     "PC1 Ethernet0/0/0 ↔ ASA GigabitEthernet1/2：端口不存在",
+     "WEB Ethernet0/0/0 ↔ ASA GigabitEthernet1/3：端口不存在",
+     "NET Ethernet0/0/0 ↔ ASA GigabitEthernet1/1：端口不存在"
+    ]
+   }
+  },
+  {
+   "ctx": "IMPORT",
+   "raw": "GigabitEthernet1/3",
+   "where": "@cable 改成两段式后导入",
+   "port": 3,
+   "form": "B",
+   "abbr": false,
+   "extra": {
+    "restored": 0,
+    "warnings": [
+     "PC1 Ethernet0/0/0 ↔ ASA GigabitEthernet1/2：端口不存在",
+     "WEB Ethernet0/0/0 ↔ ASA GigabitEthernet1/3：端口不存在",
+     "NET Ethernet0/0/0 ↔ ASA GigabitEthernet1/1：端口不存在"
+    ]
+   }
+  },
+  {
+   "ctx": "IMPORT",
+   "raw": "GigabitEthernet1/1",
+   "where": "@cable 改成两段式后导入",
+   "port": 1,
+   "form": "B",
+   "abbr": false,
+   "extra": {
+    "restored": 0,
+    "warnings": [
+     "PC1 Ethernet0/0/0 ↔ ASA GigabitEthernet1/2：端口不存在",
+     "WEB Ethernet0/0/0 ↔ ASA GigabitEthernet1/3：端口不存在",
+     "NET Ethernet0/0/0 ↔ ASA GigabitEthernet1/1：端口不存在"
+    ]
+   }
+  },
+  {
+   "ctx": "IMPORT",
+   "raw": "GigabitEthernet1/0/2",
+   "where": "@cable 原样（三段式）导入",
+   "port": 2,
+   "form": "A",
+   "abbr": false,
+   "extra": {
+    "restored": 3
+   }
+  },
+  {
+   "ctx": "IMPORT",
+   "raw": "GigabitEthernet1/0/3",
+   "where": "@cable 原样（三段式）导入",
+   "port": 3,
+   "form": "A",
+   "abbr": false,
+   "extra": {
+    "restored": 3
+   }
+  },
+  {
+   "ctx": "IMPORT",
+   "raw": "GigabitEthernet1/0/1",
+   "where": "@cable 原样（三段式）导入",
+   "port": 1,
+   "form": "A",
+   "abbr": false,
+   "extra": {
+    "restored": 3
+   }
+  },
+  {
+   "ctx": "SRC",
+   "raw": "GigabitEthernet1/1",
+   "where": "cmdlib_cisco.js:285",
+   "port": 1,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "SRC",
+   "raw": "GigabitEthernet1/2",
+   "where": "cmdlib_cisco.js:285",
+   "port": 2,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "SRC",
+   "raw": "GigabitEthernet1/1",
+   "where": "hark_cisco.js:33",
+   "port": 1,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "SRC",
+   "raw": "GigabitEthernet1/1",
+   "where": "hark_cisco.js:611",
+   "port": 1,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "SRC",
+   "raw": "Gi1/1",
+   "where": "labs_cisco.js:82",
+   "port": 1,
+   "form": "B",
+   "abbr": true
+  },
+  {
+   "ctx": "SRC",
+   "raw": "Gi1/2",
+   "where": "labs_cisco.js:82",
+   "port": 2,
+   "form": "B",
+   "abbr": true
+  },
+  {
+   "ctx": "SRC",
+   "raw": "Gi1/3",
+   "where": "labs_cisco.js:82",
+   "port": 3,
+   "form": "B",
+   "abbr": true
+  },
+  {
+   "ctx": "SRC",
+   "raw": "g1/1",
+   "where": "labs_cisco.js:129",
+   "port": 1,
+   "form": "B",
+   "abbr": true
+  },
+  {
+   "ctx": "SRC",
+   "raw": "g1/2",
+   "where": "labs_cisco.js:129",
+   "port": 2,
+   "form": "B",
+   "abbr": true
+  },
+  {
+   "ctx": "SRC",
+   "raw": "g1/3",
+   "where": "labs_cisco.js:130",
+   "port": 3,
+   "form": "B",
+   "abbr": true
+  },
+  {
+   "ctx": "SRC",
+   "raw": "GigabitEthernet1/1",
+   "where": "nex_cli/test/repo_lib/cmdlib_cisco.js:281",
+   "port": 1,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "SRC",
+   "raw": "GigabitEthernet1/2",
+   "where": "nex_cli/test/repo_lib/cmdlib_cisco.js:281",
+   "port": 2,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "SRC",
+   "raw": "GigabitEthernet1/1",
+   "where": "test/cmd_ext.js:39",
+   "port": 1,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "SRC",
+   "raw": "GigabitEthernet1/1",
+   "where": "test/cmd_ext.js:124",
+   "port": 1,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "SRC",
+   "raw": "GigabitEthernet1/2",
+   "where": "test/cmd_ext.js:124",
+   "port": 2,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "SRC",
+   "raw": "GigabitEthernet1/1",
+   "where": "test/cmd_gap.js:39",
+   "port": 1,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "SRC",
+   "raw": "GigabitEthernet1/1",
+   "where": "test/cmd_gap.js:164",
+   "port": 1,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "SRC",
+   "raw": "GigabitEthernet1/2",
+   "where": "test/cmd_gap.js:164",
+   "port": 2,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "SRC",
+   "raw": "GigabitEthernet1/2",
+   "where": "test/r8_selfcheck.js:22",
+   "port": 2,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "SRC",
+   "raw": "GigabitEthernet1/1",
+   "where": "test/r8_selfcheck.js:33",
+   "port": 1,
+   "form": "B",
+   "abbr": false
+  },
+  {
+   "ctx": "SRC",
+   "raw": "GigabitEthernet1/2",
+   "where": "test/r9_reboot.js:60",
+   "port": 2,
+   "form": "B",
+   "abbr": false
+  }
+ ],
+ "notes": []
+}

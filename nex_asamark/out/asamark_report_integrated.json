@@ -1,0 +1,671 @@
+{
+ "target": "/workspace/work/intg_all8.html",
+ "checksum": {
+  "a": "3f1c9a2b7d04e5c19a6b2f8011d3c7e4",
+  "b": "3f1c9a2b7d04e5c19a6b2f8011d3c7e4",
+  "same": true
+ },
+ "live": [
+  {
+   "label": "ASA5506 show running-config（新设备）",
+   "family": "asa",
+   "status": "warn",
+   "version": {
+    "status": "ok",
+    "value": "9.16(4)",
+    "parts": {
+     "major": 9,
+     "minor": 16,
+     "maint": 4,
+     "suffix": "",
+     "mode": ""
+    }
+   },
+   "saved": "present",
+   "checksum": "present",
+   "rows": [
+    {
+     "order": 1,
+     "line": 1,
+     "type": "asa.saved",
+     "value": "Saved",
+     "raw": ": Saved"
+    },
+    {
+     "order": 2,
+     "line": 3,
+     "type": "asa.serial",
+     "value": "JAD2147ABCD（模拟）",
+     "raw": ": Serial Number: JAD2147ABCD（模拟）"
+    },
+    {
+     "order": 3,
+     "line": 4,
+     "type": "asa.hardware",
+     "value": "ASA5506, 4096 MB RAM, CPU Atom C2000 series 1250 MHz, 1 CPU (4 cores)",
+     "raw": ": Hardware:   ASA5506, 4096 MB RAM, CPU Atom C2000 series 1250 MHz, 1 CPU (4 cores)"
+    },
+    {
+     "order": 4,
+     "line": 6,
+     "type": "asa.version",
+     "value": "9.16(4)",
+     "raw": "ASA Version 9.16(4)"
+    },
+    {
+     "order": 5,
+     "line": 84,
+     "type": "asa.checksum",
+     "value": "3f1c9a2b7d04e5c19a6b2f8011d3c7e4",
+     "raw": "Cryptochecksum:3f1c9a2b7d04e5c19a6b2f8011d3c7e4"
+    },
+    {
+     "order": 6,
+     "line": 85,
+     "type": "asa.end",
+     "value": "end",
+     "raw": ": end"
+    }
+   ],
+   "issues": [
+    {
+     "code": "POSITION",
+     "severity": "warn",
+     "msg": "asa.end 应在最后一行（现在第 85 行，之后还有内容）",
+     "lines": [
+      85
+     ]
+    },
+    {
+     "code": "SIMULATED",
+     "severity": "info",
+     "msg": "序列号标注为模拟值：JAD2147ABCD（模拟）",
+     "lines": [
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "label": "ASA5506 write memory 回显",
+   "family": "asa",
+   "status": "warn",
+   "version": {
+    "status": "missing",
+    "value": null
+   },
+   "saved": "missing",
+   "checksum": "present",
+   "rows": [
+    {
+     "order": 1,
+     "line": 1,
+     "type": "ios.building",
+     "value": "Building configuration",
+     "raw": "Building configuration..."
+    },
+    {
+     "order": 2,
+     "line": 2,
+     "type": "asa.checksum",
+     "value": "3f1c9a2b7d04e5c19a6b2f8011d3c7e4",
+     "raw": "Cryptochecksum: 3f1c9a2b 7d04e5c1 9a6b2f80 11d3c7e4"
+    }
+   ],
+   "issues": [
+    {
+     "code": "MISSING",
+     "severity": "warn",
+     "msg": "缺少 asa.saved",
+     "lines": []
+    },
+    {
+     "code": "MISSING",
+     "severity": "warn",
+     "msg": "缺少 asa.version（版本记为 missing，不推断）",
+     "lines": []
+    },
+    {
+     "code": "MISSING",
+     "severity": "warn",
+     "msg": "缺少 asa.end",
+     "lines": []
+    }
+   ]
+  },
+  {
+   "label": "ASA5506 show running-config（改名并保存后）",
+   "family": "asa",
+   "status": "warn",
+   "version": {
+    "status": "ok",
+    "value": "9.16(4)",
+    "parts": {
+     "major": 9,
+     "minor": 16,
+     "maint": 4,
+     "suffix": "",
+     "mode": ""
+    }
+   },
+   "saved": "present",
+   "checksum": "present",
+   "rows": [
+    {
+     "order": 1,
+     "line": 1,
+     "type": "asa.saved",
+     "value": "Saved",
+     "raw": ": Saved"
+    },
+    {
+     "order": 2,
+     "line": 3,
+     "type": "asa.serial",
+     "value": "JAD2147ABCD（模拟）",
+     "raw": ": Serial Number: JAD2147ABCD（模拟）"
+    },
+    {
+     "order": 3,
+     "line": 4,
+     "type": "asa.hardware",
+     "value": "ASA5506, 4096 MB RAM, CPU Atom C2000 series 1250 MHz, 1 CPU (4 cores)",
+     "raw": ": Hardware:   ASA5506, 4096 MB RAM, CPU Atom C2000 series 1250 MHz, 1 CPU (4 cores)"
+    },
+    {
+     "order": 4,
+     "line": 6,
+     "type": "asa.version",
+     "value": "9.16(4)",
+     "raw": "ASA Version 9.16(4)"
+    },
+    {
+     "order": 5,
+     "line": 84,
+     "type": "asa.checksum",
+     "value": "3f1c9a2b7d04e5c19a6b2f8011d3c7e4",
+     "raw": "Cryptochecksum:3f1c9a2b7d04e5c19a6b2f8011d3c7e4"
+    },
+    {
+     "order": 6,
+     "line": 85,
+     "type": "asa.end",
+     "value": "end",
+     "raw": ": end"
+    }
+   ],
+   "issues": [
+    {
+     "code": "POSITION",
+     "severity": "warn",
+     "msg": "asa.end 应在最后一行（现在第 85 行，之后还有内容）",
+     "lines": [
+      85
+     ]
+    },
+    {
+     "code": "SIMULATED",
+     "severity": "info",
+     "msg": "序列号标注为模拟值：JAD2147ABCD（模拟）",
+     "lines": [
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "label": "ISR4331 show running-config",
+   "family": "ios",
+   "status": "warn",
+   "version": {
+    "status": "ok",
+    "value": "17.9"
+   },
+   "saved": "n/a",
+   "checksum": "n/a",
+   "rows": [
+    {
+     "order": 1,
+     "line": 1,
+     "type": "ios.building",
+     "value": "Building configuration",
+     "raw": "Building configuration..."
+    },
+    {
+     "order": 2,
+     "line": 3,
+     "type": "ios.current",
+     "value": "736 bytes",
+     "raw": "Current configuration : 736 bytes"
+    },
+    {
+     "order": 3,
+     "line": 5,
+     "type": "ios.version",
+     "value": "17.9",
+     "raw": "version 17.9"
+    },
+    {
+     "order": 4,
+     "line": 12,
+     "type": "boot.start",
+     "value": "start",
+     "raw": "boot-start-marker"
+    },
+    {
+     "order": 5,
+     "line": 13,
+     "type": "boot.end",
+     "value": "end",
+     "raw": "boot-end-marker"
+    },
+    {
+     "order": 6,
+     "line": 56,
+     "type": "ios.end",
+     "value": "end",
+     "raw": "end"
+    }
+   ],
+   "issues": [
+    {
+     "code": "POSITION",
+     "severity": "warn",
+     "msg": "ios.end 应在最后一行（现在第 56 行，之后还有内容）",
+     "lines": [
+      56
+     ]
+    }
+   ]
+  },
+  {
+   "label": "C9300 show running-config",
+   "family": "ios",
+   "status": "warn",
+   "version": {
+    "status": "ok",
+    "value": "17.9"
+   },
+   "saved": "n/a",
+   "checksum": "n/a",
+   "rows": [
+    {
+     "order": 1,
+     "line": 1,
+     "type": "ios.building",
+     "value": "Building configuration",
+     "raw": "Building configuration..."
+    },
+    {
+     "order": 2,
+     "line": 3,
+     "type": "ios.current",
+     "value": "1371 bytes",
+     "raw": "Current configuration : 1371 bytes"
+    },
+    {
+     "order": 3,
+     "line": 5,
+     "type": "ios.version",
+     "value": "17.9",
+     "raw": "version 17.9"
+    },
+    {
+     "order": 4,
+     "line": 11,
+     "type": "boot.start",
+     "value": "start",
+     "raw": "boot-start-marker"
+    },
+    {
+     "order": 5,
+     "line": 12,
+     "type": "boot.end",
+     "value": "end",
+     "raw": "boot-end-marker"
+    },
+    {
+     "order": 6,
+     "line": 94,
+     "type": "ios.end",
+     "value": "end",
+     "raw": "end"
+    }
+   ],
+   "issues": [
+    {
+     "code": "POSITION",
+     "severity": "warn",
+     "msg": "ios.end 应在最后一行（现在第 94 行，之后还有内容）",
+     "lines": [
+      94
+     ]
+    }
+   ]
+  },
+  {
+   "label": "AR6121（华为）display current-configuration（不在 ASA / IOS 范围，看是否误判）",
+   "family": "unknown",
+   "status": "unknown",
+   "version": {
+    "status": "unknown",
+    "value": null
+   },
+   "saved": "unknown",
+   "checksum": "unknown",
+   "rows": [],
+   "issues": [
+    {
+     "code": "NO_MARKERS",
+     "severity": "info",
+     "msg": "没有任何保存 / 版本标记；家族与版本 unknown，不推断",
+     "lines": []
+    }
+   ]
+  }
+ ],
+ "file": [
+  {
+   "name": null,
+   "model": null,
+   "family": "unknown",
+   "status": "unknown",
+   "version": {
+    "status": "unknown",
+    "value": null
+   },
+   "markers": 0,
+   "issues": [
+    "NO_MARKERS"
+   ]
+  },
+  {
+   "name": "FW1",
+   "model": "ASA5506-X",
+   "family": "asa",
+   "status": "ok",
+   "version": {
+    "status": "ok",
+    "value": "9.16(4)",
+    "parts": {
+     "major": 9,
+     "minor": 16,
+     "maint": 4,
+     "suffix": "",
+     "mode": ""
+    }
+   },
+   "markers": 6,
+   "issues": [
+    "SIMULATED"
+   ]
+  },
+  {
+   "name": "Router",
+   "model": "ISR4331/K9",
+   "family": "ios",
+   "status": "ok",
+   "version": {
+    "status": "ok",
+    "value": "17.9"
+   },
+   "markers": 6,
+   "issues": []
+  },
+  {
+   "name": "Switch",
+   "model": "C9300-24T",
+   "family": "ios",
+   "status": "ok",
+   "version": {
+    "status": "ok",
+    "value": "17.9"
+   },
+   "markers": 6,
+   "issues": []
+  },
+  {
+   "name": "Router",
+   "model": "AR6121E",
+   "family": "unknown",
+   "status": "unknown",
+   "version": {
+    "status": "unknown",
+    "value": null
+   },
+   "markers": 0,
+   "issues": [
+    "NO_MARKERS"
+   ]
+  }
+ ],
+ "compare": [
+  {
+   "id": "A1",
+   "desc": "ASA 齐全（模拟器写法）",
+   "oldVendor": "asa",
+   "oldIssues": [],
+   "newCodes": [
+    "SIMULATED"
+   ],
+   "newVersion": "ok 9.16(4)"
+  },
+  {
+   "id": "A2",
+   "desc": "没有任何标记（只有配置行）",
+   "oldVendor": "vrp",
+   "oldIssues": [
+    "开头应为 #",
+    "最后一行应为 return",
+    "缺 sysname"
+   ],
+   "newCodes": [
+    "NO_MARKERS"
+   ],
+   "newVersion": "unknown"
+  },
+  {
+   "id": "A3",
+   "desc": "缺 ASA Version 行",
+   "oldVendor": "asa",
+   "oldIssues": [],
+   "newCodes": [
+    "MISSING",
+    "SIMULATED"
+   ],
+   "newVersion": "missing"
+  },
+  {
+   "id": "A4",
+   "desc": "缺 : Saved 与 Cryptochecksum",
+   "oldVendor": "asa",
+   "oldIssues": [
+    "开头应为 : Saved"
+   ],
+   "newCodes": [
+    "MISSING",
+    "SIMULATED"
+   ],
+   "newVersion": "ok 9.16(4)"
+  },
+  {
+   "id": "A5",
+   "desc": "ASA Version 重复两次（值相同）",
+   "oldVendor": "asa",
+   "oldIssues": [],
+   "newCodes": [
+    "DUPLICATE",
+    "SIMULATED"
+   ],
+   "newVersion": "ok 9.16(4)"
+  },
+  {
+   "id": "A6",
+   "desc": "ASA Version 两次且不同（冲突）",
+   "oldVendor": "asa",
+   "oldIssues": [],
+   "newCodes": [
+    "CONFLICT",
+    "SIMULATED"
+   ],
+   "newVersion": "conflict"
+  },
+  {
+   "id": "A7",
+   "desc": "两个不同的 Cryptochecksum",
+   "oldVendor": "asa",
+   "oldIssues": [],
+   "newCodes": [
+    "CONFLICT",
+    "SIMULATED"
+   ],
+   "newVersion": "ok 9.16(4)"
+  },
+  {
+   "id": "A8",
+   "desc": "畸形：版本号没数字、校验和位数不对、:Saved 少空格",
+   "oldVendor": "asa",
+   "oldIssues": [
+    "开头应为 : Saved"
+   ],
+   "newCodes": [
+    "MISSING",
+    "MALFORMED"
+   ],
+   "newVersion": "malformed"
+  },
+  {
+   "id": "A9",
+   "desc": "畸形：版本号写成 9.16.4（不是 9.16(4)）",
+   "oldVendor": "asa",
+   "oldIssues": [],
+   "newCodes": [
+    "MISSING",
+    "MALFORMED"
+   ],
+   "newVersion": "malformed"
+  },
+  {
+   "id": "A10",
+   "desc": "顺序：Cryptochecksum 跑到 ASA Version 前面；: Saved 不在第一行",
+   "oldVendor": "asa",
+   "oldIssues": [
+    "开头应为 : Saved"
+   ],
+   "newCodes": [
+    "ORDER",
+    "POSITION"
+   ],
+   "newVersion": "ok 9.16(4)"
+  },
+  {
+   "id": "A11",
+   "desc": ": end 后面还有内容",
+   "oldVendor": "asa",
+   "oldIssues": [
+    "最后一行应为 : end"
+   ],
+   "newCodes": [
+    "POSITION",
+    "SIMULATED"
+   ],
+   "newVersion": "ok 9.16(4)"
+  },
+  {
+   "id": "A12",
+   "desc": "write memory 回显（校验和 4 组带空格）",
+   "oldVendor": "ios",
+   "oldIssues": [
+    "最后一行应为 end"
+   ],
+   "newCodes": [
+    "MISSING"
+   ],
+   "newVersion": "missing"
+  },
+  {
+   "id": "A13",
+   "desc": "上下文没出现过的标记：PIX / FWSM 版本、asdm image、: Written",
+   "oldVendor": "asa",
+   "oldIssues": [],
+   "newCodes": [
+    "MISSING",
+    "UNRECOGNIZED"
+   ],
+   "newVersion": "missing"
+  },
+  {
+   "id": "A14",
+   "desc": "家族冲突：ASA 标记里混进 IOS 的 version / Building configuration",
+   "oldVendor": "asa",
+   "oldIssues": [],
+   "newCodes": [
+    "FAMILY_CONFLICT",
+    "MISSING",
+    "SIMULATED"
+   ],
+   "newVersion": "unknown"
+  },
+  {
+   "id": "I1",
+   "desc": "IOS 齐全（含 boot 标记；router rip 下的缩进 version 2 不算）",
+   "oldVendor": "ios",
+   "oldIssues": [],
+   "newCodes": [],
+   "newVersion": "ok 17.9"
+  },
+  {
+   "id": "I2",
+   "desc": "boot-start-marker 没有 boot-end-marker",
+   "oldVendor": "ios",
+   "oldIssues": [],
+   "newCodes": [
+    "UNPAIRED"
+   ],
+   "newVersion": "ok 17.9"
+  },
+  {
+   "id": "I3",
+   "desc": "boot system 写在 boot 标记块外（upgrade_judge 的写法）",
+   "oldVendor": "ios",
+   "oldIssues": [],
+   "newCodes": [
+    "ORDER",
+    "OUTSIDE_BOOT_BLOCK"
+   ],
+   "newVersion": "ok 17.9"
+  },
+  {
+   "id": "I4",
+   "desc": "IOS 两个不同的 version 行",
+   "oldVendor": "ios",
+   "oldIssues": [],
+   "newCodes": [
+    "CONFLICT"
+   ],
+   "newVersion": "conflict"
+  },
+  {
+   "id": "I5",
+   "desc": "只有 boot 标记和 end（判断不出家族）",
+   "oldVendor": "vrp",
+   "oldIssues": [
+    "开头应为 #",
+    "最后一行应为 return",
+    "缺 sysname"
+   ],
+   "newCodes": [
+    "NO_MARKERS"
+   ],
+   "newVersion": "unknown"
+  },
+  {
+   "id": "I6",
+   "desc": "Last configuration change / NVRAM 行原样保留",
+   "oldVendor": "ios",
+   "oldIssues": [],
+   "newCodes": [],
+   "newVersion": "ok 17.9"
+  }
+ ]
+}
