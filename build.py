@@ -1,7 +1,8 @@
 """网络设备模拟器单文件构建器。
 
 从根目录 VERSION 读取唯一版本号，组装 engine/shell.html 并输出到 dist/。
-任何缺失的依赖模块都会导致构建失败，避免静默生成不完整页面。
+任何缺失的依赖模块都会导致构建失败，避免静默生成不完整页面；
+唯一例外是现网数据 topo_dgfj.js（不进公开仓库），缺失时跳过。
 """
 from __future__ import annotations
 
@@ -12,6 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 VERSION_RE = re.compile(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?")
+# 现网数据不进公开仓库：缺这些模块时跳过，其余依赖缺失仍然报错。
+OPTIONAL_MODULES = {"topo_dgfj.js"}
 
 
 def read_text(path: Path) -> str:
@@ -68,6 +71,9 @@ def build_page(project_root: Path = ROOT, output: Path | None = None) -> Path:
 
     def module(match: re.Match[str]) -> str:
         rel, title = [part.strip() for part in match.group(1).split("|", 1)]
+        if rel in OPTIONAL_MODULES and not (project_root / rel).is_file():
+            print(f"跳过（文件不在）：{rel}")
+            return ""
         path = required_path(project_root, rel)
         return f"<script>\n/* ===== {title}（{rel}） · Copyright (c) 2026 MQ ===== */\n{read_text(path)}\n</script>\n"
 
