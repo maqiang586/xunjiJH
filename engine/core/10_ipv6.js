@@ -22,8 +22,10 @@
       const v4 = t.slice(idx + 1);
       const q = v4.split('.');
       if (q.length !== 4) return null;
-      const oct = q.map((x) => parseInt(x, 10));
-      if (oct.some((x) => isNaN(x) || x < 0 || x > 255)) return null;
+      // parseInt("1a", 10) 接受前缀 1，导致非法 IPv4 后缀与合法地址碰撞。
+      if (q.some((x) => !/^\d{1,3}$/.test(x))) return null;
+      const oct = q.map((x) => Number(x));
+      if (oct.some((x) => x < 0 || x > 255)) return null;
       t = t.slice(0, idx + 1) + ((oct[0] << 8) | oct[1]).toString(16) + ':' + ((oct[2] << 8) | oct[3]).toString(16);
     }
     const dbl = t.indexOf('::');

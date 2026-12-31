@@ -15,7 +15,7 @@
  * 命令来源（都可选，有就用）：
  *   CMDLIB.vrp（华为，xunjiJH 的 cmdlib_vrp.js）、CMDLIB.cisco（思科，cmdlib_cisco.js）、CMDLIB.cmds（cmdlib.js 交换机通用）、
  *   NEX_CLI.cmdlibH3C（本包 cmdlib_h3c.js），以及本文件里的 BASE（三家最常用的一小套，命令库都没加载时也能用）。
- * 规则（和真机一致）：关键字可缩写，唯一即可；完全相同的优先；undo / no 后面跟同视图任意命令前缀都算；
+ * 规则（和真机一致）：关键字可缩写，唯一即可；完全相同的优先；undo / no 否定命令也必须匹配完整语法；
  *   华为、H3C 的 display / ping / tracert / save 在任何视图都能用；思科配置模式下 do + 特权命令。
  */
 (function (root) {
@@ -378,6 +378,13 @@
     return { node: root0, words: words0, error: { kind: 'unrecognized', at: start, word: toks[start] || '' }, negate: negate };
   }
 
+  // 少数真机否定形式本身允许省略正向命令的参数（如 Cisco 接口视图的 no ip address）。
+  // 不能把任意 undo/no 前缀都当成完整命令，否则 `undo vlan` 会绕过 VLAN ID 校验。
+  function bareNegationEnd(ctx, w) {
+    return !!(w && w.negate && ctx.vendor === 'cisco' && viewKey(ctx.vendor, ctx.view) === 'if' &&
+      w.words.slice(1).join(' ').toLowerCase() === 'ip address');
+  }
+
   /* ---------------- 对外 ---------------- */
   function expand(line, ctx) {
     ensure(); ctx = normCtx(ctx);
@@ -385,7 +392,7 @@
     if (!sp.toks.length) return { ok: false, error: { kind: 'incomplete', pos: 0, word: '' } };
     var w = walk(ctx, sp.toks);
     if (w.error) return { ok: false, words: w.words, error: { kind: w.error.kind, pos: sp.pos[w.error.at], word: w.error.word, options: w.error.options || null, range: !!w.error.range, noIf: !!w.error.noIf } };
-    if (!w.node.end && !(w.negate && w.depth >= 1)) return { ok: false, words: w.words, error: { kind: 'incomplete', pos: String(line).replace(/\s+$/, '').length, word: '' } };
+    if (!w.node.end && !bareNegationEnd(ctx, w)) return { ok: false, words: w.words, error: { kind: 'incomplete', pos: String(line).replace(/\s+$/, '').length, word: '' } };
     return { ok: true, full: w.words.join(' '), words: w.words, desc: w.node.end ? w.node.end.desc : null, negate: !!w.negate };
   }
   function optionsAt(ctx, node, partial) {
@@ -405,7 +412,7 @@
         if (x.p.type === 'if' && ctx.dev) ifNames(ctx.dev, ctx.vendor).forEach(function (n) { items.push({ word: n, desc: '本机接口', value: true }); });
         if (x.p.type === 'vid' && ctx.dev && Array.isArray(ctx.dev.vlans)) ctx.dev.vlans.forEach(function (v) { items.push({ word: String(v), desc: '已建 VLAN', value: true }); });
       });
-      var cr = !!w.node.end || (w.negate && w.depth >= 1);
+      var cr = !!w.node.end || bareNegationEnd(ctx, w);
       if (cr) items.push({ word: '<cr>', desc: '' });
       return { ok: true, items: items, cr: cr };
     }

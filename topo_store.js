@@ -22,32 +22,137 @@
   function now() { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
   function uid() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
+  /* 导入的 JSON 会进入长期图库并恢复到 DOM；先限定格式、规模和关键结构，再存入图库。 */
+  var MAX_IMPORT_CHARS = 8 * 1024 * 1024, MAX_DEVICES = 256, MAX_PORTS = 512, MAX_CABLES = 2048;
+  var DEVICE_KEYS = ('id key model type vendor l2only hostname x y ports vlans vlanifs subifs routes acl aclBindings portGroups natAddrGroups natSessions dhcp ospf rip stp ipv6Enabled telnetServer sshServer aaa vty staticMac netconf savedConfig lastSaved logs services dnsRecords httpLogs os dnsZone fs zones securityPolicies fwSessions vrrp ipsec vlanMeta cli __vrp __evq __ipConflictWith __ok _mac arp bootAt bootFile cfgBoot cfgBootUsed cfgFiles cisco cmdHistory httpRoot nextBackup nextStartup ospfActiveIfaces ospfNeighbors ospfadj ripActiveIfaces ripAdvertisedIfaces ripNeighbors savedFile stpIsRoot stpState syslog xcfg loopbacks icmp').split(' ');
+  var PORT_KEYS = ('id name kind mode role speed shutdown vlan allowedVlans ip mask desc trunkId stpEdged bpduProtect portSec dhcpSelect dhcp gateway nat natServers ipv6 cableId dns dhcpRelay errDown duplex mtu mac optic').split(' ');
+  var CABLE_KEYS = ('id aDeviceId aPortId bDeviceId bPortId down fault netq').split(' ');
+  function plain(o) { return !!o && typeof o === 'object' && !Array.isArray(o) && Object.getPrototypeOf(o) === Object.prototype; }
+  function hasOnly(o, allowed) { return plain(o) && Object.keys(o).every(function (k) { return allowed.indexOf(k) >= 0; }); }
+  function safeTree(v, depth) {
+    if (depth > 24) return false;
+    if (v == null || typeof v === 'boolean') return true;
+    if (typeof v === 'number') return Number.isFinite(v);
+    if (typeof v === 'string') return v.length <= 1024 * 1024;
+    if (Array.isArray(v)) return v.length <= 20000 && v.every(function (x) { return safeTree(x, depth + 1); });
+    if (!plain(v)) return false;
+    var keys = Object.keys(v);
+    if (keys.length > 256) return false;
+    return keys.every(function (k) {
+      return k.length > 0 && k.length <= 128 && !/^(?:__proto__|prototype|constructor)$/i.test(k) && !/^on[a-z]/i.test(k) && safeTree(v[k], depth + 1);
+    });
+  }
+  function validId(v) { return typeof v === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(v); }
+  function validText(v, max, allowEmpty) { return typeof v === 'string' && v.length <= max && (allowEmpty || !!v.trim()); }
+  function validIp(v) { return v == null || (typeof v === 'string' && /^(?:\d{1,3}\.){3}\d{1,3}$/.test(v) && v.split('.').every(function (x) { return +x <= 255; })); }
+  function validIpv6Config(v) {
+    if (v == null) return true;
+    function address(s, optional) { return optional && s == null || (validText(s, 80, false) && /^[0-9a-f:.]+$/i.test(s) && s.indexOf(':') >= 0); }
+    return plain(v) && hasOnly(v, ['addr', 'prefix', 'gw']) && address(v.addr, false) && Number.isInteger(v.prefix) && v.prefix >= 0 && v.prefix <= 128 && address(v.gw, true);
+  }
+  function validCoord(v) { return v === undefined || (typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= 1000000); }
+  function validColor(v) { return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v); }
+  function validSnapshot(data) {
+    if (!hasOnly(data, ['devices', 'cables', 'labels', 'zones', 'seq', 'pan']) || !safeTree(data, 0)) return false;
+    if (!Array.isArray(data.devices) || data.devices.length < 1 || data.devices.length > MAX_DEVICES) return false;
+    var devIds = Object.create(null), portRefs = Object.create(null), cableRefs = Object.create(null);
+    for (var i = 0; i < data.devices.length; i++) {
+      var d = data.devices[i], tpl = d && NE.TEMPLATES && NE.TEMPLATES[d.key];
+      if (!hasOnly(d, DEVICE_KEYS) || !tpl || !validId(d.id) || devIds[d.id] || d.type !== tpl.type || d.vendor !== tpl.vendor || d.model !== tpl.model) return false;
+      if (!validText(d.hostname, 128, false) || !validCoord(d.x) || !validCoord(d.y) || !Array.isArray(d.ports) || !d.ports.length || d.ports.length > MAX_PORTS) return false;
+      if (d.__evq != null && (!Array.isArray(d.__evq) || d.__evq.length > 60 || !d.__evq.every(function (line) { return validText(line, 2048, true); }))) return false;
+      if (d.__ipConflictWith != null && !validText(d.__ipConflictWith, 96, true) || d.__ok != null && typeof d.__ok !== 'boolean') return false;
+      devIds[d.id] = true;
+      for (var j = 0; j < d.ports.length; j++) {
+        var p = d.ports[j];
+        if (!hasOnly(p, PORT_KEYS) || !validId(p.id) || portRefs[p.id] || !validText(p.name, 96, false) || !/^[A-Za-z0-9][A-Za-z0-9./-]{0,95}$/.test(p.name)) return false;
+        if (['RJ45', 'SFP', 'COMBO'].indexOf(p.kind) < 0 || ['access', 'trunk', 'hybrid', 'routed'].indexOf(p.mode) < 0) return false;
+        if (!validIp(p.ip) || (p.mask != null && (!Number.isInteger(p.mask) || p.mask < 0 || p.mask > 32))) return false;
+        if (p.dhcp != null && typeof p.dhcp !== 'boolean' || !validIp(p.gateway) || !validIpv6Config(p.ipv6)) return false;
+        if (p.cableId != null && !validId(p.cableId)) return false;
+        portRefs[p.id] = { deviceId: d.id, cableId: p.cableId };
+      }
+    }
+    if (!Array.isArray(data.cables) || data.cables.length > MAX_CABLES) return false;
+    for (var c = 0; c < data.cables.length; c++) {
+      var cb = data.cables[c], a = cb && portRefs[cb.aPortId], b = cb && portRefs[cb.bPortId];
+      if (!hasOnly(cb, CABLE_KEYS) || !validId(cb.id) || cableRefs[cb.id] || !validId(cb.aDeviceId) || !validId(cb.bDeviceId) || cb.aDeviceId === cb.bDeviceId) return false;
+      if (!a || !b || a.deviceId !== cb.aDeviceId || b.deviceId !== cb.bDeviceId || a.cableId !== cb.id || b.cableId !== cb.id) return false;
+      if (cb.netq != null && (!plain(cb.netq) || !hasOnly(cb.netq, ['delay', 'jitter', 'loss']) || Object.keys(cb.netq).some(function (k) { return typeof cb.netq[k] !== 'number' || !Number.isFinite(cb.netq[k]) || cb.netq[k] < 0 || cb.netq[k] > (k === 'loss' ? 100 : 10000); }))) return false;
+      if (cb.fault != null && typeof cb.fault !== 'string' && cb.fault !== true) return false;
+      if (cb.down != null && typeof cb.down !== 'boolean') return false;
+      cableRefs[cb.id] = true;
+    }
+    if (Object.keys(portRefs).some(function (id) { var p = portRefs[id]; return p.cableId != null && !cableRefs[p.cableId]; })) return false;
+    if (data.labels != null) {
+      if (!Array.isArray(data.labels) || data.labels.length > 1000 || !data.labels.every(function (l) { return hasOnly(l, ['id', 'x', 'y', 'text', 'color']) && validId(l.id) && validCoord(l.x) && validCoord(l.y) && validText(l.text, 4096, true) && validColor(l.color); })) return false;
+    }
+    if (data.zones != null) {
+      if (!Array.isArray(data.zones) || data.zones.length > 500 || !data.zones.every(function (z) { return hasOnly(z, ['id', 'x', 'y', 'w', 'h', 'name', 'color']) && validId(z.id) && [z.x, z.y, z.w, z.h].every(function (n) { return typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= 1000000; }) && z.w >= 80 && z.h >= 60 && validText(z.name, 128, true) && validColor(z.color); })) return false;
+    }
+    if (data.pan != null && (!hasOnly(data.pan, ['x', 'y', 's']) || !['x', 'y', 's'].every(function (k) { return typeof data.pan[k] === 'number' && Number.isFinite(data.pan[k]); }) || data.pan.s < 0.2 || data.pan.s > 2.6)) return false;
+    if (data.seq != null && (!plain(data.seq) || Object.keys(data.seq).length > 128 || Object.keys(data.seq).some(function (k) { return !/^[A-Za-z0-9_-]{1,32}$/.test(k) || !Number.isInteger(data.seq[k]) || data.seq[k] < 0; }))) return false;
+    return true;
+  }
+
   /* ======================= 存储 ======================= */
   var LIB = [], db = null, ready = false, readyFns = [];
   function sortLib() { LIB.sort(function (a, b) { return (b.order || 0) - (a.order || 0); }); }
-  function lsLoad() { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]') || []; } catch (e) { return []; } }
-  function lsSave() { if (db) return true; try { localStorage.setItem(LS_KEY, JSON.stringify(LIB)); return true; } catch (e) { UI.toast && UI.toast('浏览器存储满了：先导出几个拓扑再删掉', 'bad'); return false; } }
+  function lsLoadInfo() {
+    try {
+      var raw = localStorage.getItem(LS_KEY), data = JSON.parse(raw || '[]');
+      return { items: Array.isArray(data) ? data : [], valid: Array.isArray(data) };
+    } catch (e) { return { items: [], valid: false }; }
+  }
+  function lsLoad() { return lsLoadInfo().items; }
+  function lsSave(force) { if (db && !force) return true; try { localStorage.setItem(LS_KEY, JSON.stringify(LIB)); return true; } catch (e) { UI.toast && UI.toast('浏览器存储满了：先导出几个拓扑再删掉', 'bad'); return false; } }
   // 写 IndexedDB：同一轮里的多次改动合并成一个事务（一次导入多个、批量保存时更快、更不容易在刷新时丢）
-  var queue = {}, qTimer = null;
+  var queue = Object.create(null), qTimer = null, flushing = false, queueSeq = 0, removeAfterCommit = Object.create(null);
+  function scheduleFlush(delay) { if (db && !qTimer) qTimer = setTimeout(flush, delay || 0); }
+  function removeCommittedSources() {
+    if (flushing || Object.keys(queue).length) return;
+    Object.keys(removeAfterCommit).forEach(function (key) { try { localStorage.removeItem(key); delete removeAfterCommit[key]; } catch (e) {} });
+  }
+  function deferRemoval(key) { removeAfterCommit[key] = true; removeCommittedSources(); }
+  function flushFailed(error) {
+    flushing = false;
+    // IndexedDB 事务未提交时保留 queue；同步写一份回退副本，重试留给下一次改动或 pagehide。
+    removeAfterCommit[LS_KEY] = true;
+    var saved = lsSave(true);
+    UI.toast && UI.toast(saved ? '拓扑暂存到浏览器本地缓存，IndexedDB 写入失败' : '拓扑保存失败：' + (error && error.message || '存储不可用'), 'bad');
+  }
   function flush() {
-    qTimer = null; if (!db) return;
+    qTimer = null; if (!db || flushing) return;
     var ids = Object.keys(queue); if (!ids.length) return;
+    var batch = Object.create(null), settled = false;
+    ids.forEach(function (id) { batch[id] = queue[id]; });
+    flushing = true;
     try {
       var tx = db.transaction(STORE, 'readwrite'), st = tx.objectStore(STORE);
-      ids.forEach(function (id) { var t = queue[id]; if (t === null) st.delete(id); else st.put(t); });
-      queue = {};
-      tx.onerror = function () { UI.toast && UI.toast('拓扑保存失败：' + (tx.error && tx.error.message), 'bad'); };
-    } catch (e) { UI.toast && UI.toast('拓扑保存失败：' + e.message, 'bad'); }
+      ids.forEach(function (id) { var item = batch[id]; if (item.value === null) st.delete(id); else st.put(item.value); });
+      tx.oncomplete = function () {
+        if (settled) return; settled = true; flushing = false;
+        ids.forEach(function (id) { if (queue[id] === batch[id]) delete queue[id]; });
+        if (Object.keys(queue).length) scheduleFlush(0); else removeCommittedSources();
+      };
+      tx.onabort = function () { if (!settled) { settled = true; flushFailed(tx.error); } };
+    } catch (e) { if (!settled) { settled = true; flushFailed(e); } }
   }
-  function put(t) { if (!db) return lsSave(); queue[t.id] = t; if (!qTimer) qTimer = setTimeout(flush, 0); return true; }
-  function del(id) { if (!db) return lsSave(); queue[id] = null; if (!qTimer) qTimer = setTimeout(flush, 0); return true; }
-  root.addEventListener('pagehide', function () { if (qTimer) { clearTimeout(qTimer); flush(); } });
+  function put(t) { if (!db) return lsSave(); queue[t.id] = { value: t, seq: ++queueSeq }; scheduleFlush(0); return true; }
+  function del(id) { if (!db) return lsSave(); queue[id] = { value: null, seq: ++queueSeq }; scheduleFlush(0); return true; }
+  root.addEventListener('pagehide', function () {
+    if (qTimer) clearTimeout(qTimer);
+    qTimer = null;
+    if (Object.keys(queue).length) { flush(); if (Object.keys(queue).length) { removeAfterCommit[LS_KEY] = true; lsSave(true); } }
+  });
   function migrateOld() {
     var old; try { old = JSON.parse(localStorage.getItem(OLD_KEY) || 'null'); } catch (e) { old = null; }
     if (!Array.isArray(old) || !old.length) return;
-    var base = Date.now();
-    old.forEach(function (t, i) { if (!LIB.some(function (x) { return x.id === t.id; })) { t.note = t.note || ''; t.order = base - i; LIB.push(t); put(t); } });
-    try { localStorage.removeItem(OLD_KEY); } catch (e) {}
+    var base = Date.now(), queued = false, ok = true;
+    old.forEach(function (t, i) { if (!LIB.some(function (x) { return x.id === t.id; })) { t.note = t.note || ''; t.order = base - i; LIB.push(t); if (db) { put(t); queued = true; } else if (!put(t)) ok = false; } });
+    if (db && queued) deferRemoval(OLD_KEY);
+    else if (db && !queued) { try { localStorage.removeItem(OLD_KEY); } catch (e) {} }
+    else if (!db && ok) { try { localStorage.removeItem(OLD_KEY); } catch (e) {} }
   }
   function boot() {
     var done = function () {
@@ -68,8 +173,14 @@
       all.onsuccess = function () {
         LIB = all.result || [];
         // localStorage 退回模式下存过的，也并进来
-        lsLoad().forEach(function (t) { if (!LIB.some(function (x) { return x.id === t.id; })) { LIB.push(t); put(t); } });
-        try { localStorage.removeItem(LS_KEY); } catch (e) {}
+        var fallbackInfo = lsLoadInfo(), merged = false;
+        fallbackInfo.items.forEach(function (t) {
+          var at = LIB.findIndex(function (x) { return x.id === t.id; });
+          if (at < 0) LIB.push(t); else LIB[at] = t;
+          put(t); merged = true;
+        });
+        if (merged) deferRemoval(LS_KEY);
+        else if (fallbackInfo.valid) { try { localStorage.removeItem(LS_KEY); } catch (e) {} }
         done();
       };
       all.onerror = function () { LIB = lsLoad(); db = null; done(); };
@@ -86,7 +197,12 @@
   }
 
   /** 当前画布的快照（和自动保存用同一份结构） */
-  function snapshot() { muted++; try { UI.persist(); } finally { muted--; } return localStorage.getItem(UI.LS_KEY) || ''; }
+  function snapshot() {
+    var ok = true;
+    muted++; try { ok = UI.persist() !== false; } catch (e) { ok = false; } finally { muted--; }
+    if (!ok) { UI.toast && UI.toast('画布写入浏览器存储失败，未使用旧快照保存', 'bad'); return null; }
+    try { return localStorage.getItem(UI.LS_KEY) || null; } catch (e) { UI.toast && UI.toast('无法读取刚写入的画布快照', 'bad'); return null; }
+  }
   function summary(data) {
     try { var o = JSON.parse(data); return { devices: (o.devices || []).length, cables: (o.cables || []).length }; } catch (e) { return { devices: 0, cables: 0 }; }
   }
@@ -104,20 +220,24 @@
 
   function saveCurrent(name, note) {
     if (!NE.Net.devices.length) { UI.toast('画布是空的，先搭点东西再保存', 'bad'); return null; }
-    var t = add(name || '未命名拓扑', snapshot(), note);
+    var data = snapshot(); if (data == null) return null;
+    var t = add(name || '未命名拓扑', data, note);
     if (t) setCurrent(t.id);
     return t;
   }
   function overwrite(id) {
     var t = get(id); if (!t) return;
-    t.data = snapshot(); var s = summary(t.data); t.devices = s.devices; t.cables = s.cables; t.time = now();
-    put(t); renderSide();
+    var data = snapshot(); if (data == null) return false;
+    t.data = data; var s = summary(t.data); t.devices = s.devices; t.cables = s.cables; t.time = now();
+    put(t); renderSide(); return true;
   }
   /** 新建：空画布 + 图库里一份新的空拓扑，设为当前 */
   function create(name) {
     var go = function () {
+      if (UI.current && !overwrite(UI.current)) return null;
       UI.clearAll();
-      var t = add(name || '新拓扑 ' + (LIB.length + 1), snapshot(), '');
+      var data = snapshot(); if (data == null) return null;
+      var t = add(name || '新拓扑 ' + (LIB.length + 1), data, '');
       if (t) { setCurrent(t.id); UI.toast('已新建：' + t.name + '（改动会自动存进图库）', 'good'); }
       return t;
     };
@@ -126,15 +246,31 @@
   function load(id) {
     var t = get(id);
     if (!t) return;
+    var snap;
+    try { snap = JSON.parse(t.data); } catch (e) { snap = null; }
+    if (!validSnapshot(snap)) { UI.toast('这份拓扑结构无效，未载入', 'bad'); return false; }
+    var previousRaw = null, previousCurrent = UI.current;
+    try {
+      if (UI.persist() === false) { UI.toast('当前画布无法保存，未打开另一份拓扑', 'bad'); return false; }
+      previousRaw = localStorage.getItem(UI.LS_KEY);
+    } catch (e) { UI.toast('无法保护当前画布，未打开另一份拓扑', 'bad'); return false; }
     UI.clearAll();
-    localStorage.setItem(UI.LS_KEY, t.data);
-    if (!UI.restore()) { UI.toast('这份拓扑读不出来', 'bad'); return; }
+    try { localStorage.setItem(UI.LS_KEY, t.data); }
+    catch (e) {
+      if (previousRaw != null) {
+        try { localStorage.setItem(UI.LS_KEY, previousRaw); } catch (restoreError) {}
+        if (UI.restore()) { NE.recomputeOspf && NE.recomputeOspf(); NE.recomputeRip && NE.recomputeRip(); NE.recomputeStp && NE.recomputeStp(); UI.render(); if (previousCurrent) setCurrent(previousCurrent); }
+      }
+      UI.toast('浏览器存储空间不足，未打开拓扑', 'bad'); return false;
+    }
+    if (!UI.restore()) { UI.toast('这份拓扑读不出来', 'bad'); return false; }
     NE.recomputeOspf && NE.recomputeOspf(); NE.recomputeRip && NE.recomputeRip(); NE.recomputeStp && NE.recomputeStp();
     muted++; try { UI.persist(); } finally { muted--; }
     UI.render();
     setTimeout(function () { UI.fitView && UI.fitView(); }, 60);
     setCurrent(t.id);
     UI.toast('已打开：' + t.name, 'good');
+    return true;
   }
   function rename(id, name) { var t = get(id); if (!t || !name) return; t.name = uniqName(name, id); put(t); renderSide(); }
   function setNote(id, note) { var t = get(id); if (!t) return; t.note = String(note || ''); put(t); renderSide(); }
@@ -148,9 +284,10 @@
   var rawPersist = UI.persist;
   UI.persist = function () {
     var r = rawPersist.apply(this, arguments);
+    if (r === false) return false;
     if (!muted && UI.current && ready) {
       clearTimeout(autoT);
-      autoT = setTimeout(function () { var t = get(UI.current); if (t) { var d = localStorage.getItem(UI.LS_KEY) || ''; if (d && d !== t.data) { t.data = d; var s = summary(d); t.devices = s.devices; t.cables = s.cables; t.time = now(); put(t); renderSide(); } } }, 400);
+      autoT = setTimeout(function () { var t = get(UI.current), d = ''; if (t) { try { d = localStorage.getItem(UI.LS_KEY) || ''; } catch (e) { return; } if (d && d !== t.data) { t.data = d; var s = summary(d); t.devices = s.devices; t.cables = s.cables; t.time = now(); put(t); renderSide(); } } }, 400);
     }
     return r;
   };
@@ -163,7 +300,8 @@
       var r = rawImportCfg.apply(this, arguments);
       setTimeout(function () {
         if (!NE.Net.devices.length) return;
-        var t = add((fname || '导入的配置').replace(/\.(txt|cfg|log|conf)$/i, ''), snapshot(), '从配置文本导入');
+        var data = snapshot(); if (data == null) return;
+        var t = add((fname || '导入的配置').replace(/\.(txt|cfg|log|conf)$/i, ''), data, '从配置文本导入');
         if (t) setCurrent(t.id);
       }, 50);
       return r;
@@ -184,20 +322,44 @@
   function exportAll() { if (!LIB.length) { UI.toast('图库里还没有拓扑', 'bad'); return; } download('我的拓扑（' + LIB.length + ' 个）.nettopo.json', pack(LIB)); }
   function exportCurrent(name) {
     if (!NE.Net.devices.length) { UI.toast('画布是空的', 'bad'); return; }
-    var d = snapshot(); download(fileName(name || '当前拓扑'), pack([{ name: name || '当前拓扑', note: '', time: now(), data: d }]));
+    var d = snapshot(); if (d == null) return;
+    download(fileName(name || '当前拓扑'), pack([{ name: name || '当前拓扑', note: '', time: now(), data: d }]));
   }
 
   /** 导入：拓扑文件加进图库；设备配置文本（华为/思科/H3C）导到画布并收进图库 */
   function importText(text, fname, quiet) {
+    text = String(text == null ? '' : text);
+    if (text.length > MAX_IMPORT_CHARS) { if (!quiet) UI.toast('导入文件超过大小限制', 'bad'); return null; }
     var obj = null;
     try { obj = JSON.parse(text); } catch (e) { obj = null; }
-    if (obj && (obj.format === 'nex-topo' || obj.topologies || obj.devices)) {
-      var items = obj.topologies || [{ name: (fname || '导入的拓扑').replace(/\.nettopo\.json$|\.json$/i, ''), data: obj }];
+    if (plain(obj) && (obj.format === 'nex-topo' || Object.prototype.hasOwnProperty.call(obj, 'topologies') || Object.prototype.hasOwnProperty.call(obj, 'devices'))) {
+      var items;
+      if (Object.prototype.hasOwnProperty.call(obj, 'topologies')) {
+        if (!hasOnly(obj, ['format', 'version', 'exported', 'topologies']) || obj.format !== 'nex-topo' || !Number.isInteger(obj.version) || obj.version < 1 || obj.version > 2 || !Array.isArray(obj.topologies) || obj.topologies.length > 100) {
+          if (!quiet) UI.toast('拓扑文件格式无效，未导入', 'bad'); return null;
+        }
+        items = obj.topologies;
+      } else {
+        items = [{ name: (fname || '导入的拓扑').replace(/\.nettopo\.json$|\.json$/i, ''), data: obj }];
+      }
+      if (!items.length) { if (!quiet) UI.toast('文件里没有可用的拓扑', 'bad'); return null; }
+      var prepared = [];
+      for (var ix = 0; ix < items.length; ix++) {
+        var it = items[ix];
+        if (!hasOnly(it, ['name', 'note', 'time', 'data']) || !validText(it.name, 128, false) || (it.note != null && !validText(it.note, 4096, true)) || (it.time != null && !validText(it.time, 40, true)) || it.data == null) {
+          if (!quiet) UI.toast('拓扑条目字段无效，未导入', 'bad'); return null;
+        }
+        var dataObj = it.data;
+        if (typeof dataObj === 'string') {
+          if (dataObj.length > MAX_IMPORT_CHARS) { if (!quiet) UI.toast('拓扑数据超过大小限制，未导入', 'bad'); return null; }
+          try { dataObj = JSON.parse(dataObj); } catch (e) { dataObj = null; }
+        }
+        if (!validSnapshot(dataObj)) { if (!quiet) UI.toast('拓扑数据结构无效，未导入', 'bad'); return null; }
+        prepared.push({ name: it.name, note: it.note || '', time: it.time, data: JSON.stringify(dataObj) });
+      }
       var added = [];
-      items.slice().reverse().forEach(function (it) {
-        var data = typeof it.data === 'string' ? it.data : JSON.stringify(it.data);
-        if (!summary(data).devices) return;
-        var t = add(it.name || '导入的拓扑', data, it.note || '', it.time); if (t) added.unshift(t);
+      prepared.slice().reverse().forEach(function (it) {
+        var t = add(it.name, it.data, it.note, it.time); if (t) added.unshift(t);
       });
       renderSide();
       if (!quiet) {
@@ -225,7 +387,7 @@
           var n0 = LIB.length, cfgs = [];
           texts.forEach(function (x) { if (importText(x.t, x.n, true) !== 'list' && !/^\s*[{[]/.test(x.t)) cfgs.push(x); });
           // 多个配置文本：逐个导到画布再存一份（每个文件一份拓扑）
-          cfgs.forEach(function (x) { UI.clearAll(); rawImportCfg.call(UI, x.t, x.n); if (NE.Net.devices.length) add(x.n.replace(/\.(txt|cfg|log|conf)$/i, ''), snapshot(), '从配置文本导入'); });
+          cfgs.forEach(function (x) { UI.clearAll(); rawImportCfg.call(UI, x.t, x.n); if (NE.Net.devices.length) { var data = snapshot(); if (data != null) add(x.n.replace(/\.(txt|cfg|log|conf)$/i, ''), data, '从配置文本导入'); } });
           renderSide();
           UI.toast('已导入 ' + (LIB.length - n0) + ' 个拓扑到图库', 'good');
           if (after) after();

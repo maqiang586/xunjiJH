@@ -19,6 +19,16 @@
      一次 fitView（典型：在面板开着的时候加载了新实验），那"展开前的视角"早就失效了，
      再去还原只会把刚摆好的新拓扑顶歪 —— 用代次把这种情况挡掉。 */
   let viewEpoch = 0;
+  const MAX_LOG_LINES = 5000;
+  const MAX_RENDER_LOG_LINES = 500;
+
+  function trimLogs(dev) {
+    if (dev.logs.length > MAX_LOG_LINES) dev.logs.splice(0, dev.logs.length - MAX_LOG_LINES);
+  }
+
+  function logSignature(line) {
+    return (line.c || '') + '\u0000' + String(line.t == null ? '' : line.t);
+  }
 
   function revealClipped() {
     const devs = E.Net.devices;
@@ -149,6 +159,8 @@
     if (!UI.tabs.length) {
       tabsEl.innerHTML = '';
       $('screen').innerHTML = '';
+      $('screen').__logDeviceId = null;
+      $('screen').__logRenderedCount = 0;
       return;
     }
     tabsEl.innerHTML =
@@ -220,9 +232,28 @@
         d.logs.push({ t: '提示：输入 ? 查看可用命令；双击其他设备可切换会话。', c: 'dim' });
       }
     }
-    screen.innerHTML = d.logs
-      .map((l) => `<div class="ln ${l.c || ''}">${esc(l.t)}</div>`)
-      .join('');
+    trimLogs(d);
+    const start = Math.max(0, d.logs.length - MAX_RENDER_LOG_LINES);
+    const sameSession = screen.__logDeviceId === d.id && screen.__logRenderedCount <= d.logs.length &&
+      screen.__logRenderedCount >= start && screen.children.length === screen.__logRenderedCount - screen.__logStart;
+    if (!sameSession) {
+      screen.innerHTML = d.logs.slice(start).map((l) => `<div class="ln ${esc(l.c || '')}">${esc(l.t)}</div>`).join('');
+    } else {
+      const oldCount = screen.__logRenderedCount;
+      if (oldCount > 0 && screen.__logLastSignature !== logSignature(d.logs[oldCount - 1])) {
+        const last = screen.children[oldCount - 1 - screen.__logStart];
+        if (last) { const l = d.logs[oldCount - 1]; last.className = 'ln ' + (l.c || ''); last.textContent = String(l.t == null ? '' : l.t); }
+      }
+      for (let i = oldCount; i < d.logs.length; i++) {
+        const l = d.logs[i], row = document.createElement('div');
+        row.className = 'ln ' + (l.c || ''); row.textContent = String(l.t == null ? '' : l.t); screen.appendChild(row);
+      }
+      while (screen.children.length > MAX_RENDER_LOG_LINES) screen.removeChild(screen.firstChild);
+    }
+    screen.__logDeviceId = d.id;
+    screen.__logRenderedCount = d.logs.length;
+    screen.__logStart = Math.max(0, d.logs.length - screen.children.length);
+    screen.__logLastSignature = d.logs.length ? logSignature(d.logs[d.logs.length - 1]) : '';
     screen.scrollTop = screen.scrollHeight;
     // 等待 y/n 或文件名输入时，真实 VRP 不显示提示符
     $('prompt').textContent = d.cli.pending ? '' : E.promptOf(d);
@@ -269,6 +300,7 @@
       const target = E.Net.devices.find((x) => x.id === res.remoteDevice);
       if (target) {
         target.logs.push({ t: `（来自 ${d.hostname} 的 Telnet 登录）`, c: 'hint' });
+        trimLogs(target);
         persist();
         toast(`已登录 ${target.hostname}`, 'good');
         openConsole(target);
@@ -276,12 +308,16 @@
       }
     }
     if (res.traffic) showTraffic(d, res.traffic);
-    E.recomputeOspf();
-    E.recomputeRip();
-    E.recomputeStp();
+    trimLogs(d);
+    const readOnlyView = /^(?:display|show)\b/i.test(String(line).trim()) && !res.traffic && !res.remoteDevice;
+    if (!readOnlyView) {
+      E.recomputeOspf();
+      E.recomputeRip();
+      E.recomputeStp();
+    }
     persist();
     renderConsole();
-    render();
+    if (!readOnlyView) render();
   }
 
   /** 高亮本次通信路径 */

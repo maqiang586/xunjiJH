@@ -47,7 +47,7 @@
         <div class="head">
           <div style="min-width:0">
             <div class="nm">${esc(d.hostname)}</div>
-            <div class="md">${d.model}</div>
+            <div class="md">${esc(d.model)}</div>
           </div>
           <span class="tag">${tagTxt}</span>
           <span class="x" title="删除设备">×</span>
@@ -76,7 +76,10 @@
         pe.className = 'port ' + portClass(d, p);
         if (p.cableId) pe.dataset.cable = p.cableId; // 悬停端口 → 高亮这条线并显示端口名
         pe.title = `${p.name}\n${portTitle(d, p)}`;
-        pe.innerHTML = `<span class="lab">${p.name.replace('GigabitEthernet', 'GE').replace('Ethernet', 'E')}</span>`;
+        const lab = document.createElement('span');
+        lab.className = 'lab';
+        lab.textContent = String(p.name || '').replace('GigabitEthernet', 'GE').replace('Ethernet', 'E');
+        pe.appendChild(lab);
         // 端口不参与卡片拖动，事件也不往卡片冒泡（否则点端口会顺手把卡片拖走）
         pe.addEventListener('pointerdown', (ev) => ev.stopPropagation());
         bindGestures(pe, {
@@ -249,6 +252,18 @@
     return rows.join('  |  ');
   }
 
+  function buildWireEndpointIndex(devices) {
+    const devicesById = new Map();
+    const portsByDevice = new Map();
+    for (const d of devices) {
+      if (!devicesById.has(d.id)) devicesById.set(d.id, d);
+      const byId = new Map();
+      d.ports.forEach((p, i) => { if (!byId.has(p.id)) byId.set(p.id, i); });
+      portsByDevice.set(d, byId);
+    }
+    return { devicesById, portsByDevice };
+  }
+
   /**
    * 画连线。每条线由三层组成：
    *   .wire      看得见的线（本身不可点，避免挡住设备卡片）
@@ -263,17 +278,19 @@
     const pairCount = {}, pairSeen = {};
     let topHtml = '';
     labBoxes = [];
+    // 本轮渲染只建一次索引；保留 find()/findIndex() 对重复 ID 返回首个对象的语义。
+    const { devicesById, portsByDevice } = buildWireEndpointIndex(E.Net.devices);
     for (const c of E.Net.cables) {
       const key = c.aDeviceId < c.bDeviceId ? c.aDeviceId + '|' + c.bDeviceId : c.bDeviceId + '|' + c.aDeviceId;
       pairCount[key] = (pairCount[key] || 0) + 1;
     }
     for (const c of E.Net.cables) {
-      const a = E.Net.getDevice(c.aDeviceId);
-      const b = E.Net.getDevice(c.bDeviceId);
+      const a = devicesById.get(c.aDeviceId);
+      const b = devicesById.get(c.bDeviceId);
       if (!a || !b) continue;
-      const ia = a.ports.findIndex((p) => p.id === c.aPortId);
-      const ib = b.ports.findIndex((p) => p.id === c.bPortId);
-      if (ia < 0 || ib < 0) continue;
+      const ia = portsByDevice.get(a).get(c.aPortId);
+      const ib = portsByDevice.get(b).get(c.bPortId);
+      if (ia == null || ib == null) continue;
       let pa = portCenter(a, ia);
       let pb = portCenter(b, ib);
       let stag = 0;
