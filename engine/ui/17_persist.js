@@ -16,8 +16,10 @@
           pan: { x: UI.panX, y: UI.panY, s: UI.scale }
         })
       );
+      return true;
     } catch (e) {
-      /* 忽略存储异常 */
+      /* 上层图库需要知道写失败，避免把旧缓存误当成本次快照。 */
+      return false;
     }
   }
 
