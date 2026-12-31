@@ -1,5 +1,5 @@
 /* R8 配置可搬真机：公开实验集 + H3C + 思科/ASA 场景导出过自检与语法回放 */
-const { JSDOM, VirtualConsole } = require('jsdom'); const fs = require('fs'); const crypto = require('crypto');
+const { JSDOM, VirtualConsole } = require('jsdom'); const fs = require('fs'); const crypto = require('crypto'); const { spawnSync } = require('child_process');
 const path = require('path');
 const coverage = JSON.parse(fs.readFileSync(__dirname + '/r8_coverage.json', 'utf8'));
 const html = path.resolve(process.argv[2] || path.join(__dirname, '../dist/网络设备模拟器.html'));
@@ -43,7 +43,13 @@ setTimeout(() => {
   R['R8 样本元数据不含 IPv4 字面量'] = !/(?:\d{1,3}\.){3}\d{1,3}/.test(JSON.stringify(coverage));
   R['R8 设备响应均为脱敏标记'] = coverage.command_samples.every((x) => x.sample_response === '[response redacted]');
   const cats = new Map(coverage.category_coverage.map((x) => [x.category, x]));
-  R['BGP/EIGRP 缺口明确且逐命令/真机证据未夸大'] = ['BGP', 'EIGRP'].every((x) => cats.get(x) && cats.get(x).r8_status === 'category_scenario_gap') && coverage.command_samples.every((x) => x.exact_command_replay === 'not_assessed' && x.hardware_verified === false) && coverage.hardware_evidence.status === 'none';
+  const scenarioRef = 'r8-bgp-eigrp-scenarios';
+  const scenarioIds = ['CG-0210', 'CG-0211', 'CG-0212', 'CG-0213', 'CG-0669', 'CG-0670', 'CG-0671', 'CG-0672', 'CG-0673', 'CG-0674'];
+  const scenarioRows = scenarioIds.map((id) => coverage.command_samples.find((x) => x.sample_id === id));
+  const scenarioRun = spawnSync(process.execPath, [path.join(__dirname, 'r8_bgp_eigrp_scenarios.js'), html], { encoding: 'utf8' });
+  R['BGP/EIGRP十条动态场景逐项验证'] = scenarioRun.status === 0;
+  if (scenarioRun.status !== 0) bad.push('BGP/EIGRP动态场景回归未通过');
+  R['BGP/EIGRP场景引用完整且未夸大原样/真机证据'] = scenarioRows.length === 10 && scenarioRows.every((x) => x && x.r8_category_status === 'category_scenario_only' && x.r8_scenario_refs.includes(scenarioRef) && x.exact_command_replay === 'not_assessed' && x.hardware_verified === false) && ['BGP', 'EIGRP'].every((x) => cats.get(x) && cats.get(x).r8_status === 'category_scenario_only' && cats.get(x).scenario_refs.includes(scenarioRef)) && coverage.command_samples.every((x) => x.exact_command_replay === 'not_assessed' && x.hardware_verified === false) && coverage.hardware_evidence.status === 'none';
   bad.slice(0, 40).forEach((b) => console.log('  ✗ ' + b));
   console.log(JSON.stringify(R, null, 1)); const k = Object.values(R).filter(Boolean).length;
   console.log(`R8 导出自检：${k}/${Object.keys(R).length}`); process.exit(k === Object.keys(R).length ? 0 : 1);

@@ -228,10 +228,12 @@
         "思科": 3
       },
       "export_scope": "mixed",
-      "r8_status": "category_scenario_gap",
-      "scenario_refs": [],
+      "r8_status": "category_scenario_only",
+      "scenario_refs": [
+        "r8-bgp-eigrp-scenarios"
+      ],
       "command_level_evidence": "not_assessed",
-      "note": "该类别含配置样本和查询命令；查询命令逐条标为不适用于导出自检。",
+      "note": "7条可导出配置样本由r8-bgp-eigrp-scenarios模拟场景验证；查询命令逐条标为不适用于导出自检。",
       "exportable_sample_count": 7,
       "not_applicable_sample_count": 1
     },
@@ -260,10 +262,12 @@
         "思科": 3
       },
       "export_scope": "configuration_export",
-      "r8_status": "category_scenario_gap",
-      "scenario_refs": [],
+      "r8_status": "category_scenario_only",
+      "scenario_refs": [
+        "r8-bgp-eigrp-scenarios"
+      ],
       "command_level_evidence": "not_assessed",
-      "note": "当前 R8 自检脚本没有该类别场景；需补对应导出自检场景。",
+      "note": "3条配置样本由r8-bgp-eigrp-scenarios模拟场景验证；原始命令回放未评估，真机未验证。",
       "exportable_sample_count": 3,
       "not_applicable_sample_count": 0
     },
@@ -5170,8 +5174,10 @@
       "description": "",
       "sample_response": "[response redacted]",
       "r8_export_scope": "configuration_export",
-      "r8_category_status": "category_scenario_gap",
-      "r8_scenario_refs": [],
+      "r8_category_status": "category_scenario_only",
+      "r8_scenario_refs": [
+        "r8-bgp-eigrp-scenarios"
+      ],
       "exact_command_replay": "not_assessed",
       "hardware_verified": false,
       "command_kind": "configuration"
@@ -5189,8 +5195,10 @@
       "description": "",
       "sample_response": "[response redacted]",
       "r8_export_scope": "configuration_export",
-      "r8_category_status": "category_scenario_gap",
-      "r8_scenario_refs": [],
+      "r8_category_status": "category_scenario_only",
+      "r8_scenario_refs": [
+        "r8-bgp-eigrp-scenarios"
+      ],
       "exact_command_replay": "not_assessed",
       "hardware_verified": false,
       "command_kind": "configuration"
@@ -5208,8 +5216,10 @@
       "description": "",
       "sample_response": "[response redacted]",
       "r8_export_scope": "configuration_export",
-      "r8_category_status": "category_scenario_gap",
-      "r8_scenario_refs": [],
+      "r8_category_status": "category_scenario_only",
+      "r8_scenario_refs": [
+        "r8-bgp-eigrp-scenarios"
+      ],
       "exact_command_replay": "not_assessed",
       "hardware_verified": false,
       "command_kind": "configuration"
@@ -5227,8 +5237,10 @@
       "description": "",
       "sample_response": "[response redacted]",
       "r8_export_scope": "configuration_export",
-      "r8_category_status": "category_scenario_gap",
-      "r8_scenario_refs": [],
+      "r8_category_status": "category_scenario_only",
+      "r8_scenario_refs": [
+        "r8-bgp-eigrp-scenarios"
+      ],
       "exact_command_replay": "not_assessed",
       "hardware_verified": false,
       "command_kind": "configuration"
@@ -15057,8 +15069,10 @@
       "description": "",
       "sample_response": "[response redacted]",
       "r8_export_scope": "configuration_export",
-      "r8_category_status": "category_scenario_gap",
-      "r8_scenario_refs": [],
+      "r8_category_status": "category_scenario_only",
+      "r8_scenario_refs": [
+        "r8-bgp-eigrp-scenarios"
+      ],
       "exact_command_replay": "not_assessed",
       "hardware_verified": false,
       "command_kind": "configuration"
@@ -15076,8 +15090,10 @@
       "description": "",
       "sample_response": "[response redacted]",
       "r8_export_scope": "configuration_export",
-      "r8_category_status": "category_scenario_gap",
-      "r8_scenario_refs": [],
+      "r8_category_status": "category_scenario_only",
+      "r8_scenario_refs": [
+        "r8-bgp-eigrp-scenarios"
+      ],
       "exact_command_replay": "not_assessed",
       "hardware_verified": false,
       "command_kind": "configuration"
@@ -15095,8 +15111,10 @@
       "description": "",
       "sample_response": "[response redacted]",
       "r8_export_scope": "configuration_export",
-      "r8_category_status": "category_scenario_gap",
-      "r8_scenario_refs": [],
+      "r8_category_status": "category_scenario_only",
+      "r8_scenario_refs": [
+        "r8-bgp-eigrp-scenarios"
+      ],
       "exact_command_replay": "not_assessed",
       "hardware_verified": false,
       "command_kind": "configuration"
@@ -15114,8 +15132,10 @@
       "description": "",
       "sample_response": "[response redacted]",
       "r8_export_scope": "configuration_export",
-      "r8_category_status": "category_scenario_gap",
-      "r8_scenario_refs": [],
+      "r8_category_status": "category_scenario_only",
+      "r8_scenario_refs": [
+        "r8-bgp-eigrp-scenarios"
+      ],
       "exact_command_replay": "not_assessed",
       "hardware_verified": false,
       "command_kind": "configuration"
@@ -15133,8 +15153,10 @@
       "description": "",
       "sample_response": "[response redacted]",
       "r8_export_scope": "configuration_export",
-      "r8_category_status": "category_scenario_gap",
-      "r8_scenario_refs": [],
+      "r8_category_status": "category_scenario_only",
+      "r8_scenario_refs": [
+        "r8-bgp-eigrp-scenarios"
+      ],
       "exact_command_replay": "not_assessed",
       "hardware_verified": false,
       "command_kind": "configuration"
@@ -15152,8 +15174,10 @@
       "description": "",
       "sample_response": "[response redacted]",
       "r8_export_scope": "configuration_export",
-      "r8_category_status": "category_scenario_gap",
-      "r8_scenario_refs": [],
+      "r8_category_status": "category_scenario_only",
+      "r8_scenario_refs": [
+        "r8-bgp-eigrp-scenarios"
+      ],
       "exact_command_replay": "not_assessed",
       "hardware_verified": false,
       "command_kind": "configuration"
